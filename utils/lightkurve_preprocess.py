@@ -92,15 +92,15 @@ def detect_transits_bls(
     objective: str = 'snr'
 ) -> Dict:
     """
-    Detecta tránsitos usando Box Least Squares (BLS).
+    Detecta tránsitos usando Box Least Squares (BLS) de astropy.
     
     Args:
         time: Array de tiempos (días)
         flux: Array de flujos (normalizados)
         period_min: Periodo mínimo a buscar (días)
         period_max: Periodo máximo a buscar (días)
-        duration_min: Duración mínima de tránsito (fracción del periodo)
-        duration_max: Duración máxima de tránsito (fracción del periodo)
+        duration_min: Duración mínima de tránsito (días)
+        duration_max: Duración máxima de tránsito (días)
         objective: Métrica a optimizar ('snr' o 'likelihood')
     
     Returns:
@@ -113,46 +113,54 @@ def detect_transits_bls(
             - transit_times: Lista de tiempos de tránsitos predichos
     """
     try:
-        # Crear LightCurve
-        lc = lk.LightCurve(time=time, flux=flux)
-        lc = lc.remove_nans().normalize()
+        from astropy.timeseries import BoxLeastSquares
         
-        # Crear periodograma BLS
-        periodogram = lc.to_periodogram(
-            method='bls',
-            period=np.linspace(period_min, period_max, 10000),
-            duration=np.linspace(duration_min, duration_max, 10) * u.day
-        )
+        # Crear modelo BLS directamente con astropy (más bajo nivel, más control)
+        bls = BoxLeastSquares(time * u.day, flux)
         
-        # Encontrar el mejor periodo
-        best_fit = periodogram.get_best_fit()
+        # Buscar periodos con unidades explícitas
+        periods = np.linspace(period_min, period_max, 3000) * u.day
+        durations = np.linspace(duration_min, duration_max, 10) * u.day
         
-        # Calcular tiempos de tránsitos predichos
-        t0 = best_fit.transit_time.value
-        period = best_fit.period.value
-        duration = best_fit.duration.value
+        # Ejecutar BLS
+        results_bls = bls.power(periods, durations, objective=objective)
+        
+        # Extraer mejor periodo (convertir unidades a valores planos)
+        best_idx = np.argmax(results_bls.power)
+        period = float(results_bls.period[best_idx].to_value(u.day))
+        duration = float(results_bls.duration[best_idx].to_value(u.day))
+        t0 = float(results_bls.transit_time[best_idx].to_value(u.day))
+        depth = float(results_bls.depth[best_idx]) if hasattr(results_bls.depth[best_idx], 'value') else float(results_bls.depth[best_idx])
+        power_values = results_bls.power.value if hasattr(results_bls.power, 'value') else results_bls.power
+        power = float(power_values[best_idx])
+        
+        # Calcular SNR con valores planos
+        median_power = float(np.median(power_values))
+        snr = power / median_power if median_power > 0 else 0.0
         
         # Predecir ventanas de tránsito
         n_transits = int((time.max() - t0) / period) + 1
-        transit_times = [t0 + i * period for i in range(n_transits) if (t0 + i * period) <= time.max()]
+        transit_times = [t0 + i * period for i in range(n_transits) if (t0 + i * period) <= time.max() and (t0 + i * period) >= time.min()]
         
         results = {
             'period': period,
             't0': t0,
             'duration': duration,
-            'depth': best_fit.depth.value if hasattr(best_fit, 'depth') else 0.0,
-            'power': periodogram.max_power,
-            'snr': periodogram.max_power / np.median(periodogram.power.value),
+            'depth': depth,
+            'power': power,
+            'snr': snr,
             'transit_times': transit_times,
-            'periodogram': periodogram
+            'periodogram': results_bls
         }
         
-        logger.info(f"BLS detectó: Periodo={period:.4f} días, Duración={duration:.4f} días, SNR={results['snr']:.2f}")
+        logger.info(f"BLS detectó: Periodo={period:.4f} días, Duración={duration:.4f} días, SNR={snr:.2f}")
         
         return results
         
     except Exception as e:
         logger.error(f"Error en detect_transits_bls: {e}")
+        import traceback
+        traceback.print_exc()
         return {
             'period': None,
             't0': None,

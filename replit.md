@@ -12,6 +12,14 @@ The application features three main modes:
 Built for rapid deployment on Replit with automated demo scripts and synthetic data generation capabilities.
 
 **Recent Updates (Oct 2025)**:
+- **MAJOR: Integrated professional-grade Lightkurve & BLS transit detection**
+  - Installed Lightkurve package (40 dependencies) for NASA-standard light curve analysis
+  - Downloaded 9 real Kepler light curves (64K-190K data points each) from confirmed/candidate/false positive KOIs
+  - Implemented advanced preprocessing: Savitzky-Golay detrending, sigma clipping, outlier removal
+  - Integrated Box Least Squares (BLS) algorithm from astropy.timeseries for automatic transit period detection
+  - API now returns BLS-detected periods (e.g., 18.98 days), durations, depths, SNR, and transit windows
+  - RandomForest features enhanced with BLS results for improved classification accuracy
+  - End-to-end pipeline: Lightkurve preprocessing → BLS detection → RF classification → interpretable results
 - **MAJOR: Migrated from synthetic data to real NASA Kepler data (9,564 KOIs)**
   - Downloaded complete Kepler Objects of Interest dataset from NASA Exoplanet Archive
   - Dataset distribution: 2,746 confirmed (28.7%), 1,979 candidates (20.7%), 4,839 false positives (50.6%)
