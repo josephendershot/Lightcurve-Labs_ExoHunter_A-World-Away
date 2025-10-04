@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Exoplanet Explorer con Órbitas</title>
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<script src="https://unpkg.com/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+  html, body { margin:0; padding:0; height:100%; background:#000; color:#fff; font-family:sans-serif; }
+  #topbar { position:fixed; top:0; left:0; right:0; padding:10px; background:rgba(0,0,0,0.7); display:flex; gap:10px; align-items:center; z-index:1; }
+  #search { flex:1; padding:8px; border-radius:8px; border:none; }
+  #status { min-width:180px; }
+  #hud { position:fixed; left:10px; bottom:10px; padding:10px; background:rgba(0,0,0,0.6); border-radius:8px; font-size:13px; max-width:320px; }
+  ul { padding-left:15px; margin:0; }
+  canvas { display:block; }
+</style>
+</head>
+<body>
+<div id="topbar">
+  <input id="search" placeholder="Buscar exoplaneta o estrella (ej. Kepler-22 b, Kepler-22)" list="planetList" />
+  <datalist id="planetList"></datalist>
+  <span id="status">Cargando…</span>
+</div>
+<div id="hud"><b>Seleccionado:</b> <span id="sel">—</span><br><span id="info">—</span><div id="system"></div></div>
+<script>
+(async function(){
+  let data=[];
+  try {
+    const res = await fetch("/api/exoplanets");
+    data = await res.json();
+    document.getElementById("status").textContent=`${data.length} planetas cargados`;
+  } catch(e){
+    document.getElementById("status").textContent="Error en datos";
+  }
+
+  const listEl=document.getElementById("planetList");
+  data.forEach(d=>{let o=document.createElement("option");o.value=d.pl_name;listEl.appendChild(o);});
+  [...new Set(data.map(d=>d.hostname))].forEach(h=>{if(h){let o=document.createElement("option");o.value=h;listEl.appendChild(o);}});
+
+  // THREE.js
+  const renderer=new THREE.WebGLRenderer({antialias:true});
+  document.body.appendChild(renderer.domElement);
+  const scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x000000);
+  const camera=new THREE.PerspectiveCamera(60,window.innerWidth/window.innerHeight,0.1,5000);
+  camera.position.set(0,0,50);
+  const controls=new THREE.OrbitControls(camera,renderer.domElement);
+
+  scene.add(new THREE.AmbientLight(0xffffff,0.5));
+  const light=new THREE.DirectionalLight(0xffffff,0.8);light.position.set(10,10,10);scene.add(light);
+
+  const systems=new Map();
+  const planetGeo=new THREE.SphereGeometry(0.2,12,12);
+  const starGeo=new THREE.SphereGeometry(0.8,16,16);
+
+  function toXYZ(ra,dec,dist){
+    const raR=THREE.MathUtils.degToRad(ra);
+    const decR=THREE.MathUtils.degToRad(dec);
+    const R=Math.log10((dist||10)+10)*8; 
+    return new THREE.Vector3(
+      R*Math.cos(decR)*Math.cos(raR),
+      R*Math.sin(decR),
+      R*Math.cos(decR)*Math.sin(raR)
+    );
+  }
+
+  data.forEach(d=>{
+    if(!d.ra||!d.dec) return;
+    const host=d.hostname||d.pl_name;
+    if(!systems.has(host)){
+      const pos=toXYZ(+d.ra,+d.dec,d.sy_dist);
+      const star=new THREE.Mesh(starGeo,new THREE.MeshPhongMaterial({color:0xffdd99,emissive:0xffaa33}));
+      star.position.copy(pos);
+      star.userData={isStar:true,hostname:host,planets:[]};
+      scene.add(star);
+      systems.set(host,{star,planets:[]});
+    }
+    systems.get(host).planets.push(d);
+  });
+
+  systems.forEach(sys=>{
+    const star=sys.star;
+    sys.planets.forEach((p,i)=>{
+      const orbitRadius = (p.pl_orbsmax || (0.3+i*0.5)) * 4; 
+      const orbit=new THREE.RingGeometry(orbitRadius-0.01,orbitRadius+0.01,64);
+      const orbitMat=new THREE.MeshBasicMaterial({color:0x4444aa,side:THREE.DoubleSide});
+      const orbitMesh=new THREE.Mesh(orbit,orbitMat);
+      orbitMesh.rotation.x=Math.PI/2;
+      orbitMesh.position.copy(star.position);
+      scene.add(orbitMesh);
+
+      const planet=new THREE.Mesh(planetGeo,new THREE.MeshPhongMaterial({color:0x88aaff}));
+      planet.userData={...p,orbitRadius,starPos:star.position.clone(),angle:Math.random()*Math.PI*2};
+      scene.add(planet);
+      p._mesh=planet;
+    });
+  });
+
+  const highlight=new THREE.Mesh(
+    new THREE.SphereGeometry(0.5,16,16),
+    new THREE.MeshBasicMaterial({color:0xffcc00})
+  );
+  scene.add(highlight);highlight.visible=false;
+
+  const sel=document.getElementById("sel");
+  const info=document.getElementById("info");
+  const sysDiv=document.getElementById("system");
+
+  function showPlanet(d){
+    sel.textContent=d.pl_name;
+    info.textContent=`RA:${d.ra.toFixed(2)} Dec:${d.dec.toFixed(2)} Dist:${d.sy_dist||"?"} pc | Estrella: ${d.hostname||"?"} | Descubierto: ${d.disc_year||"?"}`;
+    sysDiv.innerHTML="";
+  }
+
+  function showSystem(star){
+    sel.textContent=`Estrella ${star.userData.hostname}`;
+    info.textContent=`Sistema con ${star.userData.planets.length} planetas`;
+    sysDiv.innerHTML="<ul>"+star.userData.planets.map(p=>`<li>${p.pl_name} (${p.disc_year||"?"})</li>`).join("")+"</ul>";
+  }
+
+  const index=new Map(data.map(d=>[d.pl_name.toLowerCase(),d]));
+  const starsByHost=new Map([...systems.entries()].map(([h,s])=>[h.toLowerCase(),s.star]));
+
+  document.getElementById("search").addEventListener("change",e=>{
+    const name=e.target.value.toLowerCase();
+    if(index.has(name)){
+      const d=index.get(name);
+      highlight.position.copy(d._mesh.position);
+      highlight.visible=true;
+      showPlanet(d);
+      animateCameraTo(d._mesh.position);
+    } else if(starsByHost.has(name)){
+      const star=starsByHost.get(name);
+      highlight.position.copy(star.position);
+      highlight.visible=true;
+      star.userData.planets=systems.get(star.userData.hostname).planets;
+      showSystem(star);
+      animateCameraTo(star.position);
+    }
+  });
+
+  const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
+  renderer.domElement.addEventListener("pointerdown",e=>{
+    mouse.x=(e.clientX/renderer.domElement.clientWidth)*2-1;
+    mouse.y=-(e.clientY/renderer.domElement.clientHeight)*2+1;
+    ray.setFromCamera(mouse,camera);
+    const hits=ray.intersectObjects(scene.children);
+    if(hits.length){
+      const obj=hits[0].object;
+      if(obj.userData.pl_name){
+        highlight.position.copy(obj.position);
+        highlight.visible=true;
+        showPlanet(obj.userData);
+      } else if(obj.userData.isStar){
+        highlight.position.copy(obj.position);
+        highlight.visible=true;
+        obj.userData.planets=systems.get(obj.userData.hostname).planets;
+        showSystem(obj);
+      }
+    }
+  });
+
+  function animateCameraTo(target){
+    const start=camera.position.clone();
+    const dest=target.clone().add(new THREE.Vector3(0,0,10));
+    let t=0;
+    function anim(){
+      t+=0.03;
+      if(t<1){
+        camera.position.lerpVectors(start,dest,t);
+        controls.target.lerpVectors(controls.target.clone(),target,0.1);
+        requestAnimationFrame(anim);
+      }
+    }
+    anim();
+  }
+
+  function loop(){
+    data.forEach(d=>{
+      if(d._mesh){
+        d.userData.angle+=0.002;
+        const a=d.userData.angle;
+        const r=d.userData.orbitRadius;
+        const star=d.userData.starPos;
+        d._mesh.position.set(
+          star.x + r*Math.cos(a),
+          star.y,
+          star.z + r*Math.sin(a)
+        );
+      }
+    });
+    controls.update();
+    renderer.setSize(window.innerWidth,window.innerHeight);
+    renderer.render(scene,camera);
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+</script>
+</body>
+</html>

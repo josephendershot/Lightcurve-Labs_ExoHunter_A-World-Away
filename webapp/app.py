@@ -950,8 +950,23 @@ def main():
                         if not df_results.empty:
                             st.success(f"✅ Se encontraron {len(df_results)} exoplanetas")
                             
+                            # Mapa Estelar Interactivo
+                            st.markdown("---")
+                            st.subheader("🗺️ Mapa Estelar Interactivo")
+                            st.markdown("Visualiza la posición de los exoplanetas en el cielo")
+                            
+                            from utils.nasa_exoplanet import create_sky_map
+                            sky_map = create_sky_map(df_results, title=f"Posición de {len(df_results)} Exoplanetas")
+                            
+                            if sky_map:
+                                st.plotly_chart(sky_map, use_container_width=True)
+                                st.caption("💡 **Cómo leer el mapa:** Cada punto representa un exoplaneta. El tamaño indica el radio del planeta, el color muestra la distancia del sistema. Pasa el mouse sobre cada punto para ver detalles.")
+                            else:
+                                st.info("ℹ️ No hay suficientes datos de coordenadas para generar el mapa estelar")
+                            
                             # Mostrar resultados en tabla
-                            st.subheader("Resultados")
+                            st.markdown("---")
+                            st.subheader("📊 Tabla de Resultados")
                             
                             # Seleccionar columnas relevantes para mostrar
                             display_cols = ['pl_name', 'hostname', 'pl_orbper', 'pl_rade', 'sy_dist', 'disc_year']
@@ -1103,7 +1118,20 @@ def main():
                         if not df_top.empty:
                             st.success(f"✅ Cargados {len(df_top)} exoplanetas destacados")
                             
+                            # Mapa Estelar Interactivo
+                            st.markdown("---")
+                            st.subheader("🗺️ Mapa Estelar Interactivo")
+                            
+                            from utils.nasa_exoplanet import create_sky_map
+                            sky_map = create_sky_map(df_top, title=f"{len(df_top)} Exoplanetas Destacados")
+                            
+                            if sky_map:
+                                st.plotly_chart(sky_map, use_container_width=True)
+                                st.caption("💡 Pasa el mouse sobre cada punto para ver información detallada del exoplaneta")
+                            
                             # Mostrar como cards
+                            st.markdown("---")
+                            st.subheader("📋 Lista Detallada")
                             for idx, row in df_top.iterrows():
                                 with st.expander(f"🌍 {row.get('pl_name', 'Desconocido')} ({row.get('hostname', 'N/A')})"):
                                     col1, col2, col3 = st.columns(3)
