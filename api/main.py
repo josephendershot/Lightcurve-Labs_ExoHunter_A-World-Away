@@ -31,6 +31,10 @@ from utils.preprocess import (
     normalize_flux, detrend_flux, resample_to_length, 
     estimate_period_autocorrelation, extract_features
 )
+from utils.lightkurve_preprocess import (
+    advanced_preprocess, detect_transits_bls, fold_lightcurve,
+    estimate_transit_depth
+)
 
 # Configurar logging
 logging.basicConfig(level=logging.INFO)
@@ -239,29 +243,68 @@ def preprocess_light_curve(time, flux, target_length=500):
         time = time[sort_idx]
         flux = flux[sort_idx]
         
-        # Preprocesamiento
-        flux_normalized = normalize_flux(flux)
-        flux_detrended = detrend_flux(time, flux_normalized)
+        # Preprocesamiento con Lightkurve (avanzado)
+        logger.info("Aplicando preprocesamiento avanzado con Lightkurve...")
+        try:
+            time_clean, flux_clean, trend = advanced_preprocess(
+                time, flux,
+                window_length=min(101, len(time) // 5 if len(time) > 500 else 51),
+                sigma_clip=5.0,
+                return_trend=True
+            )
+            logger.info(f"Lightkurve preprocessing: {len(time)} → {len(time_clean)} puntos")
+        except Exception as e:
+            logger.warning(f"Lightkurve preprocessing falló, usando fallback: {e}")
+            # Fallback al preprocessing básico
+            flux_normalized = normalize_flux(flux)
+            time_clean, flux_clean = time, detrend_flux(time, flux_normalized)
+            trend = None
+        
+        # Detección de tránsitos con BLS
+        logger.info("Ejecutando detección BLS...")
+        bls_results = detect_transits_bls(
+            time_clean, flux_clean,
+            period_min=0.5,
+            period_max=min(20.0, (time_clean.max() - time_clean.min()) / 2),
+            duration_min=0.05,
+            duration_max=0.3
+        )
+        logger.info(f"BLS detectó: Periodo={bls_results.get('period')} días, SNR={bls_results.get('snr')}")
+        
+        # Resample para CNN
         time_resampled, flux_resampled = resample_to_length(
-            time, flux_detrended, target_length
+            time_clean, flux_clean, target_length
         )
         
         # Preparar datos para CNN
         cnn_data = flux_resampled.reshape(1, target_length, 1)
         
-        # Extraer 6 características para RandomForest (las que espera el modelo)
+        # Extraer 6 características para RandomForest
+        # Ahora usa datos mejorados de BLS cuando estén disponibles
         rf_features = extract_koi_features(time_resampled, flux_resampled)
+        
+        # Override con resultados BLS si están disponibles
+        if bls_results['period'] is not None:
+            rf_features[0] = bls_results['period']  # koi_period
+        if bls_results['duration'] is not None:
+            rf_features[1] = bls_results['duration']  # koi_duration
+        if bls_results['depth'] is not None:
+            rf_features[2] = bls_results['depth'] * 1e6  # koi_depth (convert to ppm)
+        if bls_results['snr'] is not None:
+            rf_features[4] = bls_results['snr']  # koi_model_snr
+            
         rf_data = rf_features.reshape(1, -1)
         
         # Características detalladas para información
         detailed_features = extract_features(time_resampled, flux_resampled)
         
-        # Información adicional
+        # Información adicional con datos BLS
         info = {
             'original_length': len(time),
-            'processed_length': len(time_resampled),
-            'time_span_days': float(time.max() - time.min()),
-            'flux_std': float(np.std(flux_detrended)),
+            'processed_length': len(time_clean),
+            'resampled_length': len(time_resampled),
+            'time_span_days': float(time_clean.max() - time_clean.min()),
+            'flux_std': float(np.std(flux_clean)),
             'features': detailed_features,
             'koi_features': {
                 'koi_period': float(rf_features[0]),
@@ -270,6 +313,15 @@ def preprocess_light_curve(time, flux, target_length=500):
                 'koi_prad': float(rf_features[3]),
                 'koi_model_snr': float(rf_features[4]),
                 'koi_score': float(rf_features[5])
+            },
+            'bls_results': {
+                'period': float(bls_results['period']) if bls_results['period'] else None,
+                't0': float(bls_results['t0']) if bls_results['t0'] else None,
+                'duration': float(bls_results['duration']) if bls_results['duration'] else None,
+                'depth': float(bls_results['depth']) if bls_results['depth'] else None,
+                'snr': float(bls_results['snr']) if bls_results['snr'] else None,
+                'power': float(bls_results['power']) if bls_results['power'] else None,
+                'transit_times': bls_results.get('transit_times', [])
             }
         }
         
@@ -584,28 +636,53 @@ async def predict_transit(request: Request):
                 detail=f"Error generando predicción: {str(e)}"
             )
         
-        # Estimar periodo si es confirmed o candidate
+        # Usar resultados BLS para periodo
+        bls_data = info.get('bls_results', {})
         suggested_period = None
         if prediction_label in ['confirmed', 'candidate']:
-            estimated_period = estimate_period_autocorrelation(time_array, flux_array)
-            if estimated_period is not None:
-                suggested_period = float(estimated_period)
+            # Priorizar periodo BLS
+            if bls_data.get('period'):
+                suggested_period = float(bls_data['period'])
+                logger.info(f"Usando periodo BLS: {suggested_period:.4f} días")
+            else:
+                # Fallback a autocorrelación
+                estimated_period = estimate_period_autocorrelation(time_array, flux_array)
+                if estimated_period is not None:
+                    suggested_period = float(estimated_period)
+                    logger.info(f"Usando periodo de autocorrelación: {suggested_period:.4f} días")
         
-        # Detectar ventanas de tránsito solo para confirmed y candidate
+        # Usar tránsitos detectados por BLS
         transit_windows = []
-        if prediction_label in ['confirmed', 'candidate']:
-            # Detectar usando curva original normalizada
+        if prediction_label in ['confirmed', 'candidate'] and bls_data.get('transit_times'):
+            # Construir ventanas desde tiempos BLS
+            transit_times = bls_data['transit_times']
+            duration = bls_data.get('duration', 0.1)  # días
+            depth = bls_data.get('depth', 0.01)
+            
+            for t_transit in transit_times:
+                window = TransitWindow(
+                    start_time=float(t_transit - duration/2),
+                    end_time=float(t_transit + duration/2),
+                    depth=float(depth)
+                )
+                transit_windows.append(window)
+            
+            logger.info(f"BLS detectó {len(transit_windows)} ventanas de tránsito")
+        elif prediction_label in ['confirmed', 'candidate']:
+            # Fallback a detección heurística si BLS no encontró nada
             flux_norm = normalize_flux(flux_array)
             transit_windows = detect_transit_windows(time_array, flux_norm)
+            logger.info(f"Detección heurística encontró {len(transit_windows)} ventanas")
         
-        # Calcular métricas adicionales
+        # Métricas combinadas (BLS + features generales)
         features = info['features']
         metrics = {
-            "snr": float(features.get('snr', 0)),
-            "depth": float(features.get('depth_estimate', 0)),
-            "duration_hours": float(suggested_period * 24 * 0.1) if suggested_period else 0,  # Estimación
+            "snr": float(bls_data.get('snr', features.get('snr', 0))),  # Priorizar BLS SNR
+            "depth": float(bls_data.get('depth', features.get('depth_estimate', 0))),  # Priorizar BLS depth
+            "duration_hours": float(bls_data.get('duration', 0) * 24) if bls_data.get('duration') else 0,
             "flux_std": float(features.get('std', 0)),
-            "time_span_days": info['time_span_days']
+            "time_span_days": info['time_span_days'],
+            "bls_power": float(bls_data.get('power', 0))  # Nueva métrica de BLS
         }
         
         # Capturar los valores de las 6 características KOI
