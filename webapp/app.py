@@ -275,8 +275,8 @@ def create_phase_folded_plot(time, flux, period):
     try:
         from scipy import stats
         phase_bins = np.linspace(-0.5, 0.5, 50)
-        binned_flux = stats.binned_statistic(phase, flux, statistic='median', bins=int(50))[0]
-        bin_centers = (phase_bins[:-1] + phase_bins[1:]) / 2
+        binned_flux, bin_edges, _ = stats.binned_statistic(phase, flux, statistic='median', bins=phase_bins.tolist())
+        bin_centers = (bin_edges[:-1] + bin_edges[1:]) / 2
         
         valid_bins = ~np.isnan(binned_flux)
         fig.add_trace(go.Scatter(
