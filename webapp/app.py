@@ -747,14 +747,14 @@ def main():
                 
                 # Intentar múltiples estrategias de lectura
                 read_strategies = [
-                    # Estrategia 1: Lectura estándar
-                    {'sep': ',', 'on_bad_lines': 'skip'},
+                    # Estrategia 1: Lectura estándar (ignorar comentarios #)
+                    {'sep': ',', 'on_bad_lines': 'skip', 'comment': '#'},
                     # Estrategia 2: Con diferentes delimitadores
-                    {'sep': None, 'engine': 'python', 'on_bad_lines': 'skip'},
+                    {'sep': None, 'engine': 'python', 'on_bad_lines': 'skip', 'comment': '#'},
                     # Estrategia 3: Solo primeras dos columnas
-                    {'sep': ',', 'usecols': [0, 1], 'on_bad_lines': 'skip'},
+                    {'sep': ',', 'usecols': [0, 1], 'on_bad_lines': 'skip', 'comment': '#'},
                     # Estrategia 4: Sin nombres de columna, asignar automáticamente
-                    {'sep': ',', 'header': None, 'names': ['time', 'flux'], 'on_bad_lines': 'skip'},
+                    {'sep': ',', 'header': None, 'names': ['time', 'flux'], 'on_bad_lines': 'skip', 'comment': '#'},
                 ]
                 
                 # Reiniciar el puntero del archivo
@@ -799,7 +799,17 @@ def main():
                 if df is None or df.empty:
                     st.error(f"❌ No se pudo leer el archivo. Intentos:\n" + "\n".join(error_messages))
                 elif 'time' not in df.columns or 'flux' not in df.columns:
-                    st.error("❌ El archivo debe contener columnas 'time' y 'flux'")
+                    # Mostrar qué columnas se encontraron para ayudar al usuario
+                    if df is not None and not df.empty:
+                        columns_found = ", ".join([f"'{col}'" for col in df.columns[:10]])
+                        if len(df.columns) > 10:
+                            columns_found += f" ... (y {len(df.columns) - 10} más)"
+                        st.error(f"❌ El archivo debe contener columnas **'time'** y **'flux'** para análisis de curvas de luz.\n\n"
+                                f"📋 Columnas encontradas: {columns_found}\n\n"
+                                f"💡 **Tip:** Este archivo parece ser un catálogo de datos, no una curva de luz. "
+                                f"Necesitas un archivo CSV con datos de tiempo (días) y flujo (normalizado).")
+                    else:
+                        st.error("❌ El archivo debe contener columnas 'time' y 'flux'")
                 else:
                     # Convertir a numérico y eliminar filas con valores inválidos
                     df['time'] = pd.to_numeric(df['time'], errors='coerce')
