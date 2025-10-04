@@ -1257,14 +1257,24 @@ def main():
                             
                             if available_cols:
                                 df_display = df_results[available_cols].copy()
-                                df_display = df_display.rename(columns={
-                                    'pl_name': 'Planeta',
-                                    'hostname': 'Estrella',
-                                    'pl_orbper': 'Periodo (días)',
-                                    'pl_rade': 'Radio (R⊕)',
-                                    'sy_dist': 'Distancia (pc)',
-                                    'disc_year': 'Año Desc.'
-                                })
+                                # Renombrar columnas manualmente para evitar problemas de tipos
+                                new_column_names = []
+                                for col in df_display.columns:
+                                    if col == 'pl_name':
+                                        new_column_names.append('Planeta')
+                                    elif col == 'hostname':
+                                        new_column_names.append('Estrella')
+                                    elif col == 'pl_orbper':
+                                        new_column_names.append('Periodo (días)')
+                                    elif col == 'pl_rade':
+                                        new_column_names.append('Radio (R⊕)')
+                                    elif col == 'sy_dist':
+                                        new_column_names.append('Distancia (pc)')
+                                    elif col == 'disc_year':
+                                        new_column_names.append('Año Desc.')
+                                    else:
+                                        new_column_names.append(str(col))
+                                df_display.columns = new_column_names
                                 st.dataframe(
                                     df_display,
                                     use_container_width=True
