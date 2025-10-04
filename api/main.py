@@ -98,20 +98,21 @@ def load_models():
     global cnn_model, rf_model, model_loaded
     
     try:
-        # Rutas de los modelos
-        cnn_path = "model/exohunter_model.h5"
-        rf_path = "model/baseline.pkl"
+        # Rutas de los modelos (relativas a raíz del proyecto)
+        base_dir = Path(__file__).parent.parent
+        cnn_path = base_dir / "model" / "exohunter_model.h5"
+        rf_path = base_dir / "model" / "baseline.pkl"
         
         # Intentar cargar CNN
-        if os.path.exists(cnn_path):
-            cnn_model = tf.keras.models.load_model(cnn_path)
+        if cnn_path.exists():
+            cnn_model = tf.keras.models.load_model(str(cnn_path))
             logger.info(f"Modelo CNN cargado desde: {cnn_path}")
         else:
             logger.warning(f"No se encuentra modelo CNN en: {cnn_path}")
         
         # Intentar cargar RandomForest
-        if os.path.exists(rf_path):
-            rf_model = joblib.load(rf_path)
+        if rf_path.exists():
+            rf_model = joblib.load(str(rf_path))
             logger.info(f"Modelo RandomForest cargado desde: {rf_path}")
         else:
             logger.warning(f"No se encuentra modelo RF en: {rf_path}")
