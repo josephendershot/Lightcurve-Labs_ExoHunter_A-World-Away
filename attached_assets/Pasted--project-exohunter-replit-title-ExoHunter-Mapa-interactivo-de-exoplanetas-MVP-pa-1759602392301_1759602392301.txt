@@ -1,0 +1,142 @@
+{
+  "project": "exohunter-replit",
+  "title": "ExoHunter — Mapa interactivo de exoplanetas (MVP para Space Apps Challenge 2025)",
+  "short_description": "Web app científica que detecta tránsitos de exoplanetas desde curvas de luz, permite subir 'haz de luz' o parámetros explícitos y 'viajar' al exoplaneta detectado en una vista interactiva.",
+  "environment": "Replit (Python 3.10+). Recomendado: ejecución con Streamlit (frontend) y FastAPI (backend) — monolito Streamlit opcional para entrega rápida.",
+  "tone_instructions_for_generator": "Escribe comentarios y mensajes en español. Usa un tono claro, directo, con humor inteligente y toques poéticos en descripciones de la UI (no en el código crítico). Evita dependencias privadas y servicios que requieran API keys. Incluye manejo básico de errores y mensajes útiles para usuarios no técnicos.",
+  "requirements": [
+    "numpy",
+    "pandas",
+    "scipy",
+    "astropy",
+    "tensorflow",
+    "scikit-learn",
+    "fastapi",
+    "uvicorn",
+    "streamlit",
+    "plotly",
+    "python-multipart",
+    "pydantic",
+    "matplotlib",
+    "requests",
+    "reportlab",
+    "joblib"
+  ],
+  "repo_structure_and_file_instructions": [
+    {
+      "path": "requirements.txt",
+      "description": "Lista de dependencias exactas. Generador debe crear este archivo con las librerías listadas en 'requirements'."
+    },
+    {
+      "path": "data/generate_synthetic.py",
+      "description": "Script que genera curvas de luz sintéticas etiquetadas (con tránsito / sin tránsito). Debe aceptar parámetros CLI y argumentos Python: n_samples, length, noise_level, min_depth, max_depth, list_of_periods. Debe guardar CSVs en ./data/synthetic_train.csv y ./data/synthetic_demo/*.csv. Añade docstring en español explicando los parámetros y opciones de variación (ruido gaussiano, gaps, outliers)."
+    },
+    {
+      "path": "notebooks/data_exploration.ipynb",
+      "description": "Notebook con 2-3 visualizaciones: ejemplo de curva con tránsito, curva sin tránsito, y efecto de detrending. Incluir preprocesado simple: normalizar, remover outliers por mediana, y resample a longitud fija."
+    },
+    {
+      "path": "utils/preprocess.py",
+      "description": "Funciones reutilizables: load_csv(path), normalize_flux(flux), detrend_flux(time,flux) usando mediana/rolling, resample_to_length(time,flux,target_len), estimate_period_autocorrelation(time,flux). Documentación en español y tests básicos en docstring."
+    },
+    {
+      "path": "model/train_model.py",
+      "description": "Script que: (1) carga CSVs de ./data, (2) genera X con shape [N, L, 1] y y binario, (3) define y entrena dos modelos: RandomForest baseline (scikit-learn) y una CNN 1D en TensorFlow/Keras (arquitectura ligera adecuada para Replit), (4) guarda mejores modelos en ./model/exohunter_model.h5 y ./model/baseline.pkl, (5) guarda métricas en ./model/metrics.json y gráficos de pérdida/accuracy en ./model/plots/. Incluir EarlyStopping, ModelCheckpoint y logs en consola. Añadir opción --quick para entrenar rápido (epochs bajos)."
+    },
+    {
+      "path": "api/main.py",
+      "description": "FastAPI app. En startup carga ./model/exohunter_model.h5 y ./model/baseline.pkl si existen. Endpoints: GET /health -> {status:'ok'}. POST /predict -> acepta multipart/form-data file (CSV) o JSON {time:[], flux:[]} y devuelve JSON con: prediction_label ('planet'|'no_planet'), confidence (0-1 float), suggested_period_days (float|null), transit_windows: [{start_time, end_time, depth}], metrics: {snr, depth, duration}. Debe usar utils.preprocess para preparar datos y estimar períodos por autocorrelación como 'suggested_period_days'. Manejo de errores con códigos HTTP adecuados y mensajes en español."
+    },
+    {
+      "path": "webapp/app.py",
+      "description": "Streamlit app principal. Funcionalidades: (A) subir CSV con columnas 'time' y 'flux' o pegar raw arrays; (B) elegir dataset demo (synthetic/keppler/tess placeholder); (C) opción para ingresar parámetros específicos manualmente (p. ej. 'periodo esperado', 'profundidad mínima', 'ventana de búsqueda') y un botón 'Ir al exoplaneta' que hace un mapeo visual a una ficha de candidato; (D) visualización interactiva con Plotly: curva raw, detrended, curva faseada, y tránsitos marcados; (E) panel lateral con resultados: label, confidence, suggested_period, tabla de transit_windows, métricas (SNR, profundidad, duración); (F) botón 'Exportar reporte' (PDF/CSV), botón 'Compartir enlace demo' que genera un JSON exportable; (G) modo 'local' (carga modelo y predice local) y modo 'API' (llama al endpoint POST /predict). Incluir instrucciones en UI para modo principiante/experto."
+    },
+    {
+      "path": "webapp/static_map.js",
+      "description": "Archivo JS opcional para animación 'fly-to' en el mapa estelar de la UI. Puede usar Plotly animations o simple DOM/CSS para simular viaje. Instrucciones en comentarios para integrarlo en Streamlit mediante components.html si se desea."
+    },
+    {
+      "path": "model/exohunter_model.h5",
+      "description": "No incluir modelo preentrenado pesado en el repo; en su lugar, train_model.py generará y guardará este archivo. El prompt debe instruir al generador a no subir pesos reales grandes, sino a crear el script que los genere."
+    },
+    {
+      "path": "model/baseline.pkl",
+      "description": "Igual que arriba: archivo de ejemplo no obligatorio; generado por train_model.py."
+    },
+    {
+      "path": "run_demo.sh",
+      "description": "Script bash para entorno Unix / Replit: crear venv, instalar requirements, generar datos sintéticos (modo demo), ejecutar train_model.py con --quick, iniciar API (uvicorn api.main:app --host 0.0.0.0 --port 8000) en background y abrir Streamlit. Añadir checks y mensajes en español. Marcar como ejecutable en README."
+    },
+    {
+      "path": "README.md",
+      "description": "Instrucciones claras en español: cómo instalar dependencias en Replit, generar datos sintéticos, entrenar modelo, comandos para correr API y frontend, ejemplos de request cURL al endpoint /predict (ejemplo con CSV y JSON), cómo usar el modo rápido para demo y cómo extender para usar TESS/Kepler reales. Sección 'Limitaciones y siguientes pasos' y 'Qué entregaremos en el hackatón'."
+    },
+    {
+      "path": "pitch/pitch.md",
+      "description": "6 slides en markdown para presentación de 3 minutos: slide por slide con bullets claros (título, problema, solución ExoHunter, demo & resultados, impacto y escalabilidad, equipo y próximos pasos)."
+    },
+    {
+      "path": "tests/test_preprocess.py",
+      "description": "Tests simples (pytest) que verifican load_csv, normalize_flux, resample_to_length con arrays sintéticos."
+    },
+    {
+      "path": ".replit",
+      "description": "Archivo de configuración para Replit que establece el comando de arranque recomendado y variables de entorno si aplica. Indicar cómo iniciar en modo demo."
+    }
+  ],
+  "functional_requirements": {
+    "data_inputs": [
+      "CSV con columnas 'time' (float) y 'flux' (float)",
+      "JSON body {time: [...], flux:[...] }",
+      "Formulario UI donde el usuario pega el 'haz de luz' o ingresa parámetros explícitos (periodo, profundidad, ruido esperado)"
+    ],
+    "user_flow_brief": "Usuario sube curva → UI muestra preview → 'Analizar' desencadena preprocesado + llamada local/API → IA devuelve prediction/confidence/period → UI marca tránsitos, permite 'Ir al exoplaneta' (fly-to) → muestra ficha del candidato → exportar/reentrenar.",
+    "special_feature": "Si el usuario ingresa parámetros específicos (ej. un 'haz de luz' numérico o parámetros de búsqueda), la app debe mapear esos parámetros a un candidato exoplanetario simulado o real en la base demo y centrar la vista en ese exoplaneta (función 'map_to_candidate')."
+  },
+  "model_specification": {
+    "baseline": "RandomForest con características simples extraídas de la curva (SNR, depth_estimate, duration, periodogram_peak). Guardar con joblib.",
+    "cnn_1d": {
+      "input_shape": "[length, 1]",
+      "layers": [
+        "Conv1D(filters=16, kernel_size=5, activation='relu')",
+        "MaxPooling1D(pool_size=2)",
+        "Conv1D(filters=32, kernel_size=5, activation='relu')",
+        "MaxPooling1D(pool_size=2)",
+        "Flatten()",
+        "Dense(64, activation='relu')",
+        "Dropout(0.3)",
+        "Dense(1, activation='sigmoid')"
+      ],
+      "loss": "binary_crossentropy",
+      "metrics": ["accuracy", "AUC"],
+      "callbacks": ["EarlyStopping(patience=5)", "ModelCheckpoint(save_best_only=true)"]
+    },
+    "training_tips": "Incluir --quick mode para demo (epochs 5-10, batch 32). Incluir reproducibilidad con seed."
+  },
+  "api_contract_examples": {
+    "curl_csv": "curl -X POST 'http://localhost:8000/predict' -F 'file=@sample.csv'",
+    "curl_json": "curl -X POST 'http://localhost:8000/predict' -H 'Content-Type: application/json' -d '{\"time\": [...], \"flux\": [...]} '",
+    "response_example": {
+      "prediction_label": "planet",
+      "confidence": 0.93,
+      "suggested_period_days": 3.142,
+      "transit_windows": [
+        {"start_time": 2457000.123, "end_time": 2457000.135, "depth": 0.012},
+        {"start_time": 2457003.265, "end_time": 2457003.278, "depth": 0.011}
+      ],
+      "metrics": {"snr": 12.4, "depth": 0.0115, "duration_hours": 2.3}
+    }
+  },
+  "ui_and_visual_design_notes": "Interfaz limpia y científica. Panel izquierdo para inputs y parámetros, panel central con Plotly interactivo (zoom, hover, marcar tránsitos), panel derecho con resultados y acciones. Botón destacado 'Ir al exoplaneta' que centra la vista en la ficha del candidato (animación breve). Añadir explicación breve y un link 'Cómo interpretar' que abre un modal con 3 bullets en lenguaje sencillo.",
+  "deliverables_expected": [
+    "Repositorio listo para ejecutar en Replit (estructura de archivos indicada)",
+    "Scripts funcionales para generar datos, entrenar y servir el modelo",
+    "Streamlit UI interactiva que permite subir datos, analizar y exportar reportes",
+    "FastAPI backend con endpoint /predict",
+    "README.md y pitch/pitch.md",
+    "run_demo.sh para demo rápida en Replit"
+  ],
+  "quality_and_security_requirements": "Comentarios en español, manejo de errores y validación de inputs (columnas presentes, longitudes coherentes), no subir credenciales ni claves. Evitar paquetes no necesarios para mantener compatibilidad con Replit.",
+  "notes_for_judges_and_hackathon": "Incluye una sección en README enumerando 'Qué entregamos en el hackatón' (demo en vivo, notebook con entrenamientos, scripts reproducibles, slides). Añadir 'Limitaciones' honestas y pasos siguientes (usar TESS/Kepler reales, optimizar arquitectura, añadir autolabeling y active learning).",
+  "final_instructions_for_generator": "Genera todos los archivos listados con código funcional y comentarios en español. Si algo no puede completarse (pesos grandes), genera el script que los cree (no incluya pesos pesados). Devuelve, como salida principal, un tree del repo y el contenido de los archivos clave (scripts y app.py)."
+}
