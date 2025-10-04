@@ -576,7 +576,7 @@ def main():
         st.warning("⚠️ La API de análisis no está disponible. Inicia el backend con: `python api/main.py`")
     
     # Tabs para diferentes modos
-    tab1, tab2 = st.tabs(["🔬 Analizar Curva de Luz", "🌍 Buscar Exoplanetas NASA"])
+    tab1, tab2, tab3 = st.tabs(["🔬 Analizar Curva de Luz", "🌍 Buscar Exoplanetas NASA", "🚀 Visualización 3D"])
     
     # Tab 1: Análisis de curva de luz (funcionalidad original)
     with tab1:
@@ -1153,6 +1153,62 @@ def main():
                     
                     except Exception as e:
                         st.error(f"❌ Error: {str(e)}")
+    
+    # Tab 3: Visualización 3D con Three.js
+    with tab3:
+        st.header("🚀 Visualización 3D de Exoplanetas")
+        st.markdown("Explora el universo de exoplanetas en un entorno 3D interactivo con órbitas animadas")
+        
+        st.info("💡 La visualización 3D se carga desde el servidor Node.js. Usa el mouse para rotar, zoom y explorar.")
+        
+        # Verificar si el servidor Node.js está disponible
+        node_server_url = "http://localhost:3000"
+        try:
+            response = requests.get(f"{node_server_url}/api/exoplanets", timeout=10)
+            server_available = response.status_code == 200
+        except:
+            server_available = False
+        
+        if server_available:
+            st.success("✅ Servidor 3D conectado")
+            
+            # Iframe con la visualización 3D
+            iframe_html = f"""
+            <iframe 
+                src="{node_server_url}" 
+                width="100%" 
+                height="800" 
+                style="border: 2px solid #4ECDC4; border-radius: 10px;"
+                allowfullscreen>
+            </iframe>
+            """
+            st.components.v1.html(iframe_html, height=820, scrolling=False)
+            
+            st.markdown("---")
+            st.markdown("""
+            ### 🎮 Controles
+            - **Mouse izquierdo + arrastrar**: Rotar vista
+            - **Scroll**: Zoom in/out
+            - **Búsqueda**: Escribe el nombre de un exoplaneta o estrella
+            - **Click**: Selecciona un planeta o sistema estelar
+            
+            ### 🌌 Características
+            - **Órbitas animadas**: Los planetas se mueven en sus órbitas
+            - **Sistemas estelares**: Cada estrella tiene sus planetas orbitando
+            - **Coordenadas astronómicas**: Posiciones basadas en RA/DEC reales
+            - **Información detallada**: Click en un planeta para ver sus datos
+            """)
+        else:
+            st.warning("⚠️ El servidor de visualización 3D no está disponible")
+            st.markdown("""
+            Para iniciar la visualización 3D, asegúrate de que el servidor Node.js esté corriendo:
+            
+            ```bash
+            node server.js
+            ```
+            
+            El servidor debe estar escuchando en el puerto 3000.
+            """)
     
     # Sección de interpretación
     st.markdown("---")

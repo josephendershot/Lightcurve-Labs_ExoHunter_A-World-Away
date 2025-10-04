@@ -178,10 +178,10 @@
   function loop(){
     data.forEach(d=>{
       if(d._mesh){
-        d.userData.angle+=0.002;
-        const a=d.userData.angle;
-        const r=d.userData.orbitRadius;
-        const star=d.userData.starPos;
+        d._mesh.userData.angle+=0.002;
+        const a=d._mesh.userData.angle;
+        const r=d._mesh.userData.orbitRadius;
+        const star=d._mesh.userData.starPos;
         d._mesh.position.set(
           star.x + r*Math.cos(a),
           star.y,
