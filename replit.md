@@ -4,7 +4,18 @@
 
 ExoHunter is a scientific web application developed for NASA Space Apps Challenge 2025 that uses artificial intelligence to detect exoplanet transits in astronomical light curves. The system combines dual machine learning models (CNN 1D and RandomForest) with an interactive visualization interface to democratize exoplanet discovery.
 
-The application allows users to upload light curve data (CSV/JSON format), processes it through AI models to detect transit patterns, and provides immersive visualizations including a virtual "journey to the exoplanet" experience. Built for rapid deployment on Replit, it includes automated demo scripts and synthetic data generation capabilities.
+The application features two main modes:
+1. **Análisis de Curvas de Luz**: Upload light curve data (CSV/JSON format) and process it through AI models to detect transit patterns with immersive visualizations including a virtual "journey to the exoplanet" experience.
+2. **Búsqueda de Exoplanetas NASA**: Search real confirmed exoplanets from NASA Exoplanet Archive by specifications (period, radius, distance) with interactive 3D system visualizations.
+
+Built for rapid deployment on Replit with automated demo scripts and synthetic data generation capabilities.
+
+**Recent Updates (Oct 2025)**:
+- Fixed critical API endpoint bug where JSON payloads from frontend were not parsed correctly
+- Integrated NASA Exoplanet Archive API for real exoplanet data queries
+- Implemented text-based search interface for filtering exoplanets by specifications
+- Added interactive 3D visualization of exoplanetary systems using Plotly
+- Resolved UnboundLocalError caused by redundant numpy imports within function scopes
 
 ## User Preferences
 
@@ -19,7 +30,8 @@ Code and UI comments should be in Spanish with a clear, direct tone and intellig
 **Rationale**: Chosen for rapid prototyping and scientific visualization. Streamlit provides built-in state management and easy integration with Python data science libraries, making it ideal for a hackathon environment where development speed is critical.
 
 **Key Design Patterns**:
-- Single-page application with sidebar navigation
+- Tabbed interface: Two main tabs for different workflows (Análisis vs Búsqueda NASA)
+- Sidebar navigation for configuration and input mode selection
 - Session state management for user data persistence
 - Real-time data visualization using Plotly.js for interactive astronomical charts
 - Custom JavaScript integration via `static_map.js` for immersive "travel to exoplanet" animations
@@ -29,6 +41,18 @@ Code and UI comments should be in Spanish with a clear, direct tone and intellig
 - Automatic transit window detection and marking
 - Phase-folded diagrams for period analysis
 - Multi-subplot layouts for comparative analysis
+- Interactive 3D orbital system visualization (star, planet, orbit) with rotation and zoom capabilities
+
+**NASA Integration Tab**:
+- Text-based search interface for filtering exoplanets by:
+  - Orbital period range (days)
+  - Planet radius range (Earth radii)
+  - System distance range (parsecs)
+- Display modes:
+  - "Por Especificaciones": Custom filters with table results
+  - "Explorar Top Exoplanetas": Curated lists sorted by discovery date, distance, or size
+- Real-time queries to NASA Exoplanet Archive TAP service
+- Graceful error handling for network timeouts and API failures
 
 ### Backend Architecture
 **Technology**: FastAPI  
