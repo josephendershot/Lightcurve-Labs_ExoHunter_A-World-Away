@@ -4,9 +4,10 @@
 
 ExoHunter is a scientific web application developed for NASA Space Apps Challenge 2025 that uses artificial intelligence to detect exoplanet transits in astronomical light curves. The system combines dual machine learning models (CNN 1D and RandomForest) with an interactive visualization interface to democratize exoplanet discovery.
 
-The application features two main modes:
+The application features three main modes:
 1. **Análisis de Curvas de Luz**: Upload light curve data (CSV/JSON format) and process it through AI models to detect transit patterns with immersive visualizations including a virtual "journey to the exoplanet" experience.
-2. **Búsqueda de Exoplanetas NASA**: Search real confirmed exoplanets from NASA Exoplanet Archive by specifications (period, radius, distance) with interactive 3D system visualizations.
+2. **Búsqueda de Exoplanetas NASA**: Search real confirmed exoplanets from NASA Exoplanet Archive by specifications (period, radius, distance) with interactive 2D stellar map visualizations.
+3. **Visualización 3D**: Explore the universe of exoplanets in an interactive 3D environment powered by Three.js, featuring animated orbits, real astronomical coordinates, and full 360° navigation.
 
 Built for rapid deployment on Replit with automated demo scripts and synthetic data generation capabilities.
 
@@ -17,6 +18,12 @@ Built for rapid deployment on Replit with automated demo scripts and synthetic d
 - Added interactive 3D visualization of exoplanetary systems using Plotly
 - Implemented interactive stellar map (sky map) showing exoplanet positions using RA/DEC coordinates
 - Resolved UnboundLocalError caused by redundant numpy imports within function scopes
+- **NEW: Integrated Node.js/Express server with Three.js for immersive 3D exoplanet visualization**
+  - Separate microservice architecture for 3D rendering (port 3000)
+  - Real-time animated orbits showing planetary motion
+  - Interactive search and selection of individual planets and stellar systems
+  - Astronomical coordinate mapping (RA/DEC to 3D space)
+  - Full orbit control with zoom, rotation, and camera tracking
 
 ## User Preferences
 
@@ -31,11 +38,12 @@ Code and UI comments should be in Spanish with a clear, direct tone and intellig
 **Rationale**: Chosen for rapid prototyping and scientific visualization. Streamlit provides built-in state management and easy integration with Python data science libraries, making it ideal for a hackathon environment where development speed is critical.
 
 **Key Design Patterns**:
-- Tabbed interface: Two main tabs for different workflows (Análisis vs Búsqueda NASA)
+- Tabbed interface: Three main tabs for different workflows (Análisis, Búsqueda NASA, Visualización 3D)
 - Sidebar navigation for configuration and input mode selection
 - Session state management for user data persistence
 - Real-time data visualization using Plotly.js for interactive astronomical charts
 - Custom JavaScript integration via `static_map.js` for immersive "travel to exoplanet" animations
+- Iframe embedding for Three.js 3D visualization with cross-service communication
 
 **Visualization Layer**:
 - Plotly for interactive time-series light curves
