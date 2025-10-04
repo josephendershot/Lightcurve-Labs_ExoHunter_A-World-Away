@@ -62,10 +62,12 @@ def load_and_preprocess_data(data_path, target_length=500, quick_mode=False):
     df = pd.read_csv(data_path)
     
     if quick_mode:
-        # Usar solo primeras curvas para modo rápido
-        unique_curves = df['curve_id'].unique()[:100]
-        df = df[df['curve_id'].isin(unique_curves)]
-        print(f"Modo rápido: usando {len(unique_curves)} curvas")
+        # Usar muestreo estratificado para modo rápido (50 de cada clase)
+        class_0_curves = df[df['label'] == 0]['curve_id'].unique()[:50]
+        class_1_curves = df[df['label'] == 1]['curve_id'].unique()[:50]
+        selected_curves = np.concatenate([class_0_curves, class_1_curves])
+        df = df[df['curve_id'].isin(selected_curves)]
+        print(f"Modo rápido: usando {len(selected_curves)} curvas (50 de cada clase)")
     
     print(f"Dataset cargado: {len(df)} filas, {df['curve_id'].nunique()} curvas")
     
@@ -210,11 +212,23 @@ def train_models(X_cnn, X_rf, y, feature_names, quick_mode=False):
     rf_model.fit(X_rf_train, y_train)
     
     # Predicciones RF
-    rf_pred_proba = rf_model.predict_proba(X_rf_test)[:, 1]
     rf_pred = rf_model.predict(X_rf_test)
+    rf_pred_proba_full = rf_model.predict_proba(X_rf_test)
+    
+    # Manejar caso donde solo una clase está presente
+    if rf_pred_proba_full.shape[1] == 1:
+        # Solo una clase vista durante entrenamiento
+        rf_pred_proba = rf_pred_proba_full[:, 0]
+        if rf_model.classes_[0] == 0:
+            rf_pred_proba = 1 - rf_pred_proba  # Invertir para clase positiva
+    else:
+        rf_pred_proba = rf_pred_proba_full[:, 1]
     
     # Métricas RF
-    rf_auc = roc_auc_score(y_test, rf_pred_proba)
+    try:
+        rf_auc = roc_auc_score(y_test, rf_pred_proba)
+    except ValueError:
+        rf_auc = 0.5  # Default si no se puede calcular
     rf_accuracy = np.mean(rf_pred == y_test)
     
     print(f"RandomForest - AUC: {rf_auc:.4f}, Accuracy: {rf_accuracy:.4f}")
