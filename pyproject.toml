@@ -7,6 +7,7 @@ dependencies = [
     "astropy>=7.1.0",
     "fastapi>=0.118.0",
     "joblib>=1.5.2",
+    "lightkurve>=2.5.1",
     "matplotlib>=3.10.6",
     "numpy>=2.3.3",
     "pandas>=2.3.3",

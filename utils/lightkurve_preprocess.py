@@ -1,0 +1,233 @@
+"""
+Utilidades de preprocesamiento avanzado usando Lightkurve.
+Incluye BLS para detección de tránsitos y métodos profesionales de limpieza.
+"""
+
+import numpy as np
+import lightkurve as lk
+from astropy import units as u
+from typing import Tuple, List, Optional, Dict
+import logging
+
+logger = logging.getLogger(__name__)
+
+def create_lightkurve_object(time: np.ndarray, flux: np.ndarray) -> lk.LightCurve:
+    """
+    Crea un objeto LightCurve de Lightkurve desde arrays numpy.
+    
+    Args:
+        time: Array de tiempos (días)
+        flux: Array de flujos (normalizados)
+    
+    Returns:
+        LightCurve object
+    """
+    return lk.LightCurve(time=time, flux=flux)
+
+def advanced_preprocess(
+    time: np.ndarray,
+    flux: np.ndarray,
+    window_length: int = 101,
+    sigma_clip: float = 5.0,
+    return_trend: bool = False
+) -> Tuple[np.ndarray, np.ndarray, Optional[np.ndarray]]:
+    """
+    Preprocesamiento avanzado usando Lightkurve.
+    
+    Aplica:
+    - Flatten (detrending con Savitzky-Golay)
+    - Remove outliers (sigma clipping)
+    - Normalización
+    
+    Args:
+        time: Array de tiempos
+        flux: Array de flujos
+        window_length: Ventana para flatten (debe ser impar)
+        sigma_clip: Sigma para outlier removal
+        return_trend: Si True, retorna también la tendencia removida
+    
+    Returns:
+        (time_clean, flux_clean, [trend])
+    """
+    try:
+        # Crear LightCurve object
+        lc = lk.LightCurve(time=time, flux=flux)
+        
+        # Remove NaN
+        lc = lc.remove_nans()
+        
+        # Remove outliers
+        lc_clean = lc.remove_outliers(sigma=sigma_clip)
+        
+        # Flatten (detrend)
+        if window_length % 2 == 0:
+            window_length += 1  # Debe ser impar
+        
+        lc_flat, trend = lc_clean.flatten(
+            window_length=window_length,
+            return_trend=True
+        )
+        
+        # Normalizar
+        lc_norm = lc_flat.normalize()
+        
+        if return_trend:
+            return lc_norm.time.value, lc_norm.flux.value, trend.flux.value
+        else:
+            return lc_norm.time.value, lc_norm.flux.value, None
+            
+    except Exception as e:
+        logger.error(f"Error en advanced_preprocess: {e}")
+        # Fallback a preprocesamiento básico
+        valid_mask = np.isfinite(time) & np.isfinite(flux)
+        return time[valid_mask], flux[valid_mask], None
+
+def detect_transits_bls(
+    time: np.ndarray,
+    flux: np.ndarray,
+    period_min: float = 0.5,
+    period_max: float = 20.0,
+    duration_min: float = 0.05,
+    duration_max: float = 0.3,
+    objective: str = 'snr'
+) -> Dict:
+    """
+    Detecta tránsitos usando Box Least Squares (BLS).
+    
+    Args:
+        time: Array de tiempos (días)
+        flux: Array de flujos (normalizados)
+        period_min: Periodo mínimo a buscar (días)
+        period_max: Periodo máximo a buscar (días)
+        duration_min: Duración mínima de tránsito (fracción del periodo)
+        duration_max: Duración máxima de tránsito (fracción del periodo)
+        objective: Métrica a optimizar ('snr' o 'likelihood')
+    
+    Returns:
+        dict con resultados BLS:
+            - period: Periodo detectado (días)
+            - t0: Tiempo del primer tránsito
+            - duration: Duración del tránsito (días)
+            - depth: Profundidad del tránsito
+            - snr: Signal-to-Noise Ratio
+            - transit_times: Lista de tiempos de tránsitos predichos
+    """
+    try:
+        # Crear LightCurve
+        lc = lk.LightCurve(time=time, flux=flux)
+        lc = lc.remove_nans().normalize()
+        
+        # Crear periodograma BLS
+        periodogram = lc.to_periodogram(
+            method='bls',
+            period=np.linspace(period_min, period_max, 10000),
+            duration=np.linspace(duration_min, duration_max, 10) * u.day
+        )
+        
+        # Encontrar el mejor periodo
+        best_fit = periodogram.get_best_fit()
+        
+        # Calcular tiempos de tránsitos predichos
+        t0 = best_fit.transit_time.value
+        period = best_fit.period.value
+        duration = best_fit.duration.value
+        
+        # Predecir ventanas de tránsito
+        n_transits = int((time.max() - t0) / period) + 1
+        transit_times = [t0 + i * period for i in range(n_transits) if (t0 + i * period) <= time.max()]
+        
+        results = {
+            'period': period,
+            't0': t0,
+            'duration': duration,
+            'depth': best_fit.depth.value if hasattr(best_fit, 'depth') else 0.0,
+            'power': periodogram.max_power,
+            'snr': periodogram.max_power / np.median(periodogram.power.value),
+            'transit_times': transit_times,
+            'periodogram': periodogram
+        }
+        
+        logger.info(f"BLS detectó: Periodo={period:.4f} días, Duración={duration:.4f} días, SNR={results['snr']:.2f}")
+        
+        return results
+        
+    except Exception as e:
+        logger.error(f"Error en detect_transits_bls: {e}")
+        return {
+            'period': None,
+            't0': None,
+            'duration': None,
+            'depth': None,
+            'power': 0.0,
+            'snr': 0.0,
+            'transit_times': [],
+            'periodogram': None
+        }
+
+def fold_lightcurve(
+    time: np.ndarray,
+    flux: np.ndarray,
+    period: float,
+    t0: float
+) -> Tuple[np.ndarray, np.ndarray]:
+    """
+    Pliega (fold) una curva de luz según un periodo.
+    
+    Args:
+        time: Array de tiempos
+        flux: Array de flujos
+        period: Periodo orbital (días)
+        t0: Tiempo de referencia (primer tránsito)
+    
+    Returns:
+        (phase, flux_folded): Fase [-0.5, 0.5] y flujo
+    """
+    try:
+        lc = lk.LightCurve(time=time, flux=flux)
+        lc_folded = lc.fold(period=period * u.day, epoch_time=t0)
+        
+        return lc_folded.phase.value, lc_folded.flux.value
+        
+    except Exception as e:
+        logger.error(f"Error en fold_lightcurve: {e}")
+        # Fallback manual
+        phase = ((time - t0) % period) / period - 0.5
+        return phase, flux
+
+def estimate_transit_depth(time: np.ndarray, flux: np.ndarray, transit_times: List[float], duration: float) -> float:
+    """
+    Estima la profundidad promedio de los tránsitos.
+    
+    Args:
+        time: Array de tiempos
+        flux: Array de flujos
+        transit_times: Lista de tiempos de tránsitos
+        duration: Duración del tránsito (días)
+    
+    Returns:
+        Profundidad promedio (en fracción)
+    """
+    depths = []
+    
+    for t_transit in transit_times:
+        # Ventana del tránsito
+        mask = (time >= t_transit - duration/2) & (time <= t_transit + duration/2)
+        
+        if np.sum(mask) < 3:
+            continue
+        
+        # Baseline (fuera del tránsito)
+        baseline_mask = (time >= t_transit - 2*duration) & (time <= t_transit - duration/2) | \
+                        (time >= t_transit + duration/2) & (time <= t_transit + 2*duration)
+        
+        if np.sum(baseline_mask) < 5:
+            continue
+        
+        baseline = np.median(flux[baseline_mask])
+        in_transit = np.median(flux[mask])
+        
+        depth = baseline - in_transit
+        if depth > 0:
+            depths.append(depth)
+    
+    return np.median(depths) if depths else 0.0
