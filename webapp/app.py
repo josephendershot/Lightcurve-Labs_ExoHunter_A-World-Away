@@ -724,14 +724,16 @@ def main():
                 elif 'time' not in df.columns or 'flux' not in df.columns:
                     st.error("❌ El archivo debe contener columnas 'time' y 'flux'")
                 else:
-                    # Eliminar filas con NaN
+                    # Convertir a numérico y eliminar filas con valores inválidos
+                    df['time'] = pd.to_numeric(df['time'], errors='coerce')
+                    df['flux'] = pd.to_numeric(df['flux'], errors='coerce')
                     df_clean = df.dropna(subset=['time', 'flux'])
                     
                     if len(df_clean) < 10:
                         st.error("❌ Se requieren al menos 10 puntos de datos válidos")
                     else:
-                        time_data = df_clean['time'].values
-                        flux_data = df_clean['flux'].values
+                        time_data = df_clean['time'].values.astype(float)
+                        flux_data = df_clean['flux'].values.astype(float)
                         data_description = f"Archivo subido: {uploaded_file.name}"
                         
                         skipped = len(df) - len(df_clean)
