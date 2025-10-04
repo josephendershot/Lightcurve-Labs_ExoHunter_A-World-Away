@@ -1,0 +1,493 @@
+"""
+FastAPI backend para ExoHunter - Detección de tránsitos de exoplanetas.
+
+Este módulo proporciona una API REST para predecir tránsitos de exoplanetas
+a partir de curvas de luz. Acepta datos en formato CSV o JSON.
+
+Endpoints:
+- GET /health: Verificación de estado del servicio
+- POST /predict: Predicción de tránsitos desde curvas de luz
+"""
+
+from fastapi import FastAPI, File, UploadFile, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, validator
+from typing import List, Optional, Dict, Any
+import numpy as np
+import pandas as pd
+import tensorflow as tf
+import joblib
+import io
+import os
+import logging
+from pathlib import Path
+import warnings
+warnings.filterwarnings('ignore')
+
+# Importar utilidades de preprocesamiento
+import sys
+sys.path.append('../' if os.path.exists('../utils') else '.')
+from utils.preprocess import (
+    normalize_flux, detrend_flux, resample_to_length, 
+    estimate_period_autocorrelation, extract_features
+)
+
+# Configurar logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+# Crear aplicación FastAPI
+app = FastAPI(
+    title="ExoHunter API",
+    description="API para detección de tránsitos de exoplanetas usando IA",
+    version="1.0.0",
+    docs_url="/docs",
+    redoc_url="/redoc"
+)
+
+# Configurar CORS para permitir requests desde frontend
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # En producción, especificar dominios
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Variables globales para modelos
+cnn_model = None
+rf_model = None
+model_loaded = False
+
+# Modelos Pydantic para validación de datos
+class LightCurveData(BaseModel):
+    """Modelo para datos de curva de luz en formato JSON."""
+    time: List[float]
+    flux: List[float]
+    
+    @validator('time', 'flux')
+    def validate_arrays(cls, v):
+        if len(v) < 10:
+            raise ValueError("Se requieren al menos 10 puntos de datos")
+        return v
+    
+    @validator('flux')
+    def validate_matching_lengths(cls, v, values):
+        if 'time' in values and len(v) != len(values['time']):
+            raise ValueError("time y flux deben tener la misma longitud")
+        return v
+
+class TransitWindow(BaseModel):
+    """Modelo para ventana de tránsito detectada."""
+    start_time: float
+    end_time: float
+    depth: float
+
+class PredictionResponse(BaseModel):
+    """Modelo para respuesta de predicción."""
+    prediction_label: str  # 'planet' o 'no_planet'
+    confidence: float  # 0-1
+    suggested_period_days: Optional[float]
+    transit_windows: List[TransitWindow]
+    metrics: Dict[str, float]  # snr, depth, duration, etc.
+
+def load_models():
+    """
+    Carga los modelos entrenados al iniciar la aplicación.
+    """
+    global cnn_model, rf_model, model_loaded
+    
+    try:
+        # Rutas de los modelos
+        cnn_path = "model/exohunter_model.h5"
+        rf_path = "model/baseline.pkl"
+        
+        # Intentar cargar CNN
+        if os.path.exists(cnn_path):
+            cnn_model = tf.keras.models.load_model(cnn_path)
+            logger.info(f"Modelo CNN cargado desde: {cnn_path}")
+        else:
+            logger.warning(f"No se encuentra modelo CNN en: {cnn_path}")
+        
+        # Intentar cargar RandomForest
+        if os.path.exists(rf_path):
+            rf_model = joblib.load(rf_path)
+            logger.info(f"Modelo RandomForest cargado desde: {rf_path}")
+        else:
+            logger.warning(f"No se encuentra modelo RF en: {rf_path}")
+        
+        # Verificar que al menos uno se cargó
+        if cnn_model is not None or rf_model is not None:
+            model_loaded = True
+            logger.info("✅ Modelos cargados exitosamente")
+        else:
+            logger.error("❌ No se pudo cargar ningún modelo")
+            
+    except Exception as e:
+        logger.error(f"Error cargando modelos: {e}")
+        model_loaded = False
+
+def preprocess_light_curve(time, flux, target_length=500):
+    """
+    Preprocesa una curva de luz para predicción.
+    
+    Args:
+        time: Array de tiempos
+        flux: Array de flujos
+        target_length: Longitud objetivo para resampling
+        
+    Returns:
+        tuple: (curva_para_cnn, características_para_rf, info_adicional)
+    """
+    try:
+        # Convertir a numpy arrays
+        time = np.array(time, dtype=float)
+        flux = np.array(flux, dtype=float)
+        
+        # Validaciones básicas
+        if len(time) != len(flux):
+            raise ValueError("time y flux deben tener la misma longitud")
+        
+        if len(time) < 10:
+            raise ValueError("Se requieren al menos 10 puntos de datos")
+        
+        # Eliminar NaN y inf
+        valid_mask = np.isfinite(time) & np.isfinite(flux)
+        if not np.any(valid_mask):
+            raise ValueError("No hay datos válidos después de filtrar NaN/inf")
+        
+        time = time[valid_mask]
+        flux = flux[valid_mask]
+        
+        # Ordenar por tiempo
+        sort_idx = np.argsort(time)
+        time = time[sort_idx]
+        flux = flux[sort_idx]
+        
+        # Preprocesamiento
+        flux_normalized = normalize_flux(flux)
+        flux_detrended = detrend_flux(time, flux_normalized)
+        time_resampled, flux_resampled = resample_to_length(
+            time, flux_detrended, target_length
+        )
+        
+        # Preparar datos para CNN
+        cnn_data = flux_resampled.reshape(1, target_length, 1)
+        
+        # Extraer características para RandomForest
+        features = extract_features(time_resampled, flux_resampled)
+        rf_data = np.array(list(features.values())).reshape(1, -1)
+        
+        # Información adicional
+        info = {
+            'original_length': len(time),
+            'processed_length': len(time_resampled),
+            'time_span_days': float(time.max() - time.min()),
+            'flux_std': float(np.std(flux_detrended)),
+            'features': features
+        }
+        
+        return cnn_data, rf_data, info
+        
+    except Exception as e:
+        logger.error(f"Error en preprocesamiento: {e}")
+        raise HTTPException(status_code=400, detail=f"Error en preprocesamiento: {str(e)}")
+
+def detect_transit_windows(time, flux, threshold=0.01):
+    """
+    Detecta ventanas de tránsito en la curva de luz.
+    
+    Args:
+        time: Array de tiempos
+        flux: Array de flujos (preferiblemente procesados)
+        threshold: Umbral para detectar tránsitos (fracción del flujo)
+        
+    Returns:
+        List[TransitWindow]: Lista de ventanas de tránsito detectadas
+    """
+    try:
+        # Calcular media y desviación estándar
+        flux_median = np.median(flux)
+        flux_std = np.std(flux)
+        
+        # Detectar puntos significativamente por debajo de la mediana
+        transit_threshold = flux_median - max(threshold, 2 * flux_std)
+        in_transit = flux < transit_threshold
+        
+        if not np.any(in_transit):
+            return []
+        
+        # Encontrar segmentos continuos de tránsito
+        transit_windows = []
+        in_transit_padded = np.concatenate(([False], in_transit, [False]))
+        
+        # Detectar inicio y fin de tránsitos
+        transit_starts = np.where(np.diff(in_transit_padded.astype(int)) == 1)[0]
+        transit_ends = np.where(np.diff(in_transit_padded.astype(int)) == -1)[0]
+        
+        for start_idx, end_idx in zip(transit_starts, transit_ends):
+            if end_idx <= start_idx:
+                continue
+                
+            # Calcular métricas del tránsito
+            transit_flux = flux[start_idx:end_idx]
+            depth = float(flux_median - np.min(transit_flux))
+            
+            # Solo incluir tránsitos significativos
+            if depth > threshold and (end_idx - start_idx) >= 2:
+                window = TransitWindow(
+                    start_time=float(time[start_idx]),
+                    end_time=float(time[end_idx-1]),
+                    depth=depth
+                )
+                transit_windows.append(window)
+        
+        return transit_windows
+        
+    except Exception as e:
+        logger.warning(f"Error detectando ventanas de tránsito: {e}")
+        return []
+
+# Eventos de ciclo de vida
+@app.on_event("startup")
+async def startup_event():
+    """Cargar modelos al iniciar la aplicación."""
+    logger.info("🚀 Iniciando ExoHunter API")
+    load_models()
+
+@app.on_event("shutdown")
+async def shutdown_event():
+    """Limpiar recursos al cerrar la aplicación."""
+    logger.info("🔄 Cerrando ExoHunter API")
+
+# Endpoints
+@app.get("/health")
+async def health_check():
+    """
+    Endpoint de verificación de estado del servicio.
+    
+    Returns:
+        dict: Estado del servicio y modelos cargados
+    """
+    return {
+        "status": "ok",
+        "service": "ExoHunter API",
+        "version": "1.0.0",
+        "models_loaded": model_loaded,
+        "available_models": {
+            "cnn": cnn_model is not None,
+            "randomforest": rf_model is not None
+        }
+    }
+
+@app.post("/predict", response_model=PredictionResponse)
+async def predict_transit(
+    file: Optional[UploadFile] = File(None),
+    data: Optional[LightCurveData] = None
+):
+    """
+    Predice la presencia de tránsitos de exoplanetas en una curva de luz.
+    
+    Acepta datos de dos formas:
+    1. Archivo CSV con columnas 'time' y 'flux'
+    2. JSON con arrays 'time' y 'flux'
+    
+    Args:
+        file: Archivo CSV opcional
+        data: Datos JSON opcionales
+        
+    Returns:
+        PredictionResponse: Predicción y métricas del tránsito
+    """
+    if not model_loaded:
+        raise HTTPException(
+            status_code=503, 
+            detail="Modelos no disponibles. Verifique que estén entrenados."
+        )
+    
+    # Validar que se proporcionó algún input
+    if file is None and data is None:
+        raise HTTPException(
+            status_code=400, 
+            detail="Debe proporcionar un archivo CSV o datos JSON"
+        )
+    
+    if file is not None and data is not None:
+        raise HTTPException(
+            status_code=400, 
+            detail="Proporcione solo un archivo CSV o datos JSON, no ambos"
+        )
+    
+    try:
+        # Cargar datos según el formato
+        if file is not None:
+            # Procesar archivo CSV
+            if not file.filename.endswith('.csv'):
+                raise HTTPException(
+                    status_code=400, 
+                    detail="Solo se aceptan archivos CSV"
+                )
+            
+            # Leer contenido del archivo
+            content = await file.read()
+            
+            try:
+                df = pd.read_csv(io.StringIO(content.decode('utf-8')))
+            except Exception as e:
+                raise HTTPException(
+                    status_code=400, 
+                    detail=f"Error leyendo CSV: {str(e)}"
+                )
+            
+            # Validar columnas
+            required_cols = ['time', 'flux']
+            missing_cols = [col for col in required_cols if col not in df.columns]
+            if missing_cols:
+                raise HTTPException(
+                    status_code=400, 
+                    detail=f"Columnas faltantes en CSV: {missing_cols}. Se requieren: {required_cols}"
+                )
+            
+            # Extraer datos
+            time_data = df['time'].dropna().values
+            flux_data = df['flux'].dropna().values
+            
+        else:
+            # Procesar datos JSON
+            time_data = np.array(data.time)
+            flux_data = np.array(data.flux)
+        
+        # Validar longitud mínima
+        if len(time_data) < 10 or len(flux_data) < 10:
+            raise HTTPException(
+                status_code=400, 
+                detail="Se requieren al menos 10 puntos de datos válidos"
+            )
+        
+        # Preprocesar datos
+        cnn_data, rf_data, info = preprocess_light_curve(time_data, flux_data)
+        
+        # Realizar predicciones
+        predictions = {}
+        confidences = {}
+        
+        # Predicción con CNN si está disponible
+        if cnn_model is not None:
+            try:
+                cnn_prob = float(cnn_model.predict(cnn_data, verbose=0)[0, 0])
+                predictions['cnn'] = cnn_prob
+                confidences['cnn'] = cnn_prob
+            except Exception as e:
+                logger.warning(f"Error en predicción CNN: {e}")
+        
+        # Predicción con RandomForest si está disponible
+        if rf_model is not None:
+            try:
+                rf_prob = float(rf_model.predict_proba(rf_data)[0, 1])
+                predictions['rf'] = rf_prob
+                confidences['rf'] = rf_prob
+            except Exception as e:
+                logger.warning(f"Error en predicción RF: {e}")
+        
+        if not predictions:
+            raise HTTPException(
+                status_code=500, 
+                detail="No se pudieron generar predicciones con ningún modelo"
+            )
+        
+        # Combinar predicciones (promedio ponderado si ambos modelos están disponibles)
+        if len(predictions) == 2:
+            # CNN tiene más peso por ser más sofisticado
+            final_confidence = 0.7 * confidences['cnn'] + 0.3 * confidences['rf']
+        else:
+            final_confidence = list(confidences.values())[0]
+        
+        # Determinar etiqueta de predicción
+        prediction_label = "planet" if final_confidence > 0.5 else "no_planet"
+        
+        # Estimar periodo si hay tránsito detectado
+        suggested_period = None
+        if final_confidence > 0.3:  # Umbral más bajo para estimación de periodo
+            estimated_period = estimate_period_autocorrelation(time_data, flux_data)
+            if estimated_period is not None:
+                suggested_period = float(estimated_period)
+        
+        # Detectar ventanas de tránsito
+        transit_windows = []
+        if final_confidence > 0.3:
+            # Usar curva procesada para detección
+            _, _, processed_info = preprocess_light_curve(time_data, flux_data)
+            time_processed = np.linspace(time_data.min(), time_data.max(), 500)
+            flux_processed = processed_info['features']
+            
+            # Detectar usando curva original normalizada
+            flux_norm = normalize_flux(flux_data)
+            transit_windows = detect_transit_windows(time_data, flux_norm)
+        
+        # Calcular métricas adicionales
+        features = info['features']
+        metrics = {
+            "snr": float(features.get('snr', 0)),
+            "depth": float(features.get('depth_estimate', 0)),
+            "duration_hours": float(suggested_period * 24 * 0.1) if suggested_period else 0,  # Estimación
+            "flux_std": float(features.get('std', 0)),
+            "time_span_days": info['time_span_days']
+        }
+        
+        # Crear respuesta
+        response = PredictionResponse(
+            prediction_label=prediction_label,
+            confidence=float(final_confidence),
+            suggested_period_days=suggested_period,
+            transit_windows=transit_windows,
+            metrics=metrics
+        )
+        
+        logger.info(f"Predicción exitosa: {prediction_label} (confianza: {final_confidence:.3f})")
+        return response
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error inesperado en predicción: {e}")
+        raise HTTPException(
+            status_code=500, 
+            detail=f"Error interno del servidor: {str(e)}"
+        )
+
+# Endpoint adicional para información sobre modelos
+@app.get("/models/info")
+async def models_info():
+    """
+    Proporciona información sobre los modelos cargados.
+    
+    Returns:
+        dict: Información detallada de los modelos
+    """
+    info = {
+        "models_loaded": model_loaded,
+        "cnn_model": None,
+        "rf_model": None
+    }
+    
+    if cnn_model is not None:
+        info["cnn_model"] = {
+            "type": "CNN 1D",
+            "input_shape": cnn_model.input_shape,
+            "trainable_params": cnn_model.count_params(),
+            "layers": len(cnn_model.layers)
+        }
+    
+    if rf_model is not None:
+        info["rf_model"] = {
+            "type": "Random Forest",
+            "n_estimators": rf_model.n_estimators,
+            "max_depth": rf_model.max_depth,
+            "n_features": rf_model.n_features_in_ if hasattr(rf_model, 'n_features_in_') else "unknown"
+        }
+    
+    return info
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8000)
