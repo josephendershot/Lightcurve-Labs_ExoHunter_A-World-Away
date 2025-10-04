@@ -43,9 +43,9 @@ def download_kepler_lightcurves(
     df = pd.read_csv(koi_file)
     
     # Filtrar por etiqueta para tener balance
-    confirmed = df[df['label'] == 0].head(max_downloads // 3)
-    candidates = df[df['label'] == 1].head(max_downloads // 3)
-    false_pos = df[df['label'] == 2].head(max_downloads // 3)
+    confirmed = df[df['label'] == 'confirmed'].head(max_downloads // 3)
+    candidates = df[df['label'] == 'candidate'].head(max_downloads // 3)
+    false_pos = df[df['label'] == 'false_positive'].head(max_downloads // 3)
     
     targets = pd.concat([confirmed, candidates, false_pos])
     logger.info(f"Descargando {len(targets)} light curves:")
@@ -58,18 +58,20 @@ def download_kepler_lightcurves(
         'success': 0,
         'failed': 0,
         'no_data': 0,
-        'by_label': {0: 0, 1: 0, 2: 0}
+        'by_label': {'confirmed': 0, 'candidate': 0, 'false_positive': 0}
     }
     
     for idx, row in tqdm(targets.iterrows(), total=len(targets), desc="Descargando"):
         kepoi_name = row['kepoi_name']
+        kepid = row['kepid']
         label = row['label']
-        label_name = row['label_name']
+        label_name = label  # Use label directly
         
         try:
-            # Buscar light curves disponibles
+            # Buscar light curves disponibles usando KIC ID
+            kic_name = f"KIC {int(kepid)}"
             search_result = lk.search_lightcurve(
-                kepoi_name,
+                kic_name,
                 mission='Kepler',
                 author='Kepler'
             )
@@ -135,9 +137,9 @@ def download_kepler_lightcurves(
     logger.info(f"Fallidos: {stats['failed']}")
     logger.info(f"Sin datos: {stats['no_data']}")
     logger.info(f"\nPor etiqueta:")
-    logger.info(f"  Confirmed: {stats['by_label'][0]}")
-    logger.info(f"  Candidates: {stats['by_label'][1]}")
-    logger.info(f"  False Positives: {stats['by_label'][2]}")
+    logger.info(f"  Confirmed: {stats['by_label']['confirmed']}")
+    logger.info(f"  Candidates: {stats['by_label']['candidate']}")
+    logger.info(f"  False Positives: {stats['by_label']['false_positive']}")
     logger.info("="*50)
     
     return stats

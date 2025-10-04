@@ -22,6 +22,7 @@ def download_kepler_kois():
     query = """
     SELECT 
         kepoi_name,
+        kepid,
         koi_disposition,
         koi_score,
         koi_period,
@@ -39,7 +40,7 @@ def download_kepler_kois():
         ra,
         dec
     FROM cumulative
-    WHERE koi_disposition IS NOT NULL
+    WHERE koi_disposition IS NOT NULL AND kepid IS NOT NULL
     """
     
     url = "https://exoplanetarchive.ipac.caltech.edu/TAP/sync"
