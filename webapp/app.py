@@ -15,6 +15,7 @@ Características principales:
 """
 
 import streamlit as st
+import streamlit.components.v1 as components
 import pandas as pd
 import numpy as np
 import plotly.graph_objects as go
@@ -274,7 +275,7 @@ def create_phase_folded_plot(time, flux, period):
     try:
         from scipy import stats
         phase_bins = np.linspace(-0.5, 0.5, 50)
-        binned_flux = stats.binned_statistic(phase, flux, statistic='median', bins=phase_bins)[0]
+        binned_flux = stats.binned_statistic(phase, flux, statistic='median', bins=int(50))[0]
         bin_centers = (phase_bins[:-1] + phase_bins[1:]) / 2
         
         valid_bins = ~np.isnan(binned_flux)
@@ -1255,15 +1256,17 @@ def main():
                             available_cols = [col for col in display_cols if col in df_results.columns]
                             
                             if available_cols:
+                                df_display = df_results[available_cols].copy()
+                                df_display = df_display.rename(columns={
+                                    'pl_name': 'Planeta',
+                                    'hostname': 'Estrella',
+                                    'pl_orbper': 'Periodo (días)',
+                                    'pl_rade': 'Radio (R⊕)',
+                                    'sy_dist': 'Distancia (pc)',
+                                    'disc_year': 'Año Desc.'
+                                })
                                 st.dataframe(
-                                    df_results[available_cols].rename(columns={
-                                        'pl_name': 'Planeta',
-                                        'hostname': 'Estrella',
-                                        'pl_orbper': 'Periodo (días)',
-                                        'pl_rade': 'Radio (R⊕)',
-                                        'sy_dist': 'Distancia (pc)',
-                                        'disc_year': 'Año Desc.'
-                                    }),
+                                    df_display,
                                     use_container_width=True
                                 )
                                 
@@ -1424,7 +1427,8 @@ def main():
                                     
                                     with col2:
                                         st.metric("Distancia", f"{row.get('sy_dist', 'N/A'):.1f} pc" if row.get('sy_dist') else "N/A")
-                                        st.metric("Descubrimiento", int(row.get('disc_year', 0)) if row.get('disc_year') else "N/A")
+                                        disc_year = row.get('disc_year', 0)
+                                        st.metric("Descubrimiento", int(disc_year) if disc_year and not pd.isna(disc_year) else "N/A")
                                     
                                     with col3:
                                         st.metric("Método", row.get('discoverymethod', 'N/A'))
@@ -1464,7 +1468,7 @@ def main():
                 allowfullscreen>
             </iframe>
             """
-            st.components.v1.html(iframe_html, height=820, scrolling=False)
+            components.html(iframe_html, height=820, scrolling=False)
             
             st.markdown("---")
             st.markdown("""
