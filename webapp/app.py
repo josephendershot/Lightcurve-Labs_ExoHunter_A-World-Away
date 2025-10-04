@@ -664,16 +664,81 @@ def main():
         
         if uploaded_file is not None:
             try:
-                df = pd.read_csv(uploaded_file)
+                # Intentar leer el CSV con diferentes configuraciones para mayor robustez
+                df = None
+                error_messages = []
                 
-                # Validar columnas
-                if 'time' not in df.columns or 'flux' not in df.columns:
+                # Intentar múltiples estrategias de lectura
+                read_strategies = [
+                    # Estrategia 1: Lectura estándar
+                    {'sep': ',', 'on_bad_lines': 'skip'},
+                    # Estrategia 2: Con diferentes delimitadores
+                    {'sep': None, 'engine': 'python', 'on_bad_lines': 'skip'},
+                    # Estrategia 3: Solo primeras dos columnas
+                    {'sep': ',', 'usecols': [0, 1], 'on_bad_lines': 'skip'},
+                    # Estrategia 4: Sin nombres de columna, asignar automáticamente
+                    {'sep': ',', 'header': None, 'names': ['time', 'flux'], 'on_bad_lines': 'skip'},
+                ]
+                
+                # Reiniciar el puntero del archivo
+                uploaded_file.seek(0)
+                
+                for i, strategy in enumerate(read_strategies):
+                    try:
+                        uploaded_file.seek(0)
+                        df = pd.read_csv(uploaded_file, **strategy)
+                        
+                        # Si tenemos más de 2 columnas, intentar encontrar time y flux
+                        if len(df.columns) > 2:
+                            # Buscar columnas que parezcan time y flux
+                            time_col = None
+                            flux_col = None
+                            
+                            for col in df.columns:
+                                col_lower = str(col).lower()
+                                if 'time' in col_lower or 'bjd' in col_lower or 'jd' in col_lower:
+                                    time_col = col
+                                elif 'flux' in col_lower or 'mag' in col_lower or 'intensity' in col_lower:
+                                    flux_col = col
+                            
+                            if time_col and flux_col:
+                                df = df[[time_col, flux_col]]
+                                df.columns = ['time', 'flux']
+                        
+                        # Verificar que tenemos las columnas necesarias
+                        if 'time' in df.columns and 'flux' in df.columns:
+                            break
+                        elif len(df.columns) >= 2:
+                            # Si tenemos al menos 2 columnas, usar las primeras dos
+                            df = df.iloc[:, :2]
+                            df.columns = ['time', 'flux']
+                            break
+                            
+                    except Exception as e:
+                        error_messages.append(f"Estrategia {i+1}: {str(e)}")
+                        continue
+                
+                # Validar que se pudo leer el archivo
+                if df is None or df.empty:
+                    st.error(f"❌ No se pudo leer el archivo. Intentos:\n" + "\n".join(error_messages))
+                elif 'time' not in df.columns or 'flux' not in df.columns:
                     st.error("❌ El archivo debe contener columnas 'time' y 'flux'")
                 else:
-                    time_data = df['time'].dropna().values
-                    flux_data = df['flux'].dropna().values
-                    data_description = f"Archivo subido: {uploaded_file.name}"
-                    st.success(f"✅ Archivo cargado: {len(time_data)} puntos de datos")
+                    # Eliminar filas con NaN
+                    df_clean = df.dropna(subset=['time', 'flux'])
+                    
+                    if len(df_clean) < 10:
+                        st.error("❌ Se requieren al menos 10 puntos de datos válidos")
+                    else:
+                        time_data = df_clean['time'].values
+                        flux_data = df_clean['flux'].values
+                        data_description = f"Archivo subido: {uploaded_file.name}"
+                        
+                        skipped = len(df) - len(df_clean)
+                        if skipped > 0:
+                            st.warning(f"⚠️ Se omitieron {skipped} líneas con datos inválidos")
+                        
+                        st.success(f"✅ Archivo cargado: {len(time_data)} puntos de datos válidos")
                     
             except Exception as e:
                 st.error(f"❌ Error leyendo archivo: {str(e)}")
