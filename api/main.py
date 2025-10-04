@@ -146,6 +146,44 @@ def load_models():
         logger.error(f"Error cargando modelos: {e}")
         model_loaded = False
 
+def extract_koi_features(time, flux):
+    """
+    Extrae las 6 características que espera el modelo RandomForest.
+    Estas son aproximaciones basadas en la curva de luz, simulando
+    las características de los KOIs de Kepler.
+    
+    Returns:
+        array: [koi_period, koi_duration, koi_depth, koi_prad, koi_model_snr, koi_score]
+    """
+    # Estimaciones basadas en la curva de luz
+    time_span = time.max() - time.min()
+    
+    # koi_period: estimar periodo orbital
+    period_estimate = estimate_period_autocorrelation(time, flux)
+    koi_period = period_estimate if period_estimate else time_span / 3
+    
+    # koi_duration: estimar duración del tránsito (fracción del periodo)
+    koi_duration = koi_period * 0.05  # ~5% del periodo (típico)
+    
+    # koi_depth: profundidad del tránsito en ppm
+    flux_median = np.median(flux)
+    flux_min = np.min(flux)
+    depth_fraction = (flux_median - flux_min) / flux_median if flux_median != 0 else 0
+    koi_depth = depth_fraction * 1e6  # Convertir a ppm
+    
+    # koi_prad: radio del planeta (estimación basada en profundidad)
+    # Profundidad ≈ (Rp/Rs)^2, asumimos Rs ≈ 1 solar
+    koi_prad = np.sqrt(depth_fraction) * 109  # Convertir a radios terrestres
+    
+    # koi_model_snr: Signal-to-Noise Ratio
+    flux_std = np.std(flux)
+    koi_model_snr = (flux_median - flux_min) / flux_std if flux_std > 0 else 0
+    
+    # koi_score: score de confianza (basado en SNR y profundidad)
+    koi_score = min(1.0, koi_model_snr / 10)  # Normalizar a 0-1
+    
+    return np.array([koi_period, koi_duration, koi_depth, koi_prad, koi_model_snr, koi_score])
+
 def preprocess_light_curve(time, flux, target_length=500):
     """
     Preprocesa una curva de luz para predicción.
@@ -193,9 +231,12 @@ def preprocess_light_curve(time, flux, target_length=500):
         # Preparar datos para CNN
         cnn_data = flux_resampled.reshape(1, target_length, 1)
         
-        # Extraer características para RandomForest
-        features = extract_features(time_resampled, flux_resampled)
-        rf_data = np.array(list(features.values())).reshape(1, -1)
+        # Extraer 6 características para RandomForest (las que espera el modelo)
+        rf_features = extract_koi_features(time_resampled, flux_resampled)
+        rf_data = rf_features.reshape(1, -1)
+        
+        # Características detalladas para información
+        detailed_features = extract_features(time_resampled, flux_resampled)
         
         # Información adicional
         info = {
@@ -203,7 +244,15 @@ def preprocess_light_curve(time, flux, target_length=500):
             'processed_length': len(time_resampled),
             'time_span_days': float(time.max() - time.min()),
             'flux_std': float(np.std(flux_detrended)),
-            'features': features
+            'features': detailed_features,
+            'koi_features': {
+                'koi_period': float(rf_features[0]),
+                'koi_duration': float(rf_features[1]),
+                'koi_depth': float(rf_features[2]),
+                'koi_prad': float(rf_features[3]),
+                'koi_model_snr': float(rf_features[4]),
+                'koi_score': float(rf_features[5])
+            }
         }
         
         return cnn_data, rf_data, info

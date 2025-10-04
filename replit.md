@@ -12,18 +12,26 @@ The application features three main modes:
 Built for rapid deployment on Replit with automated demo scripts and synthetic data generation capabilities.
 
 **Recent Updates (Oct 2025)**:
-- Fixed critical API endpoint bug where JSON payloads from frontend were not parsed correctly
-- Integrated NASA Exoplanet Archive API for real exoplanet data queries
-- Implemented text-based search interface for filtering exoplanets by specifications
-- Added interactive 3D visualization of exoplanetary systems using Plotly
-- Implemented interactive stellar map (sky map) showing exoplanet positions using RA/DEC coordinates
-- Resolved UnboundLocalError caused by redundant numpy imports within function scopes
-- **NEW: Integrated Node.js/Express server with Three.js for immersive 3D exoplanet visualization**
+- **MAJOR: Migrated from synthetic data to real NASA Kepler data (9,564 KOIs)**
+  - Downloaded complete Kepler Objects of Interest dataset from NASA Exoplanet Archive
+  - Dataset distribution: 2,746 confirmed (28.7%), 1,979 candidates (20.7%), 4,839 false positives (50.6%)
+  - Created automated download and preprocessing pipeline (`data/download_nasa_data.py`, `data/process_nasa_data.py`)
+- **MAJOR: Implemented 3-category classification system**
+  - Changed from binary (planet/no-planet) to multiclass (CONFIRMED/CANDIDATE/FALSE POSITIVE)
+  - RandomForest model achieves 83.7% accuracy on real Kepler data
+  - API updated to return 3 classification labels with per-class probabilities
+  - Frontend redesigned with color-coded badges (green=confirmed, orange=candidate, red=false positive)
+  - Probability visualization showing confidence distribution across all 3 classes
+- Integrated Node.js/Express server with Three.js for immersive 3D exoplanet visualization
   - Separate microservice architecture for 3D rendering (port 3000)
   - Real-time animated orbits showing planetary motion
   - Interactive search and selection of individual planets and stellar systems
   - Astronomical coordinate mapping (RA/DEC to 3D space)
   - Full orbit control with zoom, rotation, and camera tracking
+- Fixed critical API endpoint bug where JSON payloads from frontend were not parsed correctly
+- Integrated NASA Exoplanet Archive API for real exoplanet data queries
+- Implemented text-based search interface for filtering exoplanets by specifications
+- Added interactive stellar map (sky map) showing exoplanet positions using RA/DEC coordinates
 
 ## User Preferences
 
@@ -84,18 +92,25 @@ Code and UI comments should be in Spanish with a clear, direct tone and intellig
 - Concurrent prediction support via async handlers
 
 ### Machine Learning Architecture
-**Dual Model Approach**:
+**Multiclass Classification System** (3 categories: CONFIRMED, CANDIDATE, FALSE POSITIVE):
 
-1. **CNN 1D Model** (TensorFlow/Keras)
-   - Input shape: `[batch, sequence_length, 1]`
-   - Architecture: Conv1D layers → MaxPooling → Flatten → Dense layers with Dropout
-   - Purpose: Captures complex temporal patterns in raw light curves
-   - Advantages: End-to-end learning, no manual feature engineering required
+1. **RandomForest Primary Model** (scikit-learn) ⭐ **Production Model**
+   - **Dataset**: 9,564 real Kepler Objects of Interest (KOIs) from NASA Exoplanet Archive
+   - **Input**: 6 KOI-specific features (koi_period, koi_duration, koi_depth, koi_prad, koi_model_snr, koi_score)
+   - **Performance**: 83.7% accuracy on multiclass classification (test set: 1,913 samples)
+   - **Confusion Matrix** (test set):
+     - Confirmed: 478 correct, 71 misclassified
+     - Candidate: 261 correct, 135 misclassified  
+     - False Positive: 863 correct, 105 misclassified
+   - **Top Features**: koi_score (36%), koi_model_snr (23%), koi_prad (13%)
+   - **Advantages**: High accuracy on real data, interpretable, fast inference, balanced class weights
    
-2. **RandomForest Baseline** (scikit-learn)
-   - Input: Extracted statistical features (mean, std, kurtosis, SNR, depth_estimate, etc.)
-   - Purpose: Provides interpretable feature importance and faster inference
-   - Advantages: Transparent decision-making, useful for debugging and scientific validation
+2. **CNN 1D Model** (TensorFlow/Keras) - Experimental
+   - Input shape: `[batch, sequence_length, 1]`
+   - Architecture: Conv1D + BatchNorm layers → MaxPooling → Dense layers with Dropout → Softmax(3)
+   - Performance: 50.6% accuracy (baseline random would be ~33%)
+   - **Note**: Low performance due to synthetic light curve generation; requires real TESS/Kepler light curve downloads (several GB) for proper training
+   - Purpose: Demonstration of end-to-end deep learning approach
 
 **Training Pipeline** (`model/train_model.py`):
 - Loads synthetic or real light curve data from CSV

@@ -75,6 +75,39 @@ st.markdown("""
         border-left: 4px solid #FF6B6B;
         margin: 0.5rem 0;
     }
+    .result-confirmed {
+        background: linear-gradient(45deg, #00C851, #00FF70);
+        color: white;
+        padding: 1.5rem;
+        border-radius: 15px;
+        text-align: center;
+        font-weight: bold;
+        margin: 1rem 0;
+        font-size: 1.3rem;
+        box-shadow: 0 4px 15px rgba(0, 200, 81, 0.4);
+    }
+    .result-candidate {
+        background: linear-gradient(45deg, #FFB347, #FFCC80);
+        color: white;
+        padding: 1.5rem;
+        border-radius: 15px;
+        text-align: center;
+        font-weight: bold;
+        margin: 1rem 0;
+        font-size: 1.3rem;
+        box-shadow: 0 4px 15px rgba(255, 179, 71, 0.4);
+    }
+    .result-false-positive {
+        background: linear-gradient(45deg, #FF5252, #FF8080);
+        color: white;
+        padding: 1.5rem;
+        border-radius: 15px;
+        text-align: center;
+        font-weight: bold;
+        margin: 1rem 0;
+        font-size: 1.3rem;
+        box-shadow: 0 4px 15px rgba(255, 82, 82, 0.4);
+    }
     .transit-detected {
         background: linear-gradient(45deg, #FF6B6B, #FF8E8E);
         color: white;
@@ -783,21 +816,53 @@ def main():
                     st.markdown("---")
                     st.header("🎯 Resultados del Análisis")
                     
-                    # Mostrar resultado principal
-                    if prediction['prediction_label'] == 'planet':
-                        st.markdown(f"""
-                        <div class="transit-detected">
-                            🌍 ¡EXOPLANETA DETECTADO!
-                            <br>Confianza: {prediction['confidence']:.1%}
-                        </div>
-                        """, unsafe_allow_html=True)
-                    else:
-                        st.markdown(f"""
-                        <div class="no-transit">
-                            🌌 No se detectaron tránsitos
-                            <br>Confianza: {(1-prediction['confidence']):.1%}
-                        </div>
-                        """, unsafe_allow_html=True)
+                    # Mostrar resultado principal con 3 categorías
+                    label = prediction.get('prediction_label', 'unknown')
+                    class_name = prediction.get('prediction_class', 'Desconocido')
+                    confidence = prediction.get('confidence', 0)
+                    
+                    # Seleccionar estilo según clasificación
+                    if label == 'confirmed':
+                        icon = "✅"
+                        message = "EXOPLANETA CONFIRMADO"
+                        css_class = "result-confirmed"
+                    elif label == 'candidate':
+                        icon = "🔍"
+                        message = "CANDIDATO A EXOPLANETA"
+                        css_class = "result-candidate"
+                    else:  # false_positive
+                        icon = "❌"
+                        message = "FALSO POSITIVO"
+                        css_class = "result-false-positive"
+                    
+                    st.markdown(f"""
+                    <div class="{css_class}">
+                        {icon} {message}
+                        <br>Confianza: {confidence:.1%}
+                    </div>
+                    """, unsafe_allow_html=True)
+                    
+                    # Mostrar probabilidades de cada clase
+                    if 'class_probabilities' in prediction:
+                        st.markdown("#### 📊 Probabilidades por Categoría")
+                        probs = prediction['class_probabilities']
+                        
+                        col1, col2, col3 = st.columns(3)
+                        with col1:
+                            conf_prob = probs.get('Confirmado', 0)
+                            st.metric("✅ Confirmado", f"{conf_prob:.1%}", 
+                                     delta=f"{conf_prob-0.33:.1%}" if conf_prob > 0.33 else None,
+                                     delta_color="normal")
+                        with col2:
+                            cand_prob = probs.get('Candidato', 0)
+                            st.metric("🔍 Candidato", f"{cand_prob:.1%}",
+                                     delta=f"{cand_prob-0.33:.1%}" if cand_prob > 0.33 else None,
+                                     delta_color="normal")
+                        with col3:
+                            fp_prob = probs.get('Falso Positivo', 0)
+                            st.metric("❌ Falso Positivo", f"{fp_prob:.1%}",
+                                     delta=f"{fp_prob-0.33:.1%}" if fp_prob > 0.33 else None,
+                                     delta_color="inverse")
                     
                     # Métricas detalladas
                     col1, col2, col3, col4 = st.columns(4)
@@ -836,8 +901,8 @@ def main():
                         if phase_fig:
                             st.plotly_chart(phase_fig, use_container_width=True)
                     
-                    # Botón de "Ir al Exoplaneta" si se detectó tránsito
-                    if prediction['prediction_label'] == 'planet':
+                    # Botón de "Ir al Exoplaneta" solo para confirmed y candidate
+                    if label in ['confirmed', 'candidate']:
                         st.markdown("---")
                         
                         col1, col2, col3 = st.columns([1, 2, 1])
