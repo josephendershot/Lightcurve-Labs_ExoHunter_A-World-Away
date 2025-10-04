@@ -883,8 +883,8 @@ def main():
                 else:
                     st.error("❌ Error al analizar los datos. Verifique la conexión con la API.")
         
-            elif analyze_button and not api_status:
-                st.error("❌ No se puede analizar: la API no está disponible.")
+        elif analyze_button and not api_status:
+            st.error("❌ No se puede analizar: la API no está disponible.")
     
     # Tab 2: Buscar exoplanetas en NASA Archive
     with tab2:
@@ -999,10 +999,6 @@ def main():
                                     # Mapa 3D interactivo del sistema
                                     st.markdown("---")
                                     st.subheader("🌌 Visualización 3D del Sistema")
-                                    
-                                    # Crear visualización 3D con plotly
-                                    import plotly.graph_objects as go
-                                    import numpy as np
                                     
                                     # Parámetros orbitales
                                     period = planet_data.get('pl_orbper', 10)  # días
