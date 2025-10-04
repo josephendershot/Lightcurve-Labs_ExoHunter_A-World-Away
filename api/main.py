@@ -58,6 +58,12 @@ app.add_middleware(
 cnn_model = None
 rf_model = None
 model_loaded = False
+label_map = {0: 'confirmed', 1: 'candidate', 2: 'false_positive'}
+class_names_es = {
+    'confirmed': 'Confirmado',
+    'candidate': 'Candidato',
+    'false_positive': 'Falso Positivo'
+}
 
 # Modelos Pydantic para validación de datos
 class LightCurveData(BaseModel):
@@ -85,8 +91,10 @@ class TransitWindow(BaseModel):
 
 class PredictionResponse(BaseModel):
     """Modelo para respuesta de predicción."""
-    prediction_label: str  # 'planet' o 'no_planet'
+    prediction_label: str  # 'confirmed', 'candidate', o 'false_positive'
+    prediction_class: str  # Nombre legible de la clase
     confidence: float  # 0-1
+    class_probabilities: Dict[str, float]  # Probabilidades para cada clase
     suggested_period_days: Optional[float]
     transit_windows: List[TransitWindow]
     metrics: Dict[str, float]  # snr, depth, duration, etc.
@@ -95,13 +103,23 @@ def load_models():
     """
     Carga los modelos entrenados al iniciar la aplicación.
     """
-    global cnn_model, rf_model, model_loaded
+    global cnn_model, rf_model, model_loaded, label_map
     
     try:
         # Rutas de los modelos (relativas a raíz del proyecto)
         base_dir = Path(__file__).parent.parent
         cnn_path = base_dir / "model" / "exohunter_model.h5"
         rf_path = base_dir / "model" / "baseline.pkl"
+        label_map_path = base_dir / "model" / "label_map.json"
+        
+        # Cargar mapeo de etiquetas si existe
+        if label_map_path.exists():
+            import json
+            with open(label_map_path, 'r') as f:
+                loaded_map = json.load(f)
+                # Convertir keys de string a int
+                label_map = {int(k): v for k, v in loaded_map.items()}
+                logger.info(f"Label map cargado: {label_map}")
         
         # Intentar cargar CNN
         if cnn_path.exists():
@@ -384,54 +402,52 @@ async def predict_transit(request: Request):
         # Preprocesar datos
         cnn_data, rf_data, info = preprocess_light_curve(time_array, flux_array)
         
-        # Realizar predicciones
-        predictions = {}
-        confidences = {}
-        
-        # Predicción con CNN si está disponible
-        if cnn_model is not None:
-            try:
-                cnn_prob = float(cnn_model.predict(cnn_data, verbose=0)[0, 0])
-                predictions['cnn'] = cnn_prob
-                confidences['cnn'] = cnn_prob
-            except Exception as e:
-                logger.warning(f"Error en predicción CNN: {e}")
-        
-        # Predicción con RandomForest si está disponible
-        if rf_model is not None:
-            try:
-                rf_prob = float(rf_model.predict_proba(rf_data)[0, 1])
-                predictions['rf'] = rf_prob
-                confidences['rf'] = rf_prob
-            except Exception as e:
-                logger.warning(f"Error en predicción RF: {e}")
-        
-        if not predictions:
+        # Realizar predicción con RandomForest (modelo multiclase)
+        if rf_model is None:
             raise HTTPException(
-                status_code=500, 
-                detail="No se pudieron generar predicciones con ningún modelo"
+                status_code=503,
+                detail="Modelo no disponible. Por favor entrene el modelo primero."
             )
         
-        # Combinar predicciones (promedio ponderado si ambos modelos están disponibles)
-        if len(predictions) == 2:
-            # CNN tiene más peso por ser más sofisticado
-            final_confidence = 0.7 * confidences['cnn'] + 0.3 * confidences['rf']
-        else:
-            final_confidence = list(confidences.values())[0]
+        try:
+            # Predicción multiclase (3 clases: confirmed, candidate, false_positive)
+            rf_proba = rf_model.predict_proba(rf_data)[0]  # Array de 3 probabilidades
+            predicted_class = int(rf_model.predict(rf_data)[0])  # 0, 1, o 2
+            
+            # Obtener etiqueta de la clase predicha
+            prediction_label = label_map.get(predicted_class, 'unknown')
+            prediction_class_name = class_names_es.get(prediction_label, prediction_label.capitalize())
+            
+            # Confianza = probabilidad de la clase predicha
+            final_confidence = float(rf_proba[predicted_class])
+            
+            # Crear diccionario de probabilidades por clase
+            class_probabilities = {
+                class_names_es['confirmed']: float(rf_proba[0]),
+                class_names_es['candidate']: float(rf_proba[1]),
+                class_names_es['false_positive']: float(rf_proba[2])
+            }
+            
+            logger.info(f"Predicción: {prediction_label} (confianza: {final_confidence:.3f})")
+            logger.info(f"Probabilidades: {class_probabilities}")
+            
+        except Exception as e:
+            logger.error(f"Error en predicción: {e}")
+            raise HTTPException(
+                status_code=500,
+                detail=f"Error generando predicción: {str(e)}"
+            )
         
-        # Determinar etiqueta de predicción
-        prediction_label = "planet" if final_confidence > 0.5 else "no_planet"
-        
-        # Estimar periodo si hay tránsito detectado
+        # Estimar periodo si es confirmed o candidate
         suggested_period = None
-        if final_confidence > 0.3:  # Umbral más bajo para estimación de periodo
+        if prediction_label in ['confirmed', 'candidate']:
             estimated_period = estimate_period_autocorrelation(time_array, flux_array)
             if estimated_period is not None:
                 suggested_period = float(estimated_period)
         
-        # Detectar ventanas de tránsito
+        # Detectar ventanas de tránsito solo para confirmed y candidate
         transit_windows = []
-        if final_confidence > 0.3:
+        if prediction_label in ['confirmed', 'candidate']:
             # Detectar usando curva original normalizada
             flux_norm = normalize_flux(flux_array)
             transit_windows = detect_transit_windows(time_array, flux_norm)
@@ -449,13 +465,15 @@ async def predict_transit(request: Request):
         # Crear respuesta
         response = PredictionResponse(
             prediction_label=prediction_label,
+            prediction_class=prediction_class_name,
             confidence=float(final_confidence),
+            class_probabilities=class_probabilities,
             suggested_period_days=suggested_period,
             transit_windows=transit_windows,
             metrics=metrics
         )
         
-        logger.info(f"Predicción exitosa: {prediction_label} (confianza: {final_confidence:.3f})")
+        logger.info(f"Predicción exitosa: {prediction_class_name} (confianza: {final_confidence:.3f})")
         return response
         
     except HTTPException:
