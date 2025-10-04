@@ -15,6 +15,7 @@ Built for rapid deployment on Replit with automated demo scripts and synthetic d
 - Integrated NASA Exoplanet Archive API for real exoplanet data queries
 - Implemented text-based search interface for filtering exoplanets by specifications
 - Added interactive 3D visualization of exoplanetary systems using Plotly
+- Implemented interactive stellar map (sky map) showing exoplanet positions using RA/DEC coordinates
 - Resolved UnboundLocalError caused by redundant numpy imports within function scopes
 
 ## User Preferences
@@ -52,6 +53,13 @@ Code and UI comments should be in Spanish with a clear, direct tone and intellig
   - "Por Especificaciones": Custom filters with table results
   - "Explorar Top Exoplanetas": Curated lists sorted by discovery date, distance, or size
 - Real-time queries to NASA Exoplanet Archive TAP service
+- Interactive stellar map (sky map) visualization:
+  - 2D map showing exoplanet positions using astronomical coordinates (RA/DEC)
+  - Marker size scaled by planet radius
+  - Color-coded by system distance (parsecs)
+  - Interactive tooltips with detailed information on hover
+  - Zoom and pan functionality for exploration
+  - Updates dynamically with each search query
 - Graceful error handling for network timeouts and API failures
 
 ### Backend Architecture
