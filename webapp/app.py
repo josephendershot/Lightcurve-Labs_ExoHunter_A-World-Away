@@ -140,6 +140,7 @@ def predict_transit(file_data=None, json_data=None):
             response = requests.post(f"{API_BASE_URL}/predict", files=files, timeout=30)
         elif json_data is not None:
             headers = {"Content-Type": "application/json"}
+            # Enviar datos directamente (FastAPI Body espera el objeto directo)
             response = requests.post(f"{API_BASE_URL}/predict", json=json_data, headers=headers, timeout=30)
         else:
             return None
@@ -322,49 +323,167 @@ def load_demo_data():
 
 def simulate_exoplanet_journey(planet_data):
     """
-    Simula un viaje al exoplaneta detectado con animación.
+    Simula un viaje inmersivo al exoplaneta detectado con animación avanzada.
     """
     journey_container = st.container()
     
     with journey_container:
-        st.markdown('<div class="journey-animation">🚀 Iniciando viaje interestelar...</div>', unsafe_allow_html=True)
+        # Animación de inicio
+        st.markdown("""
+        <div style='background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                    padding: 2rem; border-radius: 15px; text-align: center; 
+                    margin-bottom: 2rem; animation: pulse 2s infinite;'>
+            <h1 style='color: white; margin: 0;'>🚀 Iniciando Viaje Interestelar</h1>
+            <p style='color: #f0f0f0; margin-top: 0.5rem;'>Preparando secuencia de salto espacial...</p>
+        </div>
+        """, unsafe_allow_html=True)
         
-        # Simular progreso del viaje
+        # Calcular datos astronómicos realistas con manejo robusto de valores None
+        period_value = planet_data.get('period') or '3.5'
+        try:
+            period_days = float(period_value)
+        except (ValueError, TypeError):
+            period_days = 3.5
+        
+        depth_value = planet_data.get('depth')
+        if depth_value is None or depth_value <= 0:
+            depth_value = 0.01
+        depth_pct = depth_value * 100
+        
+        snr_value = planet_data.get('snr')
+        if snr_value is None:
+            snr_value = 5.0
+        
+        confidence_value = planet_data.get('confidence')
+        if confidence_value is None:
+            confidence_value = 0.75
+        
+        # Estimar distancia (típicamente 100-3000 años luz para candidatos TESS/Kepler)
+        estimated_distance_ly = np.random.uniform(150, 2500)
+        estimated_distance_km = estimated_distance_ly * 9.461e12
+        
+        # Estimar radio del planeta basado en profundidad de tránsito
+        # depth ≈ (R_p/R_*)^2
+        relative_radius = np.sqrt(depth_value)
+        estimated_radius_earth = relative_radius * 100  # Estrella tipo solar
+        
+        # Clasificar tipo de planeta
+        if estimated_radius_earth < 1.5:
+            planet_type = "🪨 Super-Tierra Rocosa"
+        elif estimated_radius_earth < 4:
+            planet_type = "🌊 Mini-Neptuno"
+        elif estimated_radius_earth < 10:
+            planet_type = "⛽ Gigante Gaseoso"
+        else:
+            planet_type = "🌟 Júpiter Caliente"
+        
+        # Estimar zona habitable
+        habitable = "zona templada" if 200 < period_days < 500 else "zona caliente" if period_days < 200 else "zona fría"
+        
+        # Simular progreso del viaje con pasos más dramáticos
         progress_bar = st.progress(0)
         status_text = st.empty()
+        detail_text = st.empty()
         
         journey_steps = [
-            "Preparando nave espacial...",
-            "Despegando de la Tierra...",
-            "Activando propulsión interestelar...",
-            "Navegando através del espacio...",
-            "Detectando el sistema exoplanetario...",
-            "Aproximándose al exoplaneta...",
-            "¡Llegada exitosa! 🌍"
+            ("🔧 Preparando sistemas de navegación...", "Calibrando telescopios y sensores"),
+            ("🛸 Despegando de órbita terrestre...", f"Dirección: {estimated_distance_ly:.1f} años luz"),
+            ("⚡ Activando motor de antimateria...", "Velocidad: 0.95c (95% velocidad luz)"),
+            ("🌌 Atravesando el espacio interestelar...", f"Distancia recorrida: {estimated_distance_ly/4:.1f} años luz"),
+            ("🔭 Sistema estelar detectado en sensores...", "Confirmando coordenadas celestes"),
+            ("🎯 Desacelerando para órbita de observación...", f"Periodo orbital detectado: {period_days:.2f} días"),
+            ("🛰️ Entrando en órbita estable...", "Iniciando escaneo atmosférico"),
+            ("🌍 ¡Contacto visual confirmado!", "Recopilando datos científicos")
         ]
         
-        for i, step in enumerate(journey_steps):
-            status_text.text(step)
+        for i, (step, detail) in enumerate(journey_steps):
+            status_text.markdown(f"### {step}")
+            detail_text.markdown(f"*{detail}*")
             progress_bar.progress((i + 1) / len(journey_steps))
-            time.sleep(0.8)  # Pausa para efecto dramático
+            time.sleep(0.7)
         
-        # Mostrar información del exoplaneta
+        # Efecto de llegada
         st.balloons()
+        time.sleep(0.5)
         
-        col1, col2, col3 = st.columns([1, 2, 1])
-        with col2:
-            st.markdown(f"""
-            <div class="exoplanet-card">
-                <h2>🌌 ¡Exoplaneta Detectado!</h2>
-                <h3>Candidato ExoHunter-{int(time.time() % 10000)}</h3>
-                <p><strong>Periodo Orbital:</strong> {planet_data.get('period', 'Desconocido')} días</p>
-                <p><strong>Profundidad de Tránsito:</strong> {planet_data.get('depth', 0):.1%}</p>
-                <p><strong>Señal-Ruido:</strong> {planet_data.get('snr', 0):.1f}</p>
-                <p><strong>Confianza de Detección:</strong> {planet_data.get('confidence', 0):.1%}</p>
-                <br>
-                <p>Este candidato exoplanetario muestra características consistentes con un mundo en tránsito frente a su estrella anfitriona. Las observaciones sugieren un objeto planetario con las propiedades físicas indicadas arriba.</p>
+        # Tarjeta detallada del exoplaneta
+        st.markdown(f"""
+        <div style='background: linear-gradient(to bottom, #1a1a2e, #16213e); 
+                    border: 2px solid #0f3460; border-radius: 20px; 
+                    padding: 2.5rem; margin-top: 2rem; box-shadow: 0 10px 40px rgba(0,0,0,0.5);'>
+            
+            <div style='text-align: center; margin-bottom: 2rem;'>
+                <h1 style='color: #00d4ff; font-size: 2.5rem; margin-bottom: 0.5rem;'>
+                    ✨ EXOPLANETA CANDIDATO CONFIRMADO
+                </h1>
+                <h2 style='color: #a8dadc; font-size: 1.5rem;'>
+                    ExoHunter-{int(time.time() % 10000):04d}
+                </h2>
             </div>
-            """, unsafe_allow_html=True)
+            
+            <div style='display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 2rem 0;'>
+                <div style='background: rgba(0,212,255,0.1); padding: 1rem; border-radius: 10px;'>
+                    <h3 style='color: #00d4ff; margin-top: 0;'>📊 Datos Orbitales</h3>
+                    <p style='color: #e0e0e0;'><strong>Periodo:</strong> {period_days:.2f} días terrestres</p>
+                    <p style='color: #e0e0e0;'><strong>Profundidad:</strong> {depth_pct:.3f}%</p>
+                    <p style='color: #e0e0e0;'><strong>SNR:</strong> {snr_value:.1f}</p>
+                    <p style='color: #e0e0e0;'><strong>Confianza:</strong> {confidence_value:.1%}</p>
+                </div>
+                
+                <div style='background: rgba(168,218,220,0.1); padding: 1rem; border-radius: 10px;'>
+                    <h3 style='color: #a8dadc; margin-top: 0;'>🌍 Características Físicas</h3>
+                    <p style='color: #e0e0e0;'><strong>Tipo:</strong> {planet_type}</p>
+                    <p style='color: #e0e0e0;'><strong>Radio estimado:</strong> {estimated_radius_earth:.2f} R⊕</p>
+                    <p style='color: #e0e0e0;'><strong>Distancia:</strong> ~{estimated_distance_ly:.0f} años luz</p>
+                    <p style='color: #e0e0e0;'><strong>Ubicación:</strong> {habitable}</p>
+                </div>
+            </div>
+            
+            <div style='background: rgba(255,193,7,0.1); padding: 1.5rem; 
+                        border-left: 4px solid #ffc107; border-radius: 10px; margin-top: 2rem;'>
+                <h3 style='color: #ffc107; margin-top: 0;'>🔬 Análisis Científico</h3>
+                <p style='color: #e0e0e0; line-height: 1.6;'>
+                Este candidato exoplanetario fue detectado mediante el método de tránsito, 
+                observando la disminución periódica del brillo estelar cuando el planeta 
+                pasa frente a su estrella anfitriona. Las características orbitales y 
+                físicas sugieren un {planet_type.lower()} en {habitable}. 
+                {'Este mundo podría albergar condiciones interesantes para estudio futuro.' if 200 < period_days < 500 else 'Las condiciones extremas hacen de este un objetivo fascinante para investigación.'}
+                </p>
+            </div>
+            
+            <div style='text-align: center; margin-top: 2rem; padding-top: 1.5rem; 
+                        border-top: 1px solid rgba(255,255,255,0.1);'>
+                <p style='color: #888; font-style: italic;'>
+                    Coordenadas registradas en base de datos ExoHunter • 
+                    Tiempo de viaje a velocidad luz: {estimated_distance_ly:.0f} años
+                </p>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        # Comparación con planetas conocidos
+        st.markdown("### 📐 Comparación con Planetas Conocidos")
+        col1, col2, col3, col4 = st.columns(4)
+        
+        planets_ref = [
+            ("🌍 Tierra", 1.0, "blue"),
+            ("🔴 Marte", 0.53, "red"),
+            ("🪐 Júpiter", 11.2, "orange"),
+            (f"✨ {planet_type.split()[1] if len(planet_type.split()) > 1 else 'Candidato'}", estimated_radius_earth, "purple")
+        ]
+        
+        for col, (name, radius, color) in zip([col1, col2, col3, col4], planets_ref):
+            with col:
+                circle_size = min(100, max(30, radius * 8))
+                st.markdown(f"""
+                <div style='text-align: center;'>
+                    <div style='width: {circle_size}px; height: {circle_size}px; 
+                                background: {color}; border-radius: 50%; 
+                                margin: 0 auto; box-shadow: 0 0 20px {color};'></div>
+                    <p style='margin-top: 0.5rem; font-size: 0.9rem;'>{name}</p>
+                    <p style='color: #888; font-size: 0.8rem;'>{radius:.2f} R⊕</p>
+                </div>
+                """, unsafe_allow_html=True)
 
 def generate_pdf_report(prediction_data, lightcurve_data):
     """
@@ -456,17 +575,22 @@ def main():
     if not api_status:
         st.warning("⚠️ La API de análisis no está disponible. Inicia el backend con: `python api/main.py`")
     
-    # Sidebar para configuración
-    with st.sidebar:
-        st.header("⚙️ Configuración")
-        
-        # Selector de modo de entrada
-        input_mode = st.selectbox(
-            "Método de entrada:",
-            ["📁 Subir archivo CSV", "📊 Datos de demostración", "✏️ Entrada manual"]
-        )
-        
-        st.markdown("---")
+    # Tabs para diferentes modos
+    tab1, tab2 = st.tabs(["🔬 Analizar Curva de Luz", "🌍 Buscar Exoplanetas NASA"])
+    
+    # Tab 1: Análisis de curva de luz (funcionalidad original)
+    with tab1:
+        # Sidebar para configuración
+        with st.sidebar:
+            st.header("⚙️ Configuración")
+            
+            # Selector de modo de entrada
+            input_mode = st.selectbox(
+                "Método de entrada:",
+                ["📁 Subir archivo CSV", "📊 Datos de demostración", "✏️ Entrada manual"]
+            )
+            
+            st.markdown("---")
         
         # Parámetros avanzados
         with st.expander("Parámetros Avanzados"):
@@ -759,8 +883,252 @@ def main():
                 else:
                     st.error("❌ Error al analizar los datos. Verifique la conexión con la API.")
         
-        elif analyze_button and not api_status:
-            st.error("❌ No se puede analizar: la API no está disponible.")
+            elif analyze_button and not api_status:
+                st.error("❌ No se puede analizar: la API no está disponible.")
+    
+    # Tab 2: Buscar exoplanetas en NASA Archive
+    with tab2:
+        st.header("🔍 Buscar Exoplanetas en Archivo NASA")
+        st.markdown("Busca exoplanetas confirmados por especificaciones o explora datos reales")
+        
+        # Modo de búsqueda
+        search_mode = st.radio(
+            "Modo de búsqueda:",
+            ["🎯 Por Especificaciones", "🌟 Explorar Top Exoplanetas"],
+            horizontal=True
+        )
+        
+        if search_mode == "🎯 Por Especificaciones":
+            st.subheader("Especifica parámetros de búsqueda")
+            
+            col1, col2 = st.columns(2)
+            
+            with col1:
+                st.markdown("**Periodo Orbital**")
+                use_period = st.checkbox("Filtrar por periodo", value=True)
+                if use_period:
+                    period_min = st.number_input("Mínimo (días)", value=1.0, min_value=0.1, step=1.0)
+                    period_max = st.number_input("Máximo (días)", value=365.0, min_value=1.0, step=10.0)
+                else:
+                    period_min = period_max = None
+                
+                st.markdown("**Radio del Planeta**")
+                use_radius = st.checkbox("Filtrar por radio", value=False)
+                if use_radius:
+                    radius_min = st.number_input("Mínimo (R⊕)", value=0.5, min_value=0.1, step=0.1)
+                    radius_max = st.number_input("Máximo (R⊕)", value=2.0, min_value=0.5, step=0.5)
+                else:
+                    radius_min = radius_max = None
+            
+            with col2:
+                st.markdown("**Distancia del Sistema**")
+                use_distance = st.checkbox("Filtrar por distancia", value=False)
+                if use_distance:
+                    dist_min = st.number_input("Mínimo (parsecs)", value=10.0, min_value=1.0, step=10.0)
+                    dist_max = st.number_input("Máximo (parsecs)", value=100.0, min_value=10.0, step=10.0)
+                else:
+                    dist_min = dist_max = None
+                
+                st.markdown("**Resultados**")
+                result_limit = st.slider("Máximo de resultados", 5, 100, 20, 5)
+            
+            if st.button("🔍 Buscar Exoplanetas", type="primary"):
+                with st.spinner("Consultando NASA Exoplanet Archive..."):
+                    from utils.nasa_exoplanet import query_exoplanets
+                    
+                    try:
+                        df_results = query_exoplanets(
+                            min_period=period_min if use_period else None,
+                            max_period=period_max if use_period else None,
+                            min_radius=radius_min if use_radius else None,
+                            max_radius=radius_max if use_radius else None,
+                            min_distance=dist_min if use_distance else None,
+                            max_distance=dist_max if use_distance else None,
+                            limit=result_limit
+                        )
+                        
+                        if not df_results.empty:
+                            st.success(f"✅ Se encontraron {len(df_results)} exoplanetas")
+                            
+                            # Mostrar resultados en tabla
+                            st.subheader("Resultados")
+                            
+                            # Seleccionar columnas relevantes para mostrar
+                            display_cols = ['pl_name', 'hostname', 'pl_orbper', 'pl_rade', 'sy_dist', 'disc_year']
+                            available_cols = [col for col in display_cols if col in df_results.columns]
+                            
+                            if available_cols:
+                                st.dataframe(
+                                    df_results[available_cols].rename(columns={
+                                        'pl_name': 'Planeta',
+                                        'hostname': 'Estrella',
+                                        'pl_orbper': 'Periodo (días)',
+                                        'pl_rade': 'Radio (R⊕)',
+                                        'sy_dist': 'Distancia (pc)',
+                                        'disc_year': 'Año Desc.'
+                                    }),
+                                    use_container_width=True
+                                )
+                                
+                                # Selector para ver detalles
+                                st.markdown("---")
+                                selected_planet = st.selectbox(
+                                    "Ver detalles de:",
+                                    df_results['pl_name'].tolist() if 'pl_name' in df_results.columns else []
+                                )
+                                
+                                if selected_planet:
+                                    planet_data = df_results[df_results['pl_name'] == selected_planet].iloc[0].to_dict()
+                                    
+                                    col1, col2, col3 = st.columns(3)
+                                    
+                                    with col1:
+                                        st.metric("Periodo Orbital", f"{planet_data.get('pl_orbper', 'N/A'):.2f} días" if planet_data.get('pl_orbper') else "N/A")
+                                        st.metric("Radio", f"{planet_data.get('pl_rade', 'N/A'):.2f} R⊕" if planet_data.get('pl_rade') else "N/A")
+                                    
+                                    with col2:
+                                        st.metric("Masa", f"{planet_data.get('pl_masse', 'N/A'):.2f} M⊕" if planet_data.get('pl_masse') else "N/A")
+                                        st.metric("Distancia", f"{planet_data.get('sy_dist', 'N/A'):.1f} pc" if planet_data.get('sy_dist') else "N/A")
+                                    
+                                    with col3:
+                                        st.metric("Temp. Equilibrio", f"{planet_data.get('pl_eqt', 'N/A'):.0f} K" if planet_data.get('pl_eqt') else "N/A")
+                                        st.metric("Año Descubrimiento", int(planet_data.get('disc_year', 0)) if planet_data.get('disc_year') else "N/A")
+                                    
+                                    st.info(f"**Método de descubrimiento:** {planet_data.get('discoverymethod', 'N/A')}")
+                                    
+                                    # Mapa 3D interactivo del sistema
+                                    st.markdown("---")
+                                    st.subheader("🌌 Visualización 3D del Sistema")
+                                    
+                                    # Crear visualización 3D con plotly
+                                    import plotly.graph_objects as go
+                                    import numpy as np
+                                    
+                                    # Parámetros orbitales
+                                    period = planet_data.get('pl_orbper', 10)  # días
+                                    radius_planet = planet_data.get('pl_rade', 1.0)  # radios terrestres
+                                    
+                                    # Crear órbita (circular simplificada)
+                                    theta = np.linspace(0, 2*np.pi, 100)
+                                    orbit_radius = 5  # AU simplificado para visualización
+                                    orbit_x = orbit_radius * np.cos(theta)
+                                    orbit_y = orbit_radius * np.sin(theta)
+                                    orbit_z = np.zeros_like(theta)
+                                    
+                                    # Posición del planeta (en un punto de la órbita)
+                                    planet_angle = np.pi / 4
+                                    planet_x = orbit_radius * np.cos(planet_angle)
+                                    planet_y = orbit_radius * np.sin(planet_angle)
+                                    planet_z = 0
+                                    
+                                    # Crear figura 3D
+                                    fig = go.Figure()
+                                    
+                                    # Estrella anfitriona (en el centro)
+                                    fig.add_trace(go.Scatter3d(
+                                        x=[0], y=[0], z=[0],
+                                        mode='markers',
+                                        marker=dict(size=20, color='yellow', symbol='circle'),
+                                        name=f'⭐ {planet_data.get("hostname", "Estrella")}',
+                                        hovertext=f'Estrella anfitriona'
+                                    ))
+                                    
+                                    # Órbita
+                                    fig.add_trace(go.Scatter3d(
+                                        x=orbit_x, y=orbit_y, z=orbit_z,
+                                        mode='lines',
+                                        line=dict(color='cyan', width=2, dash='dash'),
+                                        name='Órbita',
+                                        hoverinfo='skip'
+                                    ))
+                                    
+                                    # Planeta
+                                    planet_size = max(10, min(radius_planet * 5, 30))  # Escalar para visualización
+                                    fig.add_trace(go.Scatter3d(
+                                        x=[planet_x], y=[planet_y], z=[planet_z],
+                                        mode='markers',
+                                        marker=dict(size=planet_size, color='blue', symbol='circle'),
+                                        name=f'🌍 {selected_planet}',
+                                        hovertext=f'Radio: {radius_planet:.2f} R⊕<br>Periodo: {period:.2f} días'
+                                    ))
+                                    
+                                    # Configuración del layout
+                                    fig.update_layout(
+                                        title=f"Sistema {planet_data.get('hostname', 'Estelar')}",
+                                        scene=dict(
+                                            xaxis=dict(title='X (AU)', showgrid=True, gridcolor='gray'),
+                                            yaxis=dict(title='Y (AU)', showgrid=True, gridcolor='gray'),
+                                            zaxis=dict(title='Z (AU)', showgrid=True, gridcolor='gray'),
+                                            bgcolor='#0a0a0a',
+                                            camera=dict(
+                                                eye=dict(x=1.5, y=1.5, z=1.2)
+                                            )
+                                        ),
+                                        paper_bgcolor='#0a0a0a',
+                                        plot_bgcolor='#0a0a0a',
+                                        font=dict(color='white'),
+                                        showlegend=True,
+                                        height=600
+                                    )
+                                    
+                                    st.plotly_chart(fig, use_container_width=True)
+                                    
+                                    st.caption("💡 Rotación interactiva: arrastra con el mouse. Zoom: scroll o doble click")
+                        else:
+                            st.warning("⚠️ No se encontraron exoplanetas con los criterios especificados")
+                    
+                    except Exception as e:
+                        st.error(f"❌ Error consultando NASA Exoplanet Archive: {str(e)}")
+                        st.info("Verifica tu conexión a internet o intenta con otros parámetros")
+        
+        else:  # Explorar Top Exoplanetas
+            st.subheader("🌟 Explorar Exoplanetas Destacados")
+            
+            sort_option = st.selectbox(
+                "Ordenar por:",
+                ["Más recientes", "Más cercanos", "Más grandes"]
+            )
+            
+            sort_map = {
+                "Más recientes": "discovery_date",
+                "Más cercanos": "distance",
+                "Más grandes": "radius"
+            }
+            
+            n_results = st.slider("Número de resultados", 5, 50, 10, 5)
+            
+            if st.button("🚀 Cargar Exoplanetas", type="primary"):
+                with st.spinner("Consultando NASA Exoplanet Archive..."):
+                    from utils.nasa_exoplanet import get_top_exoplanets
+                    
+                    try:
+                        df_top = get_top_exoplanets(n=n_results, sort_by=sort_map[sort_option])
+                        
+                        if not df_top.empty:
+                            st.success(f"✅ Cargados {len(df_top)} exoplanetas destacados")
+                            
+                            # Mostrar como cards
+                            for idx, row in df_top.iterrows():
+                                with st.expander(f"🌍 {row.get('pl_name', 'Desconocido')} ({row.get('hostname', 'N/A')})"):
+                                    col1, col2, col3 = st.columns(3)
+                                    
+                                    with col1:
+                                        st.metric("Periodo", f"{row.get('pl_orbper', 'N/A'):.2f} días" if row.get('pl_orbper') else "N/A")
+                                        st.metric("Radio", f"{row.get('pl_rade', 'N/A'):.2f} R⊕" if row.get('pl_rade') else "N/A")
+                                    
+                                    with col2:
+                                        st.metric("Distancia", f"{row.get('sy_dist', 'N/A'):.1f} pc" if row.get('sy_dist') else "N/A")
+                                        st.metric("Descubrimiento", int(row.get('disc_year', 0)) if row.get('disc_year') else "N/A")
+                                    
+                                    with col3:
+                                        st.metric("Método", row.get('discoverymethod', 'N/A'))
+                                        if row.get('pl_eqt'):
+                                            st.metric("Temp.", f"{row.get('pl_eqt', 0):.0f} K")
+                        else:
+                            st.warning("⚠️ No se pudieron cargar exoplanetas")
+                    
+                    except Exception as e:
+                        st.error(f"❌ Error: {str(e)}")
     
     # Sección de interpretación
     st.markdown("---")

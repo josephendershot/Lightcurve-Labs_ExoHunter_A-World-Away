@@ -9,7 +9,7 @@ Endpoints:
 - POST /predict: Predicción de tránsitos desde curvas de luz
 """
 
-from fastapi import FastAPI, File, UploadFile, HTTPException
+from fastapi import FastAPI, File, UploadFile, HTTPException, Body, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, validator
 from typing import List, Optional, Dict, Any
@@ -282,21 +282,14 @@ async def health_check():
     }
 
 @app.post("/predict", response_model=PredictionResponse)
-async def predict_transit(
-    file: Optional[UploadFile] = File(None),
-    data: Optional[LightCurveData] = None
-):
+async def predict_transit(request: Request):
     """
     Predice la presencia de tránsitos de exoplanetas en una curva de luz.
     
     Acepta datos de dos formas:
-    1. Archivo CSV con columnas 'time' y 'flux'
-    2. JSON con arrays 'time' y 'flux'
+    1. Archivo CSV con columnas 'time' y 'flux' (multipart/form-data)
+    2. JSON con arrays 'time' y 'flux' (application/json)
     
-    Args:
-        file: Archivo CSV opcional
-        data: Datos JSON opcionales
-        
     Returns:
         PredictionResponse: Predicción y métricas del tránsito
     """
@@ -306,23 +299,25 @@ async def predict_transit(
             detail="Modelos no disponibles. Verifique que estén entrenados."
         )
     
-    # Validar que se proporcionó algún input
-    if file is None and data is None:
-        raise HTTPException(
-            status_code=400, 
-            detail="Debe proporcionar un archivo CSV o datos JSON"
-        )
+    content_type = request.headers.get("content-type", "")
+    logger.info(f"POST /predict - Content-Type: {content_type}")
     
-    if file is not None and data is not None:
-        raise HTTPException(
-            status_code=400, 
-            detail="Proporcione solo un archivo CSV o datos JSON, no ambos"
-        )
+    time_array = None
+    flux_array = None
     
     try:
-        # Cargar datos según el formato
-        if file is not None:
+        # Procesar según content-type
+        if "multipart/form-data" in content_type:
             # Procesar archivo CSV
+            form = await request.form()
+            file = form.get("file")
+            
+            if not file:
+                raise HTTPException(
+                    status_code=400, 
+                    detail="No se proporcionó archivo en el form-data"
+                )
+            
             if not file.filename.endswith('.csv'):
                 raise HTTPException(
                     status_code=400, 
@@ -346,27 +341,48 @@ async def predict_transit(
             if missing_cols:
                 raise HTTPException(
                     status_code=400, 
-                    detail=f"Columnas faltantes en CSV: {missing_cols}. Se requieren: {required_cols}"
+                    detail=f"Columnas faltantes en CSV: {missing_cols}"
                 )
             
-            # Extraer datos
-            time_data = df['time'].dropna().values
-            flux_data = df['flux'].dropna().values
+            time_array = df['time'].values
+            flux_array = df['flux'].values
+            logger.info(f"CSV procesado: {len(time_array)} puntos")
+            
+        elif "application/json" in content_type:
+            # Procesar JSON
+            json_data = await request.json()
+            
+            if 'time' not in json_data or 'flux' not in json_data:
+                raise HTTPException(
+                    status_code=400, 
+                    detail="JSON debe contener 'time' y 'flux'"
+                )
+            
+            time_array = np.array(json_data['time'])
+            flux_array = np.array(json_data['flux'])
+            logger.info(f"JSON procesado: {len(time_array)} puntos")
             
         else:
-            # Procesar datos JSON
-            time_data = np.array(data.time)
-            flux_data = np.array(data.flux)
-        
-        # Validar longitud mínima
-        if len(time_data) < 10 or len(flux_data) < 10:
             raise HTTPException(
                 status_code=400, 
-                detail="Se requieren al menos 10 puntos de datos válidos"
+                detail="Content-Type no soportado. Use multipart/form-data o application/json"
+            )
+        
+        # Validar datos
+        if len(time_array) < 10 or len(flux_array) < 10:
+            raise HTTPException(
+                status_code=400, 
+                detail="Se requieren al menos 10 puntos de datos"
+            )
+        
+        if len(time_array) != len(flux_array):
+            raise HTTPException(
+                status_code=400, 
+                detail="time y flux deben tener la misma longitud"
             )
         
         # Preprocesar datos
-        cnn_data, rf_data, info = preprocess_light_curve(time_data, flux_data)
+        cnn_data, rf_data, info = preprocess_light_curve(time_array, flux_array)
         
         # Realizar predicciones
         predictions = {}
@@ -409,21 +425,16 @@ async def predict_transit(
         # Estimar periodo si hay tránsito detectado
         suggested_period = None
         if final_confidence > 0.3:  # Umbral más bajo para estimación de periodo
-            estimated_period = estimate_period_autocorrelation(time_data, flux_data)
+            estimated_period = estimate_period_autocorrelation(time_array, flux_array)
             if estimated_period is not None:
                 suggested_period = float(estimated_period)
         
         # Detectar ventanas de tránsito
         transit_windows = []
         if final_confidence > 0.3:
-            # Usar curva procesada para detección
-            _, _, processed_info = preprocess_light_curve(time_data, flux_data)
-            time_processed = np.linspace(time_data.min(), time_data.max(), 500)
-            flux_processed = processed_info['features']
-            
             # Detectar usando curva original normalizada
-            flux_norm = normalize_flux(flux_data)
-            transit_windows = detect_transit_windows(time_data, flux_norm)
+            flux_norm = normalize_flux(flux_array)
+            transit_windows = detect_transit_windows(time_array, flux_norm)
         
         # Calcular métricas adicionales
         features = info['features']
