@@ -304,6 +304,83 @@ def create_phase_folded_plot(time, flux, period):
     
     return fig
 
+def create_feature_importance_plot(feature_importance, feature_values=None):
+    """
+    Crea un gráfico de barras horizontales con la importancia de características.
+    
+    Args:
+        feature_importance: dict con nombres de features y sus valores de importancia (0-1)
+        feature_values: dict opcional con los valores actuales de cada feature
+    
+    Returns:
+        Plotly figure con gráfico de barras horizontal
+    """
+    # Mapeo de nombres técnicos a nombres en español
+    feature_names_spanish = {
+        'koi_score': 'Score de Confianza',
+        'koi_model_snr': 'Señal/Ruido (SNR)',
+        'koi_prad': 'Radio Planetario',
+        'koi_period': 'Periodo Orbital',
+        'koi_depth': 'Profundidad de Tránsito',
+        'koi_duration': 'Duración de Tránsito'
+    }
+    
+    # Convertir a listas ordenadas por importancia
+    features = []
+    importances = []
+    colors = []
+    
+    # Ordenar por importancia (mayor a menor)
+    sorted_features = sorted(feature_importance.items(), key=lambda x: x[1], reverse=True)
+    
+    for feature, importance in sorted_features:
+        spanish_name = feature_names_spanish.get(feature, feature)
+        features.append(spanish_name)
+        importance_pct = importance * 100
+        importances.append(importance_pct)
+        
+        # Asignar color según nivel de importancia
+        if importance_pct >= 25:
+            colors.append('#00C851')  # Verde alto
+        elif importance_pct >= 15:
+            colors.append('#FFB347')  # Amarillo/naranja medio
+        else:
+            colors.append('#FF5252')  # Rojo bajo
+    
+    # Crear figura
+    fig = go.Figure()
+    
+    fig.add_trace(go.Bar(
+        y=features,
+        x=importances,
+        orientation='h',
+        marker=dict(
+            color=colors,
+            line=dict(color='rgba(255,255,255,0.3)', width=1)
+        ),
+        text=[f'{imp:.1f}%' for imp in importances],
+        textposition='outside',
+        hovertemplate='<b>%{y}</b><br>Importancia: %{x:.2f}%<extra></extra>'
+    ))
+    
+    fig.update_layout(
+        title={
+            'text': 'Importancia de Características en el Modelo',
+            'x': 0.5,
+            'font': {'size': 16, 'color': 'white'}
+        },
+        xaxis_title="Importancia (%)",
+        yaxis_title="",
+        height=400,
+        showlegend=False,
+        plot_bgcolor='rgba(0,0,0,0)',
+        paper_bgcolor='rgba(0,0,0,0)',
+        xaxis=dict(range=[0, max(importances) * 1.15]),
+        margin=dict(l=200)
+    )
+    
+    return fig
+
 def load_demo_data():
     """
     Carga datos de demostración disponibles.
@@ -930,6 +1007,69 @@ def main():
                             st.metric("❌ Falso Positivo", f"{fp_prob:.1%}",
                                      delta=f"{fp_prob-0.33:.1%}" if fp_prob > 0.33 else None,
                                      delta_color="inverse")
+                    
+                    # Sección de Interpretabilidad del Modelo
+                    if 'feature_importance' in prediction or 'explanation' in prediction:
+                        st.markdown("---")
+                        with st.expander("🔍 ¿Por qué esta clasificación? (Interpretabilidad del Modelo)", expanded=True):
+                            
+                            # Explicación textual del modelo
+                            if 'explanation' in prediction and prediction['explanation']:
+                                st.info(f"**💡 Explicación del Modelo:**\n\n{prediction['explanation']}")
+                            
+                            # Gráfica de Feature Importance
+                            if 'feature_importance' in prediction and prediction['feature_importance']:
+                                st.markdown("#### 📊 Importancia de Características")
+                                
+                                feature_importance_fig = create_feature_importance_plot(
+                                    prediction['feature_importance'],
+                                    prediction.get('feature_values')
+                                )
+                                st.plotly_chart(feature_importance_fig, use_container_width=True)
+                                
+                                st.caption("💡 **Cómo interpretar:** Las barras muestran qué tan importante fue cada característica para la decisión del modelo. Características en verde tuvieron mayor peso en la clasificación.")
+                            
+                            # Tabla de Valores de Features
+                            if 'feature_values' in prediction and prediction['feature_values']:
+                                st.markdown("#### 📋 Valores Detectados de Características")
+                                
+                                # Mapeo de nombres y unidades
+                                feature_info = {
+                                    'koi_score': ('Score de Confianza', '', lambda x: f"{x:.3f}"),
+                                    'koi_model_snr': ('Señal/Ruido (SNR)', '', lambda x: f"{x:.2f}"),
+                                    'koi_prad': ('Radio Planetario', 'R⊕', lambda x: f"{x:.2f}"),
+                                    'koi_period': ('Periodo Orbital', 'días', lambda x: f"{x:.2f}"),
+                                    'koi_depth': ('Profundidad de Tránsito', 'ppm', lambda x: f"{x:.1f}"),
+                                    'koi_duration': ('Duración de Tránsito', 'horas', lambda x: f"{x:.2f}")
+                                }
+                                
+                                # Crear datos de tabla
+                                table_data = []
+                                feature_importance = prediction.get('feature_importance', {})
+                                
+                                for feature_key, value in prediction['feature_values'].items():
+                                    if feature_key in feature_info:
+                                        name, unit, formatter = feature_info[feature_key]
+                                        formatted_value = formatter(value)
+                                        if unit:
+                                            formatted_value += f" {unit}"
+                                        
+                                        importance = feature_importance.get(feature_key, 0) * 100
+                                        
+                                        table_data.append({
+                                            'Característica': name,
+                                            'Valor Detectado': formatted_value,
+                                            'Importancia': f"{importance:.1f}%"
+                                        })
+                                
+                                # Ordenar por importancia
+                                table_data.sort(key=lambda x: float(x['Importancia'].rstrip('%')), reverse=True)
+                                
+                                # Mostrar tabla
+                                df_features = pd.DataFrame(table_data)
+                                st.dataframe(df_features, use_container_width=True, hide_index=True)
+                                
+                                st.caption("💡 **Nota:** Estos valores fueron extraídos de la curva de luz y utilizados por el modelo para hacer la predicción.")
                     
                     # Métricas detalladas
                     col1, col2, col3, col4 = st.columns(4)

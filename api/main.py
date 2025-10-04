@@ -58,6 +58,7 @@ app.add_middleware(
 cnn_model = None
 rf_model = None
 model_loaded = False
+rf_feature_importance = {}
 label_map = {0: 'confirmed', 1: 'candidate', 2: 'false_positive'}
 class_names_es = {
     'confirmed': 'Confirmado',
@@ -98,12 +99,15 @@ class PredictionResponse(BaseModel):
     suggested_period_days: Optional[float]
     transit_windows: List[TransitWindow]
     metrics: Dict[str, float]  # snr, depth, duration, etc.
+    feature_importance: Dict[str, float]  # Importancia de cada feature del modelo
+    feature_values: Dict[str, float]  # Valores reales de los features para esta predicción
+    explanation: str  # Explicación en español de por qué el modelo hizo esta predicción
 
 def load_models():
     """
     Carga los modelos entrenados al iniciar la aplicación.
     """
-    global cnn_model, rf_model, model_loaded, label_map
+    global cnn_model, rf_model, model_loaded, label_map, rf_feature_importance
     
     try:
         # Rutas de los modelos (relativas a raíz del proyecto)
@@ -111,6 +115,7 @@ def load_models():
         cnn_path = base_dir / "model" / "exohunter_model.h5"
         rf_path = base_dir / "model" / "baseline.pkl"
         label_map_path = base_dir / "model" / "label_map.json"
+        metrics_path = base_dir / "model" / "metrics.json"
         
         # Cargar mapeo de etiquetas si existe
         if label_map_path.exists():
@@ -120,6 +125,19 @@ def load_models():
                 # Convertir keys de string a int
                 label_map = {int(k): v for k, v in loaded_map.items()}
                 logger.info(f"Label map cargado: {label_map}")
+        
+        # Cargar feature importance desde metrics.json
+        if metrics_path.exists():
+            import json
+            with open(metrics_path, 'r') as f:
+                metrics_data = json.load(f)
+                if 'randomforest' in metrics_data and 'feature_importance' in metrics_data['randomforest']:
+                    # Convertir lista de [nombre, valor] a diccionario
+                    rf_feature_importance = {
+                        feature_name: float(importance) 
+                        for feature_name, importance in metrics_data['randomforest']['feature_importance']
+                    }
+                    logger.info(f"Feature importance cargado: {rf_feature_importance}")
         
         # Intentar cargar CNN
         if cnn_path.exists():
@@ -316,6 +334,85 @@ def detect_transit_windows(time, flux, threshold=0.01):
         logger.warning(f"Error detectando ventanas de tránsito: {e}")
         return []
 
+def generate_explanation(prediction_label: str, feature_values: dict, confidence: float) -> str:
+    """
+    Genera una explicación en español de por qué el modelo hizo una predicción específica.
+    
+    Args:
+        prediction_label: Etiqueta de la clase predicha ('confirmed', 'candidate', 'false_positive')
+        feature_values: Diccionario con los valores de los features
+        confidence: Confianza de la predicción (0-1)
+        
+    Returns:
+        str: Explicación en español
+    """
+    try:
+        # Extraer valores de features clave
+        koi_score = feature_values.get('koi_score', 0)
+        koi_model_snr = feature_values.get('koi_model_snr', 0)
+        koi_depth = feature_values.get('koi_depth', 0)
+        koi_prad = feature_values.get('koi_prad', 0)
+        koi_period = feature_values.get('koi_period', 0)
+        
+        # Categorizar valores para generar explicación
+        snr_desc = "muy bajo" if koi_model_snr < 5 else "bajo" if koi_model_snr < 10 else "moderado" if koi_model_snr < 20 else "alto" if koi_model_snr < 30 else "muy alto"
+        score_desc = "muy bajo" if koi_score < 0.2 else "bajo" if koi_score < 0.4 else "moderado" if koi_score < 0.6 else "alto" if koi_score < 0.8 else "muy alto"
+        depth_desc = "mínima" if koi_depth < 100 else "baja" if koi_depth < 500 else "moderada" if koi_depth < 1000 else "significativa" if koi_depth < 5000 else "muy profunda"
+        conf_desc = "baja" if confidence < 0.5 else "moderada" if confidence < 0.7 else "alta" if confidence < 0.85 else "muy alta"
+        
+        # Generar explicación basada en la clase predicha
+        if prediction_label == 'confirmed':
+            explanation = f"Este objeto se clasifica como CONFIRMADO porque presenta indicadores muy positivos: "
+            explanation += f"un SNR {snr_desc} ({koi_model_snr:.1f}), "
+            explanation += f"un koi_score {score_desc} ({koi_score:.2f}), "
+            explanation += f"y una profundidad de tránsito {depth_desc} ({koi_depth:.0f} ppm). "
+            
+            if koi_prad > 0:
+                explanation += f"El radio planetario estimado es de {koi_prad:.1f} radios terrestres. "
+            
+            explanation += f"Estos valores indican una alta probabilidad de ser un exoplaneta genuino. "
+            explanation += f"Confianza del modelo: {confidence*100:.0f}% ({conf_desc})."
+            
+        elif prediction_label == 'candidate':
+            explanation = f"Este objeto se clasifica como CANDIDATO porque presenta señales mixtas: "
+            explanation += f"un SNR {snr_desc} ({koi_model_snr:.1f}) "
+            explanation += f"y un koi_score {score_desc} ({koi_score:.2f}). "
+            
+            if koi_depth > 500:
+                explanation += f"Aunque la profundidad de tránsito es {depth_desc} ({koi_depth:.0f} ppm), "
+            else:
+                explanation += f"La profundidad de tránsito es {depth_desc} ({koi_depth:.0f} ppm), "
+            
+            if confidence < 0.6:
+                explanation += "existen factores que generan incertidumbre en la clasificación. "
+            else:
+                explanation += "se requiere confirmación adicional con más datos o métodos independientes. "
+            
+            if koi_period > 0:
+                explanation += f"El periodo orbital estimado es de {koi_period:.2f} días. "
+            
+            explanation += f"Confianza del modelo: {confidence*100:.0f}% ({conf_desc})."
+            
+        else:  # false_positive
+            explanation = f"Este objeto se clasifica como FALSO POSITIVO porque los indicadores no favorecen un exoplaneta: "
+            
+            if koi_model_snr < 10:
+                explanation += f"SNR {snr_desc} ({koi_model_snr:.1f}) indica baja calidad de señal, "
+            if koi_score < 0.4:
+                explanation += f"koi_score {score_desc} ({koi_score:.2f}) sugiere poca confiabilidad, "
+            if koi_depth < 500:
+                explanation += f"profundidad de tránsito {depth_desc} ({koi_depth:.0f} ppm) es insuficiente. "
+            
+            explanation += "Es probable que la señal detectada sea ruido instrumental, variabilidad estelar, "
+            explanation += "o un eclipse binario en lugar de un tránsito planetario genuino. "
+            explanation += f"Confianza del modelo: {confidence*100:.0f}% ({conf_desc})."
+        
+        return explanation
+        
+    except Exception as e:
+        logger.warning(f"Error generando explicación: {e}")
+        return f"Clasificación: {prediction_label.upper()}. Confianza: {confidence*100:.0f}%."
+
 # Eventos de ciclo de vida
 @app.on_event("startup")
 async def startup_event():
@@ -511,6 +608,20 @@ async def predict_transit(request: Request):
             "time_span_days": info['time_span_days']
         }
         
+        # Capturar los valores de las 6 características KOI
+        koi_features = info['koi_features']
+        feature_values = {
+            'koi_period': float(koi_features['koi_period']),
+            'koi_duration': float(koi_features['koi_duration']),
+            'koi_depth': float(koi_features['koi_depth']),
+            'koi_prad': float(koi_features['koi_prad']),
+            'koi_model_snr': float(koi_features['koi_model_snr']),
+            'koi_score': float(koi_features['koi_score'])
+        }
+        
+        # Generar explicación inteligente
+        explanation = generate_explanation(prediction_label, feature_values, final_confidence)
+        
         # Crear respuesta
         response = PredictionResponse(
             prediction_label=prediction_label,
@@ -519,7 +630,10 @@ async def predict_transit(request: Request):
             class_probabilities=class_probabilities,
             suggested_period_days=suggested_period,
             transit_windows=transit_windows,
-            metrics=metrics
+            metrics=metrics,
+            feature_importance=rf_feature_importance,
+            feature_values=feature_values,
+            explanation=explanation
         )
         
         logger.info(f"Predicción exitosa: {prediction_class_name} (confianza: {final_confidence:.3f})")
