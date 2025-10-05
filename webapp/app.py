@@ -33,7 +33,7 @@ import time
 
 # Configurar página
 st.set_page_config(page_title="ExoHunter - Detectar Exoplanetas",
-                   page_icon="🌌",
+                   page_icon="",
                    layout="wide",
                    initial_sidebar_state="expanded")
 
