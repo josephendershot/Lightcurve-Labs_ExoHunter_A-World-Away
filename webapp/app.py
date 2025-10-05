@@ -1008,11 +1008,6 @@ def main():
         else:
             st.error("❌ API desconectada")
         
-        # Enlaces útiles
-        st.markdown("### 📚 Enlaces Útiles")
-        st.markdown("- [¿Cómo interpretar?](#interpretacion)")
-        st.markdown("- [Datos de ejemplo](data/synthetic_demo/)")
-        st.markdown("- [Documentación](README.md)")
     
     # Contenido principal
     time_data = None
