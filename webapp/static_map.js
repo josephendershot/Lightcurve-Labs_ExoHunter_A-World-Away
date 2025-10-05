@@ -105,17 +105,17 @@ function initializeStarMap(containerId = 'star-map') {
             name: 'Exoplanetas',
             marker: {
                 size: 15,
-                color: '#FF6B6B',
+                color: '#FF6B00',
                 symbol: 'circle',
                 line: {
-                    color: '#FFD700',
+                    color: '#FFFFFF',
                     width: 2
                 }
             },
             text: exoplanetData.names,
             textposition: 'top center',
             textfont: {
-                color: '#FFD700',
+                color: '#FF6B00',
                 size: 10
             },
             hovertemplate: '<b>%{text}</b><br>' +
@@ -184,7 +184,7 @@ function generateStarField(numStars = 1000) {
     };
     
     // Colores estelares típicos
-    const starColors = ['#FFFFFF', '#FFF8DC', '#FFE4B5', '#FFA500', '#FF6347', '#4169E1'];
+    const starColors = ['#FFFFFF', '#FFFFFF', '#FFFFFF', '#FF6B00', '#FF6B00', '#FFFFFF'];
     
     for (let i = 0; i < numStars; i++) {
         // Distribución uniforme en coordenadas celestiales
@@ -490,14 +490,14 @@ const styles = `
     }
     
     .modal-content {
-        background: linear-gradient(135deg, #1a1a2e, #16213e);
+        background: #000000;
+        border: 2px solid #FF6B00;
         margin: 5% auto;
         padding: 0;
         border-radius: 15px;
         width: 80%;
         max-width: 600px;
         color: white;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         animation: modalSlideIn 0.3s ease;
     }
     
@@ -507,7 +507,7 @@ const styles = `
     }
     
     .modal-header {
-        background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+        background: #FF6B00;
         padding: 20px;
         border-radius: 15px 15px 0 0;
         display: flex;
@@ -539,15 +539,15 @@ const styles = `
     .planet-info, .coordinates, .travel-info {
         margin-bottom: 20px;
         padding: 15px;
-        background: rgba(255,255,255,0.05);
+        background: #000000;
         border-radius: 8px;
-        border-left: 4px solid #FF6B6B;
+        border-left: 4px solid #FF6B00;
     }
     
     .modal-footer {
         padding: 20px;
         text-align: right;
-        border-top: 1px solid rgba(255,255,255,0.1);
+        border-top: 1px solid #FF6B00;
     }
     
     .btn-primary, .btn-secondary {
@@ -560,13 +560,14 @@ const styles = `
     }
     
     .btn-primary {
-        background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+        background: #FF6B00;
         color: white;
     }
     
     .btn-secondary {
-        background: rgba(255,255,255,0.1);
+        background: #000000;
         color: white;
+        border: 1px solid #FFFFFF;
     }
     
     .btn-primary:hover, .btn-secondary:hover {

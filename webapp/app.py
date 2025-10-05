@@ -58,26 +58,26 @@ st.markdown("""
 <style>
     .main-header {
         text-align: center;
-        color: #FF6B6B;
+        color: #FF6B00;
         font-size: 3rem;
         font-weight: bold;
         margin-bottom: 1rem;
     }
     .subtitle {
         text-align: center;
-        color: #4ECDC4;
+        color: #FFFFFF;
         font-size: 1.2rem;
         margin-bottom: 2rem;
     }
     .metric-card {
-        background: linear-gradient(45deg, #1e1e1e, #2d2d2d);
+        background: #000000;
         padding: 1rem;
         border-radius: 10px;
-        border-left: 4px solid #FF6B6B;
+        border-left: 4px solid #FF6B00;
         margin: 0.5rem 0;
     }
     .result-confirmed {
-        background: linear-gradient(45deg, #00C851, #00FF70);
+        background: #FF6B00;
         color: white;
         padding: 1.5rem;
         border-radius: 15px;
@@ -85,10 +85,10 @@ st.markdown("""
         font-weight: bold;
         margin: 1rem 0;
         font-size: 1.3rem;
-        box-shadow: 0 4px 15px rgba(0, 200, 81, 0.4);
+        box-shadow: 0 4px 15px rgba(255, 107, 0, 0.4);
     }
     .result-candidate {
-        background: linear-gradient(45deg, #FFB347, #FFCC80);
+        background: #FF6B00;
         color: white;
         padding: 1.5rem;
         border-radius: 15px;
@@ -96,10 +96,10 @@ st.markdown("""
         font-weight: bold;
         margin: 1rem 0;
         font-size: 1.3rem;
-        box-shadow: 0 4px 15px rgba(255, 179, 71, 0.4);
+        box-shadow: 0 4px 15px rgba(255, 107, 0, 0.4);
     }
     .result-false-positive {
-        background: linear-gradient(45deg, #FF5252, #FF8080);
+        background: #000000;
         color: white;
         padding: 1.5rem;
         border-radius: 15px;
@@ -107,10 +107,10 @@ st.markdown("""
         font-weight: bold;
         margin: 1rem 0;
         font-size: 1.3rem;
-        box-shadow: 0 4px 15px rgba(255, 82, 82, 0.4);
+        border: 2px solid #FF6B00;
     }
     .transit-detected {
-        background: linear-gradient(45deg, #FF6B6B, #FF8E8E);
+        background: #FF6B00;
         color: white;
         padding: 1rem;
         border-radius: 10px;
@@ -119,26 +119,28 @@ st.markdown("""
         margin: 1rem 0;
     }
     .no-transit {
-        background: linear-gradient(45deg, #4ECDC4, #6ED4D8);
+        background: #000000;
         color: white;
         padding: 1rem;
         border-radius: 10px;
         text-align: center;
         font-weight: bold;
         margin: 1rem 0;
+        border: 2px solid #FFFFFF;
     }
     .exoplanet-card {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: #000000;
         color: white;
         padding: 2rem;
         border-radius: 15px;
         text-align: center;
         margin: 1rem 0;
+        border: 2px solid #FF6B00;
     }
     .journey-animation {
         text-align: center;
         font-size: 2rem;
-        color: #FFD700;
+        color: #FF6B00;
         animation: pulse 2s infinite;
     }
     @keyframes pulse {
@@ -201,7 +203,7 @@ def create_lightcurve_plot(time, flux, transit_windows=None, title="Curva de Luz
         y=flux,
         mode='lines+markers',
         name='Flujo Observado',
-        line=dict(color='#4ECDC4', width=2),
+        line=dict(color='#FF6B00', width=2),
         marker=dict(size=3, opacity=0.7),
         hovertemplate='<b>Tiempo:</b> %{x:.3f} días<br><b>Flujo:</b> %{y:.6f}<extra></extra>'
     ))
@@ -217,7 +219,7 @@ def create_lightcurve_plot(time, flux, transit_windows=None, title="Curva de Luz
                     y=flux[mask],
                     mode='markers',
                     name=f'Tránsito {i+1}',
-                    marker=dict(color='#FF6B6B', size=6, symbol='diamond'),
+                    marker=dict(color='#FFFFFF', size=6, symbol='diamond'),
                     hovertemplate=f'<b>Tránsito {i+1}</b><br>Profundidad: {window["depth"]:.4f}<extra></extra>'
                 ))
                 
@@ -225,7 +227,7 @@ def create_lightcurve_plot(time, flux, transit_windows=None, title="Curva de Luz
                 fig.add_vrect(
                     x0=window['start_time'],
                     x1=window['end_time'],
-                    fillcolor="rgba(255, 107, 107, 0.2)",
+                    fillcolor="rgba(255, 107, 0, 0.2)",
                     layer="below",
                     line_width=0,
                 )
@@ -267,7 +269,7 @@ def create_phase_folded_plot(time, flux, period):
         y=flux,
         mode='markers',
         name='Datos Plegados',
-        marker=dict(color='#9B59B6', size=4, opacity=0.6),
+        marker=dict(color='#FF6B00', size=4, opacity=0.6),
         hovertemplate='<b>Fase:</b> %{x:.3f}<br><b>Flujo:</b> %{y:.6f}<extra></extra>'
     ))
     
@@ -284,7 +286,7 @@ def create_phase_folded_plot(time, flux, period):
             y=binned_flux[valid_bins],
             mode='lines',
             name='Curva Suavizada',
-            line=dict(color='#FF6B6B', width=3),
+            line=dict(color='#FFFFFF', width=3),
         ))
     except:
         pass
@@ -342,11 +344,11 @@ def create_feature_importance_plot(feature_importance, feature_values=None):
         
         # Asignar color según nivel de importancia
         if importance_pct >= 25:
-            colors.append('#00C851')  # Verde alto
+            colors.append('#FF6B00')  # Naranja alto
         elif importance_pct >= 15:
-            colors.append('#FFB347')  # Amarillo/naranja medio
+            colors.append('#FFFFFF')  # Blanco medio
         else:
-            colors.append('#FF5252')  # Rojo bajo
+            colors.append('#000000')  # Negro bajo
     
     # Crear figura
     fig = go.Figure()
@@ -441,11 +443,11 @@ def simulate_exoplanet_journey(planet_data):
     with journey_container:
         # Animación de inicio
         st.markdown("""
-        <div style='background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+        <div style='background: #000000; border: 2px solid #FF6B00;
                     padding: 2rem; border-radius: 15px; text-align: center; 
                     margin-bottom: 2rem; animation: pulse 2s infinite;'>
-            <h1 style='color: white; margin: 0;'>🚀 Iniciando Viaje Interestelar</h1>
-            <p style='color: #f0f0f0; margin-top: 0.5rem;'>Preparando secuencia de salto espacial...</p>
+            <h1 style='color: #FF6B00; margin: 0;'>🚀 Iniciando Viaje Interestelar</h1>
+            <p style='color: #FFFFFF; margin-top: 0.5rem;'>Preparando secuencia de salto espacial...</p>
         </div>
         """, unsafe_allow_html=True)
         
@@ -519,41 +521,41 @@ def simulate_exoplanet_journey(planet_data):
         
         # Tarjeta detallada del exoplaneta
         st.markdown(f"""
-        <div style='background: linear-gradient(to bottom, #1a1a2e, #16213e); 
-                    border: 2px solid #0f3460; border-radius: 20px; 
-                    padding: 2.5rem; margin-top: 2rem; box-shadow: 0 10px 40px rgba(0,0,0,0.5);'>
+        <div style='background: #000000; 
+                    border: 2px solid #FF6B00; border-radius: 20px; 
+                    padding: 2.5rem; margin-top: 2rem;'>
             
             <div style='text-align: center; margin-bottom: 2rem;'>
-                <h1 style='color: #00d4ff; font-size: 2.5rem; margin-bottom: 0.5rem;'>
+                <h1 style='color: #FF6B00; font-size: 2.5rem; margin-bottom: 0.5rem;'>
                     ✨ EXOPLANETA CANDIDATO CONFIRMADO
                 </h1>
-                <h2 style='color: #a8dadc; font-size: 1.5rem;'>
+                <h2 style='color: #FFFFFF; font-size: 1.5rem;'>
                     ExoHunter-{int(time.time() % 10000):04d}
                 </h2>
             </div>
             
             <div style='display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 2rem 0;'>
-                <div style='background: rgba(0,212,255,0.1); padding: 1rem; border-radius: 10px;'>
-                    <h3 style='color: #00d4ff; margin-top: 0;'>📊 Datos Orbitales</h3>
-                    <p style='color: #e0e0e0;'><strong>Periodo:</strong> {period_days:.2f} días terrestres</p>
-                    <p style='color: #e0e0e0;'><strong>Profundidad:</strong> {depth_pct:.3f}%</p>
-                    <p style='color: #e0e0e0;'><strong>SNR:</strong> {snr_value:.1f}</p>
-                    <p style='color: #e0e0e0;'><strong>Confianza:</strong> {confidence_value:.1%}</p>
+                <div style='background: #000000; padding: 1rem; border-radius: 10px; border: 1px solid #FF6B00;'>
+                    <h3 style='color: #FF6B00; margin-top: 0;'>📊 Datos Orbitales</h3>
+                    <p style='color: #FFFFFF;'><strong>Periodo:</strong> {period_days:.2f} días terrestres</p>
+                    <p style='color: #FFFFFF;'><strong>Profundidad:</strong> {depth_pct:.3f}%</p>
+                    <p style='color: #FFFFFF;'><strong>SNR:</strong> {snr_value:.1f}</p>
+                    <p style='color: #FFFFFF;'><strong>Confianza:</strong> {confidence_value:.1%}</p>
                 </div>
                 
-                <div style='background: rgba(168,218,220,0.1); padding: 1rem; border-radius: 10px;'>
-                    <h3 style='color: #a8dadc; margin-top: 0;'>🌍 Características Físicas</h3>
-                    <p style='color: #e0e0e0;'><strong>Tipo:</strong> {planet_type}</p>
-                    <p style='color: #e0e0e0;'><strong>Radio estimado:</strong> {estimated_radius_earth:.2f} R⊕</p>
-                    <p style='color: #e0e0e0;'><strong>Distancia:</strong> ~{estimated_distance_ly:.0f} años luz</p>
-                    <p style='color: #e0e0e0;'><strong>Ubicación:</strong> {habitable}</p>
+                <div style='background: #000000; padding: 1rem; border-radius: 10px; border: 1px solid #FF6B00;'>
+                    <h3 style='color: #FF6B00; margin-top: 0;'>🌍 Características Físicas</h3>
+                    <p style='color: #FFFFFF;'><strong>Tipo:</strong> {planet_type}</p>
+                    <p style='color: #FFFFFF;'><strong>Radio estimado:</strong> {estimated_radius_earth:.2f} R⊕</p>
+                    <p style='color: #FFFFFF;'><strong>Distancia:</strong> ~{estimated_distance_ly:.0f} años luz</p>
+                    <p style='color: #FFFFFF;'><strong>Ubicación:</strong> {habitable}</p>
                 </div>
             </div>
             
-            <div style='background: rgba(255,193,7,0.1); padding: 1.5rem; 
-                        border-left: 4px solid #ffc107; border-radius: 10px; margin-top: 2rem;'>
-                <h3 style='color: #ffc107; margin-top: 0;'>🔬 Análisis Científico</h3>
-                <p style='color: #e0e0e0; line-height: 1.6;'>
+            <div style='background: #000000; padding: 1.5rem; 
+                        border-left: 4px solid #FF6B00; border-radius: 10px; margin-top: 2rem;'>
+                <h3 style='color: #FF6B00; margin-top: 0;'>🔬 Análisis Científico</h3>
+                <p style='color: #FFFFFF; line-height: 1.6;'>
                 Este candidato exoplanetario fue detectado mediante el método de tránsito, 
                 observando la disminución periódica del brillo estelar cuando el planeta 
                 pasa frente a su estrella anfitriona. Las características orbitales y 
@@ -563,8 +565,8 @@ def simulate_exoplanet_journey(planet_data):
             </div>
             
             <div style='text-align: center; margin-top: 2rem; padding-top: 1.5rem; 
-                        border-top: 1px solid rgba(255,255,255,0.1);'>
-                <p style='color: #888; font-style: italic;'>
+                        border-top: 1px solid #FF6B00;'>
+                <p style='color: #FFFFFF; font-style: italic;'>
                     Coordenadas registradas en base de datos ExoHunter • 
                     Tiempo de viaje a velocidad luz: {estimated_distance_ly:.0f} años
                 </p>
@@ -577,10 +579,10 @@ def simulate_exoplanet_journey(planet_data):
         col1, col2, col3, col4 = st.columns(4)
         
         planets_ref = [
-            ("🌍 Tierra", 1.0, "blue"),
-            ("🔴 Marte", 0.53, "red"),
-            ("🪐 Júpiter", 11.2, "orange"),
-            (f"✨ {planet_type.split()[1] if len(planet_type.split()) > 1 else 'Candidato'}", estimated_radius_earth, "purple")
+            ("🌍 Tierra", 1.0, "#FFFFFF"),
+            ("🔴 Marte", 0.53, "#000000"),
+            ("🪐 Júpiter", 11.2, "#FF6B00"),
+            (f"✨ {planet_type.split()[1] if len(planet_type.split()) > 1 else 'Candidato'}", estimated_radius_earth, "#FF6B00")
         ]
         
         for col, (name, radius, color) in zip([col1, col2, col3, col4], planets_ref):
