@@ -1065,10 +1065,6 @@ def main():
     with tab1:
         # Sidebar para configuración
         with st.sidebar:
-            # Logo de la plataforma
-            st.image("attached_assets/logospace_1759645194866.png", width=150, caption="Logo ExoHunter")
-            st.markdown("---")
-            
             st.header("⚙️ Configuración")
 
             # Selector de modo de entrada
