@@ -698,11 +698,11 @@ def main():
     with tab_ai:
         # Context banner
         st.markdown("""
-        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+        <div style="background: #000000; 
                     padding: 2rem; 
                     border-radius: 15px; 
                     margin-bottom: 2rem;
-                    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);">
+                    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);">
             <h2 style="color: white; margin: 0;">🌟 Exoplanet AI Classifier</h2>
             <p style="color: #e0e0e0; margin-top: 1rem; font-size: 1.1rem;">
             We analyze stellar light curves to look for tiny dips in brightness—"transit trails"—that reveal exoplanets. 
