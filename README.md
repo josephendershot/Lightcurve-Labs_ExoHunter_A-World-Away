@@ -104,7 +104,7 @@ La importancia de ExoHunter radica en su capacidad para **acelerar y democratiza
 
 ---
 
-### ## ¿Qué hace exactamente?
+ ## ¿Qué hace exactamente?
 
 **ExoHunter** es una plataforma web diseñada para ser un "cazador de planetas" inteligente. En concreto, toma datos brutos que miden el brillo de una estrella a lo largo del tiempo (conocidos como "curvas de luz") y los analiza para **detectar la diminuta y periódica sombra que un planeta crea al pasar frente a su estrella**.
 
@@ -117,7 +117,7 @@ En esencia, automatiza el primer y más tedioso paso del proceso de descubrimien
 
 ---
 
-### ## ¿Cómo funciona?
+ ## ¿Cómo funciona?
 
 El funcionamiento combina una interfaz de usuario sencilla con un potente motor de Inteligencia Artificial en el backend.
 
@@ -133,12 +133,12 @@ Nuestros modelos fueron entrenados con miles de ejemplos del **catálogo de dato
 
 
 
-[Image of a simplified web application architecture diagram]
+
 
 
 ---
 
-### ## ¿Qué beneficios tiene?
+ ## ¿Qué beneficios tiene?
 
 Los beneficios de ExoHunter se centran en tres áreas clave:
 
@@ -148,7 +148,7 @@ Los beneficios de ExoHunter se centran en tres áreas clave:
 
 ---
 
-### ## ¿Qué esperas lograr?
+ ## ¿Qué esperas lograr?
 
 Nuestro objetivo principal es **acelerar el ritmo del descubrimiento de exoplanetas**. Esperamos que ExoHunter evolucione de un proyecto de hackathon a una plataforma viva y robusta que sirva a tres propósitos:
 
@@ -158,7 +158,7 @@ Nuestro objetivo principal es **acelerar el ritmo del descubrimiento de exoplane
 
 ---
 
-### ## ¿Qué herramientas, lenguajes de codificación, hardware o software utilizaste?
+ ## ¿Qué herramientas, lenguajes de codificación, hardware o software utilizaste?
 
 El proyecto fue desarrollado enteramente con software de código abierto. No se requirió ningún hardware especializado.
 
@@ -638,9 +638,8 @@ Video demo de 2–3 min.
 
 ## 🤝 Contribución
 
-Ana Zubieta – ciencia de datos, preprocesamiento, entrenamiento de modelos y métricas.
-Christophe Hanin – UI Streamlit, visualización, export, contenido educativo.
-Juntos – pruebas finales, documentación, video demo, repo público.
+- Vega Hendershot Manuel Joseph
+- Emmanuel García Vázquez
 
 ---
 
@@ -671,7 +670,7 @@ Juntos – pruebas finales, documentación, video demo, repo público.
 
 #### 🤖 Asistencia en Desarrollo con Replit Agent
 
-El desarrollo de ExoHunter fue asistido por **Replit Agent**, **Replit Agent** una herramienta de IA que ayudó en las siguientes áreas:
+El desarrollo de ExoHunter fue asistido por **Replit Agent**, **Chatgpt**, **gemini**, **claude**, **deepseek** unas herramientas de IA que ayudó en las siguientes áreas:
 
 1. **Código y Arquitectura:**
   
