@@ -50,8 +50,64 @@ except ImportError:
         "⚠️ No se pudieron importar las utilidades de preprocesamiento. Verifique que el directorio 'utils' esté disponible."
     )
 
-# URL de la API (configurable para producción y Replit)
-API_BASE_URL = os.getenv('API_URL', 'http://localhost:8000')
+# URL de la API - En deployment de Replit, siempre usar localhost:8000
+# porque el código Python se ejecuta en el servidor, no en el navegador
+API_BASE_URL = 'http://localhost:8000'
+
+# Función helper para llamadas a la API con reintentos
+def call_api_with_retry(method, endpoint, max_retries=3, timeout=10, **kwargs):
+    """
+    Hace llamadas a la API con reintentos automáticos.
+    
+    Args:
+        method: 'GET' o 'POST'
+        endpoint: endpoint de la API (ej: '/health', '/predict')
+        max_retries: número máximo de reintentos
+        timeout: timeout en segundos
+        **kwargs: argumentos adicionales para requests
+    
+    Returns:
+        response object o None si falla
+    """
+    url = f"{API_BASE_URL}{endpoint}"
+    
+    for attempt in range(max_retries):
+        try:
+            if method.upper() == 'GET':
+                response = requests.get(url, timeout=timeout, **kwargs)
+            elif method.upper() == 'POST':
+                response = requests.post(url, timeout=timeout, **kwargs)
+            else:
+                raise ValueError(f"Método no soportado: {method}")
+            
+            # Si es exitoso, retornar
+            if response.status_code in [200, 201]:
+                return response
+            
+            # Si es error del cliente (4xx), no reintentar
+            if 400 <= response.status_code < 500:
+                return response
+                
+        except requests.exceptions.ConnectionError:
+            if attempt < max_retries - 1:
+                wait_time = 2 ** attempt  # Backoff exponencial: 1s, 2s, 4s
+                time.sleep(wait_time)
+                continue
+            else:
+                return None
+        except requests.exceptions.Timeout:
+            if attempt < max_retries - 1:
+                continue
+            else:
+                return None
+        except Exception as e:
+            if attempt < max_retries - 1:
+                time.sleep(1)
+                continue
+            else:
+                return None
+    
+    return None
 
 # CSS personalizado para estilo científico
 st.markdown("""
@@ -152,17 +208,14 @@ st.markdown("""
 
 
 def check_api_status():
-    """Verifica si la API está disponible."""
-    try:
-        response = requests.get(f"{API_BASE_URL}/health", timeout=5)
-        return response.status_code == 200
-    except:
-        return False
+    """Verifica si la API está disponible con reintentos."""
+    response = call_api_with_retry('GET', '/health', max_retries=5, timeout=3)
+    return response is not None and response.status_code == 200
 
 
 def predict_transit(file_data=None, json_data=None):
     """
-    Envía datos a la API para predicción.
+    Envía datos a la API para predicción con reintentos automáticos.
     
     Args:
         file_data: Contenido de archivo CSV
@@ -174,28 +227,32 @@ def predict_transit(file_data=None, json_data=None):
     try:
         if file_data is not None:
             files = {"file": ("lightcurve.csv", file_data, "text/csv")}
-            response = requests.post(f"{API_BASE_URL}/predict",
-                                     files=files,
-                                     timeout=30)
+            response = call_api_with_retry('POST', '/predict', 
+                                          max_retries=3, 
+                                          timeout=30,
+                                          files=files)
         elif json_data is not None:
             headers = {"Content-Type": "application/json"}
-            # Enviar datos directamente (FastAPI Body espera el objeto directo)
-            response = requests.post(f"{API_BASE_URL}/predict",
-                                     json=json_data,
-                                     headers=headers,
-                                     timeout=30)
+            response = call_api_with_retry('POST', '/predict',
+                                          max_retries=3,
+                                          timeout=30,
+                                          json=json_data,
+                                          headers=headers)
         else:
             return None
 
+        if response is None:
+            st.error("❌ No se pudo conectar a la API después de varios intentos. Verifica que el backend esté corriendo.")
+            return None
+            
         if response.status_code == 200:
             return response.json()
         else:
-            st.error(
-                f"Error en la API: {response.status_code} - {response.text}")
+            st.error(f"Error en la API: {response.status_code} - {response.text}")
             return None
 
-    except requests.exceptions.RequestException as e:
-        st.error(f"Error de conexión con la API: {str(e)}")
+    except Exception as e:
+        st.error(f"Error inesperado: {str(e)}")
         return None
 
 
@@ -914,12 +971,18 @@ def main():
                             if pl_rade > 0:
                                 payload["pl_rade"] = float(pl_rade)
 
-                            # Call /predict API
-                            response = requests.post(f"{API_BASE_URL}/predict",
-                                                     json=payload,
-                                                     timeout=30)
+                            # Call /predict API with retry logic
+                            response = call_api_with_retry('POST', '/predict',
+                                                          max_retries=3,
+                                                          timeout=30,
+                                                          json=payload)
 
-                            if response.status_code == 200:
+                            if response is None:
+                                st.error(
+                                    "❌ No se pudo conectar a la API después de varios intentos. "
+                                    "Verifica que el backend esté corriendo."
+                                )
+                            elif response.status_code == 200:
                                 result = response.json()
 
                                 # Store result in session state for preview column
@@ -934,16 +997,8 @@ def main():
                                     f"❌ Error de API: {response.status_code} - {response.text}"
                                 )
 
-                        except requests.exceptions.Timeout:
-                            st.error(
-                                "❌ Tiempo de espera agotado. La API tardó demasiado en responder."
-                            )
-                        except requests.exceptions.ConnectionError:
-                            st.error(
-                                "❌ No se puede conectar a la API. Asegúrate de que esté ejecutándose en http://localhost:8000"
-                            )
                         except Exception as e:
-                            st.error(f"❌ Error: {str(e)}")
+                            st.error(f"❌ Error inesperado: {str(e)}")
 
         with col_preview:
             st.subheader("📊 Vista Previa y Resultados")
