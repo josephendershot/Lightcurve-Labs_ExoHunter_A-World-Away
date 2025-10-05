@@ -725,10 +725,7 @@ MÉTRICAS:
 def main():
     """Función principal de la aplicación."""
 
-    # Header principal con logo
-    col1, col2, col3 = st.columns([1, 2, 1])
-    with col2:
-        st.image("attached_assets/logospace_1759645194866.png", width=120)
+    # Header principal
     st.markdown('<div class="main-header">🌌 ExoHunter</div>',
                 unsafe_allow_html=True)
     st.markdown(
@@ -1086,7 +1083,7 @@ box-shadow: 0 4px 15px rgba(255, 75, 75, 0.3);">
         # Sidebar para configuración
         with st.sidebar:
             # Logo de la plataforma
-            st.image("attached_assets/logospace_1759645194866.png", width=150)
+            st.image("attached_assets/logospace_1759645194866.png", width="stretch")
             st.markdown("---")
             
             st.header("⚙️ Configuración")
