@@ -725,7 +725,11 @@ MÉTRICAS:
 def main():
     """Función principal de la aplicación."""
 
-    # Header principal
+    # Header principal con logo
+    col1, col2, col3 = st.columns([1, 2, 1])
+    with col2:
+        st.image("attached_assets/logospace_1759645194866.png", width=120, caption="Logo ExoHunter")
+    
     st.markdown('<div class="main-header">🌌 ExoHunter</div>',
                 unsafe_allow_html=True)
     st.markdown(
