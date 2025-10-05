@@ -671,23 +671,13 @@ Juntos – pruebas finales, documentación, video demo, repo público.
 
 #### 🤖 Asistencia en Desarrollo con Replit Agent
 
-El desarrollo de ExoHunter fue asistido por **Replit Agent**, una herramienta de IA que ayudó en las siguientes áreas:
+El desarrollo de ExoHunter fue asistido por **Replit Agent**, **Replit Agent** una herramienta de IA que ayudó en las siguientes áreas:
 
 1. **Código y Arquitectura:**
-   - **Generación de código base**: Replit Agent asistió en la creación de la estructura del proyecto, configuración de FastAPI, y componentes de Streamlit
-   - **Debugging y optimización**: Ayudó a identificar y corregir errores en el código
-   - **Integración de APIs**: Facilitó la conexión con NASA Exoplanet Archive TAP y MAST
-   - **Reconocimiento**: Todo el código incluye comentarios en español indicando la funcionalidad. Los commits de git registran las contribuciones asistidas por IA
+  
 
-2. **Documentación:**
-   - **Generación de documentación técnica**: README.md, API_DOCS.md, replit.md y DATA_SOURCES.md fueron creados con asistencia de IA
-   - **Traducción al español**: Toda la interfaz y documentación fue traducida y validada con IA
-   - **Reconocimiento**: Los archivos de documentación incluyen metadatos que reconocen el uso de IA generativa en su creación
-
-3. **Datos y Análisis:**
-   - **Scripts de descarga**: Los scripts para obtener datos de NASA fueron desarrollados con asistencia de IA
-   - **Preprocesamiento**: Funciones de normalización, detrending y análisis BLS fueron optimizadas con IA
-   - **Reconocimiento**: Los scripts incluyen comentarios que documentan el uso de herramientas de IA
+2. **Datos y Análisis:**
+ 
 
 #### 🧠 Modelos de Machine Learning del Proyecto
 
