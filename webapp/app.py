@@ -687,11 +687,14 @@ def main():
         st.warning("⚠️ La API de análisis no está disponible. Inicia el backend con: `python api/main.py`")
     
     # Tabs para diferentes modos
-    tab_ai, tab1, tab2, tab3 = st.tabs([
+    tab_ai, tab1, tab2, tab3, tab_interpretar, tab_datos, tab_docs = st.tabs([
         "🤖 Exoplanet Checker (AI)", 
         "🔬 Analizar Curva de Luz", 
         "🌍 Buscar Exoplanetas NASA", 
-        "🚀 Visualización 3D"
+        "🚀 Visualización 3D",
+        "📚 Cómo Interpretar",
+        "📊 Datos de Ejemplo",
+        "📖 Documentación NASA"
     ])
     
     # Tab AI: NASA Space Apps Challenge - Exoplanet Checker
@@ -1891,6 +1894,435 @@ time,flux
             
             El servidor debe estar escuchando en el puerto 3000.
             """)
+    
+    # Tab: Cómo Interpretar Curvas de Luz
+    with tab_interpretar:
+        st.header("📚 Cómo Interpretar Curvas de Luz de Exoplanetas")
+        
+        st.markdown("""
+        <div style='background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                    padding: 2rem; border-radius: 15px; margin-bottom: 2rem;'>
+            <h2 style='color: white; margin: 0;'>🔭 Guía Oficial NASA: Método de Tránsito</h2>
+            <p style='color: #e0e0e0; margin-top: 1rem;'>
+            Aprende a interpretar curvas de luz como lo hacen los científicos de la NASA
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        col1, col2 = st.columns(2)
+        
+        with col1:
+            st.markdown("""
+            ### 🌟 ¿Qué es una Curva de Luz?
+            
+            Una **curva de luz** muestra el brillo de una estrella a lo largo del tiempo. Cuando un planeta 
+            pasa frente a su estrella (un "tránsito"), bloquea una pequeña fracción de la luz estelar, 
+            creando una caída característica en el brillo.
+            
+            #### Características Clave del Tránsito:
+            
+            1. **Ingreso (t₁ → t₂)**: El planeta comienza a bloquear la luz
+            2. **Tránsito Completo (t₂ → t₃)**: El planeta cubre parte del disco estelar
+            3. **Egreso (t₃ → t₄)**: El planeta sale del disco estelar
+            4. **Duración del Tránsito**: Tiempo total de t₁ a t₄
+            5. **Profundidad del Tránsito**: Cantidad de luz bloqueada (Δflujo/flujo)
+            """)
+            
+            st.info("""
+            💡 **Ejemplo Real:** 
+            - HD 209458: caída de brillo del 1.7%
+            - Planeta tamaño Tierra alrededor de estrella tipo Sol: solo 0.008% (80 ppm)
+            """)
+        
+        with col2:
+            st.markdown("""
+            ### 📊 ¿Qué Podemos Aprender?
+            
+            #### 1. Radio del Planeta
+            ```
+            Profundidad = (R_planeta / R_estrella)²
+            Por lo tanto:
+            R_planeta = R_estrella × √(profundidad)
+            ```
+            
+            #### 2. Periodo Orbital
+            - Tiempo entre tránsitos sucesivos
+            - Periodos cortos = órbitas cercanas = tránsitos frecuentes
+            
+            #### 3. Inclinación Orbital
+            - Forma del tránsito (en U vs en V) indica qué tan centrado pasa el planeta
+            - El oscurecimiento del limbo crea ingresos/egresos curvos
+            
+            #### 4. Tiempo del Tránsito Medio (Tc)
+            - Temporización precisa usada para estudios de **Variación de Tiempo de Tránsito (TTV)**
+            - Puede detectar planetas adicionales mediante perturbaciones gravitacionales
+            """)
+        
+        st.markdown("---")
+        st.markdown("### 🎯 Niveles de Confianza en la Detección")
+        
+        conf_col1, conf_col2, conf_col3 = st.columns(3)
+        with conf_col1:
+            st.markdown("""
+            <div style='background: linear-gradient(45deg, #00C851, #00FF70); 
+                        padding: 1.5rem; border-radius: 10px; text-align: center;'>
+                <h3 style='color: white; margin: 0;'>✅ Alta Confianza</h3>
+                <p style='color: white; margin-top: 0.5rem;'>>80%</p>
+                <p style='color: #f0f0f0; font-size: 0.9rem;'>Detección muy probable<br>Candidato fuerte</p>
+            </div>
+            """, unsafe_allow_html=True)
+        
+        with conf_col2:
+            st.markdown("""
+            <div style='background: linear-gradient(45deg, #FFB347, #FFCC80); 
+                        padding: 1.5rem; border-radius: 10px; text-align: center;'>
+                <h3 style='color: white; margin: 0;'>🔍 Confianza Media</h3>
+                <p style='color: white; margin-top: 0.5rem;'>50-80%</p>
+                <p style='color: #f0f0f0; font-size: 0.9rem;'>Detección posible<br>Requiere más datos</p>
+            </div>
+            """, unsafe_allow_html=True)
+        
+        with conf_col3:
+            st.markdown("""
+            <div style='background: linear-gradient(45deg, #FF5252, #FF8080); 
+                        padding: 1.5rem; border-radius: 10px; text-align: center;'>
+                <h3 style='color: white; margin: 0;'>❌ Baja Confianza</h3>
+                <p style='color: white; margin-top: 0.5rem;'><50%</p>
+                <p style='color: #f0f0f0; font-size: 0.9rem;'>Señal débil o ausente<br>No concluyente</p>
+            </div>
+            """, unsafe_allow_html=True)
+        
+        st.markdown("---")
+        st.markdown("### 🔬 Métricas Científicas Clave")
+        
+        metrics_data = {
+            "Métrica": ["SNR (Signal-to-Noise Ratio)", "Profundidad del Tránsito", "Periodo Orbital", "Duración del Tránsito"],
+            "Significado": [
+                "Relación señal-ruido. Valores >5 indican detección confiable",
+                "Fracción de luz bloqueada durante el tránsito (relacionada al tamaño del planeta)",
+                "Tiempo entre tránsitos (duración del 'año' del exoplaneta)",
+                "Tiempo que toma el tránsito (relacionado al tamaño de la estrella y órbita)"
+            ],
+            "Valores Típicos": [
+                ">5 para detección confiable",
+                "0.008% - 1.7% para planetas",
+                "1-365+ días terrestres",
+                "2-12 horas"
+            ]
+        }
+        
+        st.dataframe(pd.DataFrame(metrics_data), use_container_width=True)
+        
+        st.markdown("---")
+        st.markdown("### 🔗 Recursos Oficiales de la NASA")
+        
+        st.markdown("""
+        - 🌐 [**NASA Exoplanet Archive - Transit Resources**](https://exoplanetarchive.ipac.caltech.edu/docs/transit.html)
+        - 🔭 [**¿Qué es un Tránsito? - NASA Science**](https://science.nasa.gov/exoplanets/whats-a-transit/)
+        - 📊 [**Método de Detección por Tránsito - NASA**](https://science.nasa.gov/resource/exoplanet-detection-transit-method/)
+        - 🎓 [**Tutorial de Curvas de Luz de Tránsito**](https://avanderburg.github.io/tutorial/tutorial.html)
+        - 🛰️ [**Exoplanet Watch - Participa en la Ciencia**](https://exoplanets.nasa.gov/exoplanet-watch/)
+        """)
+    
+    # Tab: Datos de Ejemplo
+    with tab_datos:
+        st.header("📊 Datos de Ejemplo - NASA Kepler & TESS")
+        
+        st.markdown("""
+        <div style='background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); 
+                    padding: 2rem; border-radius: 15px; margin-bottom: 2rem;'>
+            <h2 style='color: white; margin: 0;'>🛰️ Descarga Datos Reales de Misiones NASA</h2>
+            <p style='color: #e0e0e0; margin-top: 1rem;'>
+            Accede a curvas de luz reales de las misiones Kepler, K2 y TESS
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        st.markdown("### 🌌 Fuentes de Datos Oficiales")
+        
+        col1, col2 = st.columns(2)
+        
+        with col1:
+            st.markdown("""
+            #### 🔭 MAST Archive (Recomendado)
+            
+            **Archivo Principal de Datos Espaciales**
+            - **Portal principal:** [archive.stsci.edu/kepler](https://archive.stsci.edu/missions-and-data/kepler)
+            - Archivos FITS de curvas de luz y archivos de píxeles objetivo
+            - Scripts de descarga masiva disponibles
+            - **Nota:** Las curvas de luz completas de Kepler ocupan ~3 TB
+            
+            #### 📦 NASA Exoplanet Archive
+            - [**Descarga Masiva**](https://exoplanetarchive.ipac.caltech.edu/bulk_data_download/)
+            - Scripts wget para recuperar curvas de luz
+            - Archivos FITS originales y formato ASCII IPAC
+            - Más de **2.9 millones de curvas de luz**
+            """)
+            
+            st.info("""
+            💡 **Misiones Incluidas:**
+            - **Kepler** (2009-2019): 3,000+ planetas confirmados
+            - **TESS** (2018-presente): Estudio de todo el cielo
+            - **K2** (2014-2018): Extensión de Kepler
+            """)
+        
+        with col2:
+            st.markdown("""
+            #### 🐍 Usando Python - Lightkurve
+            
+            **Método más fácil para descargar datos:**
+            
+            ```python
+            import lightkurve as lk
+            
+            # Buscar curvas de luz
+            search = lk.search_lightcurve(
+                'Kepler-8', 
+                mission='Kepler'
+            )
+            
+            # Descargar un trimestre
+            lc = search[0].download()
+            
+            # O descargar todos y unir
+            lc = search.download_all().stitch()
+            
+            # Graficar
+            lc.plot()
+            ```
+            
+            **Documentación:**
+            - [Lightkurve Docs](https://lightkurve.github.io/lightkurve/)
+            - [Tutorial MAST](https://spacetelescope.github.io/mast_notebooks/)
+            """)
+        
+        st.markdown("---")
+        st.markdown("### 📁 Estructura de Archivos FITS")
+        
+        st.markdown("""
+        Los archivos de curvas de luz de Kepler contienen 3 HDUs (Unidades de Datos de Encabezado):
+        
+        1. **HDU 0 (PRIMARY)**: Metadatos de la observación
+        2. **HDU 1 (LIGHTCURVE)**: Tabla binaria con:
+           - `TIME` - Marcas de tiempo (BJD - 2454833.0)
+           - `SAP_FLUX` - Flujo de fotometría de apertura simple
+           - `PDCSAP_FLUX` - Flujo con sistemáticas eliminadas (recomendado)
+           - `SAP_FLUX_ERR` - Incertidumbres del flujo
+           - Banderas de calidad, posiciones de centroide, etc.
+        3. **HDU 2 (APERTURE)**: Imagen mostrando máscara de píxeles
+        """)
+        
+        st.code("""
+# Leer archivos FITS directamente
+from astropy.io import fits
+
+with fits.open('kplr011446443-2009131110544_slc.fits') as hdulist:
+    # Ver estructura
+    hdulist.info()
+    
+    # Extraer datos de curva de luz
+    lightcurve = hdulist[1].data
+    time = lightcurve['TIME']
+    flux = lightcurve['PDCSAP_FLUX']  # Pre-procesado (recomendado)
+        """, language="python")
+        
+        st.markdown("---")
+        st.markdown("### 🎯 Objetivos de Ejemplo para Probar")
+        
+        example_targets = pd.DataFrame({
+            "Objetivo": ["KIC 11446443 (TRES-2)", "Kepler-8", "KIC 2157356", "KIC 8197761"],
+            "Tipo": ["Júpiter Caliente", "Planeta con tránsito", "Estrella rotante", "Sistema planetario"],
+            "Características": [
+                "Tránsito profundo, ideal para principiantes",
+                "Múltiples tránsitos claros",
+                "Manchas estelares visibles",
+                "Planeta con ruido estelar"
+            ],
+            "KIC ID": ["11446443", "6922244", "2157356", "8197761"]
+        })
+        
+        st.dataframe(example_targets, use_container_width=True)
+        
+        st.markdown("---")
+        st.markdown("### 🔗 Enlaces de Descarga Directa")
+        
+        st.markdown("""
+        - 📥 [**MAST Kepler Light Curves**](https://archive.stsci.edu/kepler/publiclightcurves.html)
+        - 🌐 [**Kepler Data Products Overview**](https://exoplanetarchive.ipac.caltech.edu/docs/Kepler_Data_Products_Overview.html)
+        - 🛠️ [**Interactive Time Series Viewer**](https://exoplanetarchive.ipac.caltech.edu/docs/ICETSVhelp.html) - Visor en navegador
+        - 📚 [**Tutorial: Usar Datos de Kepler**](https://spacetelescope.github.io/mast_notebooks/notebooks/Kepler/plotting_lightcurves/plotting_lightcurves.html)
+        - 🐍 [**Lightkurve Tutorials**](https://spacetelescope.github.io/mast_notebooks/) - Notebooks paso a paso
+        """)
+        
+        st.success("""
+        💡 **Tip:** Comienza con los tutoriales de Lightkurve para aprender a descargar, 
+        graficar y analizar datos de forma interactiva usando Python.
+        """)
+    
+    # Tab: Documentación NASA
+    with tab_docs:
+        st.header("📖 Documentación y Recursos NASA")
+        
+        st.markdown("""
+        <div style='background: linear-gradient(135deg, #fc4a1a 0%, #f7b733 100%); 
+                    padding: 2rem; border-radius: 15px; margin-bottom: 2rem;'>
+            <h2 style='color: white; margin: 0;'>📚 Recursos Oficiales y Documentación</h2>
+            <p style='color: #f0f0f0; margin-top: 1rem;'>
+            Enlaces verificados a documentación oficial de NASA y herramientas científicas
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        st.markdown("### 🌐 Portales Principales de NASA")
+        
+        portal_col1, portal_col2 = st.columns(2)
+        
+        with portal_col1:
+            st.markdown("""
+            #### 🔭 NASA Exoplanet Archive
+            
+            **El repositorio central de datos de exoplanetas**
+            
+            - 🌍 [**Portal Principal**](https://exoplanetarchive.ipac.caltech.edu/)
+            - 📊 [**Planetary Systems Table**](https://exoplanetarchive.ipac.caltech.edu/cgi-bin/TblView/nph-tblView?app=ExoTbls&config=PSCompPars)
+            - 🔍 [**Transit Resources**](https://exoplanetarchive.ipac.caltech.edu/docs/transit.html)
+            - 📈 [**Periodogram Service**](https://exoplanetarchive.ipac.caltech.edu/applications/Periodogram/) - BLS, Lomb-Scargle
+            - 💾 [**Bulk Data Download**](https://exoplanetarchive.ipac.caltech.edu/bulk_data_download/)
+            
+            **Algoritmos disponibles:**
+            - Box-fitting Least Squares (BLS) - optimizado para tránsitos
+            - Lomb-Scargle - para datos espaciados irregularmente
+            - Plavchan algorithm
+            """)
+        
+        with portal_col2:
+            st.markdown("""
+            #### 🛰️ MAST Archive (Space Telescopes)
+            
+            **Archivo de telescopios espaciales**
+            
+            - 🌌 [**Kepler Mission**](https://archive.stsci.edu/missions-and-data/kepler)
+            - 🔭 [**TESS Mission**](https://archive.stsci.edu/missions-and-data/tess)
+            - 📚 [**Kepler Archive Manual**](https://archive.stsci.edu/kepler/manuals/archive_manual.pdf)
+            - 🎓 [**MAST Notebooks**](https://spacetelescope.github.io/mast_notebooks/) - Tutoriales interactivos
+            
+            **Datos disponibles:**
+            - Light curves (curvas de luz)
+            - Target Pixel Files (archivos de píxeles)
+            - Data Validation Reports
+            - Full Frame Images (TESS)
+            """)
+        
+        st.markdown("---")
+        st.markdown("### 🛠️ Herramientas de Análisis")
+        
+        tool_col1, tool_col2 = st.columns(2)
+        
+        with tool_col1:
+            st.markdown("""
+            #### 🐍 EXOTIC - Exoplanet Transit Interpretation Code
+            
+            **Herramienta oficial de NASA Exoplanet Watch**
+            
+            - 🔗 [**Documentación EXOTIC**](https://exoplanets.nasa.gov/exoplanet-watch/how-to-contribute/how-to-analyze-your-data/)
+            - 💻 **Google Colab** (sin instalación) - módulos estándar y avanzados
+            - 📥 **Instalación local** (Windows/Mac/Linux)
+            
+            **Funcionalidades:**
+            - Convierte imágenes FITS → curvas de luz
+            - Calibración de datos (flats, darks, biases)
+            - Optimización de fotometría de apertura
+            - Ajusta modelo de curva de luz a observaciones
+            - Calcula profundidad y tiempo medio de tránsito
+            """)
+        
+        with tool_col2:
+            st.markdown("""
+            #### ☕ AstroImageJ (AIJ)
+            
+            **Software Java gratuito para fotometría diferencial**
+            
+            - 🌐 [**AstroImageJ Website**](https://www.astro.louisville.edu/software/astroimagej/)
+            - ✨ Diseñado para curvas de luz ultra-precisas de exoplanetas
+            - 🖥️ Multiplataforma (todos los OS)
+            - 📊 Precisión comparable a resultados profesionales
+            
+            **Parámetros extraídos:**
+            - `Rp/R*` (relación de radios planeta-estrella)
+            - Inclinación orbital `i`
+            - Duración de tránsito `t14`
+            - Tiempo medio de tránsito `tc`
+            - Incertidumbres vía simulación MCMC
+            """)
+        
+        st.markdown("---")
+        st.markdown("### 📚 Bibliotecas Python para Análisis")
+        
+        st.code("""
+# Lightkurve - Análisis de curvas de luz Kepler/TESS
+pip install lightkurve
+
+# Astroquery - Consultas a archivos astronómicos
+pip install astroquery
+
+# Exoplanet - Modelado de tránsitos
+pip install exoplanet
+
+# PyTransit - Modelos de tránsito rápidos
+pip install pytransit
+
+# Batman - Another transit modeling package
+pip install batman-package
+        """, language="bash")
+        
+        st.markdown("---")
+        st.markdown("### 🎓 Tutoriales y Aprendizaje")
+        
+        st.markdown("""
+        #### Recursos Educativos Oficiales:
+        
+        - 🌟 [**NASA Exoplanet Exploration**](https://exoplanets.nasa.gov/) - Portal educativo principal
+        - 🔬 [**Exoplanet Watch**](https://exoplanets.nasa.gov/exoplanet-watch/) - Proyecto de ciencia ciudadana
+        - 📺 [**EXOTIC Video Tutorials**](https://exoplanets.nasa.gov/exoplanet-watch/how-to-contribute/how-to-analyze-your-data/) - Playlist para principiantes
+        - 📖 [**Transit Light Curve Tutorial**](https://avanderburg.github.io/tutorial/tutorial.html) - Tutorial completo
+        - 🎬 [**PBS LearningMedia - Analyzing Light Curves**](https://www.pbslearningmedia.org/resource/buac18-912-sci-ess-transitexoplanets-il/)
+        
+        #### Bases de Datos para Comparación:
+        
+        - 📊 [**AAVSO Exoplanet Database**](https://www.aavso.org/exoplanet-database) - Sube tus observaciones
+        - 🌍 [**Exoplanet Transit Database (ETD)**](http://var2.astro.cz/ETD/) - Predicciones y datos de comunidad
+        - 📈 [**Open Exoplanet Catalogue**](http://www.openexoplanetcatalogue.com/) - Catálogo abierto
+        """)
+        
+        st.markdown("---")
+        st.markdown("### 📄 Documentación del Proyecto ExoHunter")
+        
+        st.markdown("""
+        - 📖 [**README.md del Proyecto**](README.md) - Información general del proyecto
+        - 🔧 [**Instalación y Configuración**](README.md#instalación) - Guía de setup
+        - 🧪 [**Datos Sintéticos**](data/synthetic_demo/) - Datos de demostración generados
+        - 🤖 [**Modelos de IA**](model/) - CNN y RandomForest para detección
+        - 🧪 [**Tests**](tests/) - Suite de pruebas del sistema
+        """)
+        
+        st.success("""
+        💡 **Comenzar Ahora:** Visita [NASA Exoplanet Watch](https://exoplanets.nasa.gov/exoplanet-watch/) 
+        para participar en investigación real de exoplanetas usando los mismos métodos que los científicos profesionales.
+        """)
+        
+        st.markdown("---")
+        st.markdown("""
+        <div style='background: rgba(102, 126, 234, 0.1); padding: 1.5rem; 
+                    border-left: 4px solid #667eea; border-radius: 5px;'>
+            <h4 style='color: #667eea; margin-top: 0;'>🚀 Misiones Futuras</h4>
+            <ul>
+                <li><strong>Roman Space Telescope (2027):</strong> Descubrirá 100,000+ planetas en tránsito</li>
+                <li><strong>James Webb Space Telescope:</strong> Caracterización atmosférica detallada</li>
+                <li><strong>PLATO (2026):</strong> Búsqueda de planetas terrestres en zona habitable</li>
+                <li><strong>ARIEL (2029):</strong> Espectroscopía de atmósferas de exoplanetas</li>
+            </ul>
+        </div>
+        """, unsafe_allow_html=True)
     
     # Sección de interpretación
     st.markdown("---")
