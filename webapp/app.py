@@ -812,13 +812,43 @@ def main():
                     else:
                         st.error("❌ El archivo debe contener columnas 'time' y 'flux'")
                 else:
+                    # Mostrar vista previa de lo que se leyó
+                    st.info(f"📋 Filas encontradas en el archivo: **{len(df)}**")
+                    
+                    with st.expander("👀 Ver vista previa de los datos leídos", expanded=False):
+                        st.dataframe(df.head(10), use_container_width=True)
+                    
                     # Convertir a numérico y eliminar filas con valores inválidos
                     df['time'] = pd.to_numeric(df['time'], errors='coerce')
                     df['flux'] = pd.to_numeric(df['flux'], errors='coerce')
                     df_clean = df.dropna(subset=['time', 'flux'])
                     
                     if len(df_clean) < 10:
-                        st.error("❌ Se requieren al menos 10 puntos de datos válidos")
+                        skipped = len(df) - len(df_clean)
+                        st.error(f"""❌ **Se requieren al menos 10 puntos de datos válidos**
+                        
+**Estado de tu archivo:**
+- 📊 Filas totales leídas: {len(df)}
+- ✅ Filas con datos válidos (numéricos): {len(df_clean)}
+- ❌ Filas descartadas (datos inválidos): {skipped}
+
+**Problema:** Después de limpiar valores no numéricos, solo quedan **{len(df_clean)} puntos válidos**. Necesitamos al menos **10 puntos**.
+
+**Posibles causas:**
+1. El archivo tiene texto o caracteres especiales en las columnas de datos
+2. Hay muchas filas vacías o con valores faltantes
+3. El archivo es muy corto (menos de 10 filas de datos reales)
+
+**Formato esperado del CSV:**
+```
+time,flux
+0.0,1.002
+0.1,0.998
+0.2,1.001
+... (al menos 10 filas)
+```
+
+💡 **Tip:** Revisa la vista previa arriba para ver qué se leyó del archivo.""")
                     else:
                         time_data = df_clean['time'].values.astype(float)
                         flux_data = df_clean['flux'].values.astype(float)
