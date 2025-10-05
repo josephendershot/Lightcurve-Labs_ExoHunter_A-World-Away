@@ -22,6 +22,16 @@
 ## 📋 Tabla de Contenidos
 
 - [Descripción General](#-descripción-general)
+-  [¿Qué hace ExoHunter?](#-que-hace-exohunter)
+- [Objetivos](#-objetivos)
+- [¿Qué desarrolló?](#-que-desarrollo)
+- [¿Cómo aborda el desafío?](#-como-abordo-el-desafio)
+- [¿Por qué es importante?](#-por-que-es-importante)
+- [Usuarios y Historias](#-usuario-historia)
+- [¿Qué hace exactamente?](#-que-hace-exactamente)
+- [¿Cómo funciona?](#-como-funciona)
+- [¿Qué beneficios tiene?](#-que-beneficios-tiene)
+- [¿Qué herramientas, lenguajes de codificación, hardware o software utilizaste?](#-herramientas)
 - [Características Principales](#-características-principales)
 - [Tecnologías Utilizadas](#️-tecnologías-utilizadas)
 - [Arquitectura del Sistema](#️-arquitectura-del-sistema)
@@ -32,6 +42,9 @@
 - [API](#-api)
 - [Estructura del Proyecto](#-estructura-del-proyecto)
 - [Contribuir](#-contribuir)
+- [Entregables](#-Entregables)
+- [Uso de Herramientas de Inteligencia Artificial](#-uso-de-herramientas-de-inteligencia-artificial)
+  
 
 ---
 
@@ -43,7 +56,126 @@
 
 ExoHunter analiza **curvas de luz** - gráficos que muestran cómo cambia el brillo de una estrella con el tiempo. Cuando un planeta pasa frente a su estrella (un evento llamado "tránsito"), el brillo disminuye ligeramente. ExoHunter detecta estos patrones automáticamente usando inteligencia artificial entrenada con **datos reales** de las misiones Kepler y TESS de la NASA.
 
+## 🎯 Objetivos
+
+- **Automatización:** detectar exoplanetas sin intervención manual.  
+- **Interpretabilidad:** mostrar cómo el modelo identifica candidatos con métricas y visualizaciones.  
+- **Educación:** aprender sobre métodos de detección y parámetros de exoplanetas.
+
+### **¿Qué desarrolló?**
+
+Desarrollamos una plataforma web interactiva y completa que consta de tres componentes principales:
+
+* **🤖 Verificador de Exoplanetas con IA:** El núcleo de ExoHunter. Es una herramienta que permite a los usuarios subir datos de curvas de luz y obtener una clasificación instantánea (Confirmado, Candidato o Falso Positivo) mediante dos modelos de Machine Learning: un `RandomForest` de alta velocidad y una `Red Neuronal Convolucional (CNN 1D)` para análisis de patrones.
+* **🔬 Herramienta de Análisis Avanzado:** Un visualizador interactivo que permite explorar en detalle las curvas de luz, aplicar el algoritmo BLS para detectar períodos orbitales, generar curvas plegadas por fase y analizar las características del tránsito.
+* **🌍 Explorador de la Base de Datos de la NASA:** Una interfaz para buscar y filtrar exoplanetas confirmados y candidatos directamente desde el Archivo de Exoplanetas de la NASA, permitiendo la exploración de descubrimientos existentes.
+
+Todo esto está construido sobre una arquitectura moderna con un frontend en `Streamlit` y un backend de alto rendimiento con `FastAPI`.
+
+### **¿Cómo aborda el desafío?**
+
+El desafío "A World Away" pide soluciones innovadoras para identificar exoplanetas en los datos de la NASA. ExoHunter aborda esto de la siguiente manera:
+
+1.  **Automatización:** Reemplazamos el lento y laborioso proceso de inspección visual de curvas de luz con una clasificación por IA que tarda milisegundos. Esto permite analizar miles de estrellas en el tiempo que a un humano le tomaría analizar unas pocas.
+2.  **Precisión:** Entrenamos nuestros modelos utilizando el vasto catálogo de datos abiertos de la NASA (específicamente los Kepler Objects of Interest - KOIs). Esto permite que la IA aprenda de miles de ejemplos reales de tránsitos y falsos positivos, aumentando la probabilidad de encontrar señales débiles y correctas.
+3.  **Accesibilidad:** Al empaquetar algoritmos complejos en una interfaz web simple e intuitiva, eliminamos la barrera técnica. Ya no se necesita ser un experto en programación o astrofísica para participar en el análisis de datos; cualquier persona con curiosidad puede contribuir.
+
+### **¿Por qué es importante?**
+
+La importancia de ExoHunter radica en su capacidad para **acelerar y democratizar el descubrimiento científico**.
+
+* **Para la Ciencia:** Ofrece a los investigadores una herramienta poderosa para filtrar rápidamente los candidatos más prometedores de enormes conjuntos de datos, optimizando el uso de tiempo y recursos para observaciones de seguimiento.
+* **Para la Educación:** Sirve como un recurso educativo interactivo, permitiendo a los estudiantes experimentar con datos astronómicos reales y comprender de manera práctica cómo se descubren nuevos mundos.
+* **Para el Público:** Fomenta la **ciencia ciudadana**, empoderando a astrónomos aficionados y al público en general para que participen activamente en la búsqueda de exoplanetas, potencialmente contribuyendo a descubrimientos significativos.
+
+## 👤 Usuarios y Historias
+
+**Perfiles:**
+
+1. Investigador amateur: para filtrar y probar modelos con datos reales.  
+2. Educador / estudiante: explorar datasets y visualizar detección de exoplanetas.  
+3. Público general curioso: interactuar con gráficos y predicciones sin conocimientos de ML.
+
+**Historias MVP:**
+
+- Como usuario, quiero **cargar un dataset** y **ver curvas de luz**.  
+- Como usuario, quiero **visualizar predicciones** del modelo en nuevos datos.  
+- Como educador, quiero **explicaciones de métricas y parámetros** para enseñar sobre detección de exoplanetas.
+
 ---
+
+### ## ¿Qué hace exactamente?
+
+**ExoHunter** es una plataforma web diseñada para ser un "cazador de planetas" inteligente. En concreto, toma datos brutos que miden el brillo de una estrella a lo largo del tiempo (conocidos como "curvas de luz") y los analiza para **detectar la diminuta y periódica sombra que un planeta crea al pasar frente a su estrella**.
+
+El sistema clasifica automáticamente cada curva de luz en una de tres categorías:
+* ✅ **Confirmado:** La señal es muy fuerte y consistente con un tránsito planetario.
+* 🟡 **Candidato:** Hay una señal interesante, pero podría requerir más datos o análisis.
+* ❌ **Falso Positivo:** La señal fue causada por otro evento, como ruido del sensor o un sistema de estrellas binarias.
+
+En esencia, automatiza el primer y más tedioso paso del proceso de descubrimiento de exoplanetas.
+
+---
+
+### ## ¿Cómo funciona?
+
+El funcionamiento combina una interfaz de usuario sencilla con un potente motor de Inteligencia Artificial en el backend.
+
+1.  **Entrada de Datos:** El usuario accede a nuestra aplicación web (construida con Streamlit) y sube un archivo (CSV o JSON) que contiene los datos de tiempo y flujo (brillo) de una estrella.
+2.  **Comunicación API:** El frontend envía estos datos a nuestro backend, una API de alto rendimiento (construida con FastAPI).
+3.  **Preprocesamiento:** El backend limpia y normaliza los datos para prepararlos para el análisis. Luego, utiliza algoritmos como el **Box Least Squares (BLS)** para encontrar el período más probable de cualquier señal repetitiva.
+4.  **Predicción con IA:** Los datos procesados se entregan a nuestros dos modelos de Machine Learning:
+    * Un modelo **RandomForest** que analiza características estadísticas (duración, profundidad, etc.).
+    * Una **Red Neuronal Convolucional (CNN)** que analiza la forma visual de la curva de luz.
+5.  **Resultado Final:** Los modelos emiten una predicción con un porcentaje de confianza. El backend empaqueta este resultado y lo envía de vuelta al frontend, donde se le presenta al usuario con visualizaciones interactivas de la curva de luz y el tránsito detectado.
+
+Nuestros modelos fueron entrenados con miles de ejemplos del **catálogo de datos abiertos de la NASA**, específicamente de las misiones Kepler y TESS.
+
+
+
+[Image of a simplified web application architecture diagram]
+
+
+---
+
+### ## ¿Qué beneficios tiene?
+
+Los beneficios de ExoHunter se centran en tres áreas clave:
+
+* **🚀 Velocidad y Eficiencia:** Automatiza una tarea que tradicionalmente requiere horas de análisis humano por cada estrella. Nuestra plataforma puede evaluar una curva de luz en menos de un segundo, permitiendo el análisis a una escala masiva.
+* **🌍 Accesibilidad:** Simplifica un proceso científico complejo en una herramienta fácil de usar. Esto **democratiza el descubrimiento**, permitiendo que estudiantes, educadores y astrónomos aficionados (científicos ciudadanos) participen en la caza de exoplanetas sin necesidad de conocimientos técnicos avanzados.
+* **🎯 Precisión Mejorada:** Al combinar dos tipos diferentes de modelos de IA, el sistema puede capturar una gama más amplia de señales y patrones, reduciendo la probabilidad de pasar por alto un descubrimiento potencial o clasificar incorrectamente el ruido.
+
+---
+
+### ## ¿Qué esperas lograr?
+
+Nuestro objetivo principal es **acelerar el ritmo del descubrimiento de exoplanetas**. Esperamos que ExoHunter evolucione de un proyecto de hackathon a una plataforma viva y robusta que sirva a tres propósitos:
+
+1.  **Ser una herramienta útil para la comunidad científica**, ayudando a los investigadores a filtrar rápidamente los datos de misiones actuales y futuras.
+2.  **Convertirse en un recurso educativo** para inspirar a la próxima generación de científicos y exploradores espaciales.
+3.  **Crear una comunidad de ciencia ciudadana**, donde cualquier persona pueda contribuir a la búsqueda de nuevos mundos, haciendo de la exploración espacial un esfuerzo más colaborativo.
+
+---
+
+### ## ¿Qué herramientas, lenguajes de codificación, hardware o software utilizaste?
+
+El proyecto fue desarrollado enteramente con software de código abierto. No se requirió ningún hardware especializado.
+
+* **Lenguaje de Programación:** Python (3.9+)
+* **Machine Learning y Ciencia de Datos:**
+    * **TensorFlow:** Para construir y entrenar nuestro modelo de Red Neuronal Convolucional (CNN 1D).
+    * **Scikit-learn:** Para nuestro modelo principal RandomForest y para utilidades de preprocesamiento.
+    * **Pandas & NumPy:** Para la manipulación y el análisis de datos numéricos.
+    * **Astropy & Lightkurve:** Librerías especializadas en astronomía para manejar datos de curvas de luz y ejecutar algoritmos como el BLS.
+* **Desarrollo Web (Backend & Frontend):**
+    * **FastAPI:** Para construir nuestra API REST, por su increíble velocidad y facilidad de uso.
+    * **Streamlit:** Para crear el frontend interactivo de la aplicación web de forma rápida.
+    * **Uvicorn:** Como el servidor ASGI que ejecuta nuestra API.
+* **Visualización de Datos:**
+    * **Plotly:** Para generar los gráficos interactivos y dinámicos de las curvas de luz.
+* **Fuentes de Datos:**
+    * **NASA Exoplanet Archive, TESS TOI Catalog, MAST:** Para obtener los datos de entrenamiento y para la funcionalidad de búsqueda en la aplicación.
 
 ## ✨ Características Principales
 
@@ -86,6 +218,7 @@ Acceso a múltiples fuentes de datos astronómicos:
 **Total: 21,271 objetos astronómicos disponibles**
 
 ---
+
 
 ## 🛠️ Tecnologías Utilizadas
 
@@ -489,6 +622,27 @@ Abre un **Issue** con etiqueta `enhancement`
 - **[replit.md](replit.md)** - Configuración y arquitectura técnica
 
 ---
+## 🚀 Entregables
+
+Repo GitHub público con README y ejemplos de uso.
+
+Modelos entrenados guardados (.h5 / pickle).
+
+Capturas de pantalla / PNG de curvas y resultados.
+
+PDF resumen de flujo de trabajo y métricas.
+
+Video demo de 2–3 min.
+
+---
+
+## 🤝 Contribución
+
+Ana Zubieta – ciencia de datos, preprocesamiento, entrenamiento de modelos y métricas.
+Christophe Hanin – UI Streamlit, visualización, export, contenido educativo.
+Juntos – pruebas finales, documentación, video demo, repo público.
+
+---
 
 ## 🙏 Agradecimientos
 
@@ -506,6 +660,55 @@ Abre un **Issue** con etiqueta `enhancement`
 - [Kepler Mission](https://www.nasa.gov/mission_pages/kepler/main/index.html)
 - [TESS Mission](https://tess.mit.edu/)
 - [Box Least Squares Algorithm](https://docs.astropy.org/en/stable/timeseries/bls.html)
+
+---
+
+## 🤖 Uso de Herramientas de Inteligencia Artificial
+
+### ¿Utilizaste herramientas y software de inteligencia artificial para preparar tu proyecto?
+
+**Sí.** Este proyecto utilizó herramientas de inteligencia artificial de las siguientes maneras:
+
+#### 🤖 Asistencia en Desarrollo con Replit Agent
+
+El desarrollo de ExoHunter fue asistido por **Replit Agent**, una herramienta de IA que ayudó en las siguientes áreas:
+
+1. **Código y Arquitectura:**
+   - **Generación de código base**: Replit Agent asistió en la creación de la estructura del proyecto, configuración de FastAPI, y componentes de Streamlit
+   - **Debugging y optimización**: Ayudó a identificar y corregir errores en el código
+   - **Integración de APIs**: Facilitó la conexión con NASA Exoplanet Archive TAP y MAST
+   - **Reconocimiento**: Todo el código incluye comentarios en español indicando la funcionalidad. Los commits de git registran las contribuciones asistidas por IA
+
+2. **Documentación:**
+   - **Generación de documentación técnica**: README.md, API_DOCS.md, replit.md y DATA_SOURCES.md fueron creados con asistencia de IA
+   - **Traducción al español**: Toda la interfaz y documentación fue traducida y validada con IA
+   - **Reconocimiento**: Los archivos de documentación incluyen metadatos que reconocen el uso de IA generativa en su creación
+
+3. **Datos y Análisis:**
+   - **Scripts de descarga**: Los scripts para obtener datos de NASA fueron desarrollados con asistencia de IA
+   - **Preprocesamiento**: Funciones de normalización, detrending y análisis BLS fueron optimizadas con IA
+   - **Reconocimiento**: Los scripts incluyen comentarios que documentan el uso de herramientas de IA
+
+#### 🧠 Modelos de Machine Learning del Proyecto
+
+El proyecto **ExoHunter** en sí mismo es una aplicación de IA que utiliza:
+
+- **RandomForest** (scikit-learn): Modelo entrenado con 9,564 KOIs reales de NASA
+- **CNN 1D** (TensorFlow): Red neuronal convolucional para análisis de patrones en curvas de luz
+
+Estos modelos fueron entrenados con **datos reales** de las misiones Kepler, TESS y K2 de la NASA (no son contenido generado por IA).
+
+
+#### 🔍 Transparencia Total
+
+Este proyecto fue desarrollado con **transparencia total** sobre el uso de IA:
+
+- Todo el código asistido por IA está claramente documentado
+- Los datos científicos son 100% reales de fuentes oficiales de la NASA
+- La documentación reconoce explícitamente el uso de herramientas de IA generativa
+- El repositorio git mantiene un historial completo de todas las contribuciones
+
+**Herramienta principal utilizada:** Replit Agent (Claude AI) para asistencia en desarrollo, debugging y documentación.
 
 ---
 
