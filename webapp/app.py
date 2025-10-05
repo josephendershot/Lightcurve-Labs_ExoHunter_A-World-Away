@@ -848,9 +848,9 @@ def main():
                 """)
             
             elif resource_page == "🔍 ¿Qué son KOI/TOI?":
-            
-            with st.expander("🔍 ¿Qué son los identificadores KOI/TOI?", expanded=False):
-                st.markdown("""
+                
+                with st.expander("🔍 ¿Qué son los identificadores KOI/TOI?", expanded=False):
+                    st.markdown("""
                 **KOI (Kepler Objects of Interest)** y **TOI (TESS Objects of Interest)** son catálogos de candidatos a exoplanetas detectados por las misiones Kepler y TESS de NASA.
                 
                 **Ejemplos de identificadores:**
