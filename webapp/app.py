@@ -822,8 +822,9 @@ def main():
                     with st.spinner("🔬 Analyzing with AI models..."):
                         try:
                             # Normalize flux by median (client-side)
-                            flux_median = np.median(flux_data_ai)
-                            flux_normalized = flux_data_ai / flux_median
+                            flux_array = np.asarray(flux_data_ai, dtype=float)
+                            flux_median = np.median(flux_array)
+                            flux_normalized = flux_array / flux_median
                             
                             # Prepare payload
                             payload = {
@@ -878,8 +879,9 @@ def main():
             # Show light curve preview if data is loaded
             if time_data_ai is not None and flux_data_ai is not None:
                 # Normalize for preview
-                flux_median = np.median(flux_data_ai)
-                flux_preview = flux_data_ai / flux_median
+                flux_array = np.asarray(flux_data_ai, dtype=float)
+                flux_median = np.median(flux_array)
+                flux_preview = flux_array / flux_median
                 
                 fig = go.Figure()
                 fig.add_trace(go.Scatter(
@@ -1107,10 +1109,10 @@ def main():
                     
                     if period_col:
                         with filter_col2:
-                            period_values = df_filtered[period_col].dropna()
-                            if len(period_values) > 0:
-                                period_min = float(period_values.min())
-                                period_max = float(period_values.max())
+                            period_series = df_filtered[period_col].dropna()
+                            if len(period_series) > 0:
+                                period_min = float(period_series.min())
+                                period_max = float(period_series.max())
                                 selected_period = st.slider(
                                     f"Período orbital [{period_col}] (días)",
                                     min_value=period_min,
@@ -1135,19 +1137,22 @@ def main():
                         if col in df_filtered.columns:
                             display_cols.append(col)
                     
+                    # Asegurar que df_filtered es un DataFrame
+                    df_display = pd.DataFrame(df_filtered)
+                    
                     if display_cols:
                         st.dataframe(
-                            df_filtered[display_cols].head(100),
+                            df_display[display_cols].head(100),
                             use_container_width=True
                         )
-                        if len(df_filtered) > 100:
-                            st.warning(f"⚠️ Mostrando solo las primeras 100 filas de {len(df_filtered)}")
+                        if len(df_display) > 100:
+                            st.warning(f"⚠️ Mostrando solo las primeras 100 filas de {len(df_display)}")
                     else:
-                        st.dataframe(df_filtered.head(100), use_container_width=True)
+                        st.dataframe(df_display.head(100), use_container_width=True)
                     
                     # Opción de descarga
                     st.markdown("### 💾 Exportar")
-                    csv_export = df_filtered.to_csv(index=False)
+                    csv_export = df_display.to_csv(index=False)
                     st.download_button(
                         label="⬇️ Descargar datos filtrados (CSV)",
                         data=csv_export,
