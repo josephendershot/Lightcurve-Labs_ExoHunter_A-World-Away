@@ -6,7 +6,7 @@ packages = ["cairo", "ffmpeg-full", "freetype", "ghostscript", "glibcLocales", "
 
 [deployment]
 deploymentTarget = "autoscale"
-run = ["streamlit", "run", "webapp/app.py", "--server.port", "5000", "--server.address", "0.0.0.0"]
+run = ["python3", "run_deployment.py"]
 
 [workflows]
 runButton = "Project"
