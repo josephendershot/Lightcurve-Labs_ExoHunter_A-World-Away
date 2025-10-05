@@ -1,0 +1,486 @@
+Crucialmente para el aprendizaje automático supervisado, estas tablas contienen etiquetas de clasificación asignadas por expertos:
+
+CONFIRMED: El objeto ha sido verificado como un exoplaneta real.
+
+CANDIDATE: La señal es consistente con un exoplaneta, pero requiere una validación adicional.
+
+FALSE POSITIVE: Se ha determinado que la señal no es causada por un planeta, sino por otros fenómenos astrofísicos como sistemas de estrellas binarias eclipsantes.
+
+Estos datos son ideales para modelos de aprendizaje automático clásicos como Random Forest, Gradient Boosting o Máquinas de Vectores de Soporte (SVM), como lo demuestran estudios que han logrado altas precisiones utilizando la tabla KOI. El trabajo pesado de la ingeniería de características (la extracción de parámetros físicos significativos de los datos brutos) ya ha sido realizado por el pipeline de la misión.   
+
+2. Datos de Series Temporales (Valores de Flujo Brutos)
+Este formato de datos consiste en las mediciones brutas del brillo estelar (o "flujo") a lo largo del tiempo. Esta secuencia de mediciones se conoce como una curva de luz. Es el dato fundamental del cual se derivan los catálogos tabulares y contiene la señal de tránsito sin procesar, junto con el ruido instrumental y la variabilidad estelar intrínseca.   
+
+Estos datos suelen almacenarse en archivos de formato FITS (Flexible Image Transport System), el estándar en astronomía, y se archivan en el MAST. Cada archivo de curva de luz puede contener miles o cientos de miles de puntos de datos que representan el brillo de una sola estrella a lo largo de meses o años.   
+
+Los datos de series temporales son más adecuados para modelos de aprendizaje profundo, en particular las Redes Neuronales Convolucionales (CNN), que pueden aprender características jerárquicas directamente de la forma del tránsito en la curva de luz. Este enfoque es utilizado por modelos de vanguardia como ExoMiner  y se refleja en conjuntos de datos que proporcionan directamente los valores de flujo brutos como características para el modelo.   
+
+La elección entre datos tabulares y de series temporales representa un compromiso fundamental. Los modelos clásicos entrenados en tablas KOI son más interpretables porque sus características (por ejemplo, koi_period, koi_depth) tienen significados físicos claros. Un modelo puede indicar que una alta profundidad de tránsito fue un factor importante en su decisión. Por el contrario, los modelos de aprendizaje profundo entrenados en curvas de luz pueden alcanzar una mayor precisión al detectar patrones sutiles que el pipeline de características predefinidas podría pasar por alto, pero a menudo funcionan como "cajas negras". El equipo de ExoMiner reconoció esta limitación y se esforzó por hacer su modelo explicable, destacando la importancia de la interpretabilidad incluso en arquitecturas complejas. Por lo tanto, un modelo que utiliza datos tabulares depende de la calidad de la extracción de características del pipeline de Kepler, mientras que un modelo que utiliza series temporales tiene el potencial de superar el pipeline, pero requiere una arquitectura más sofisticada y, a menudo, conjuntos de entrenamiento más grandes.   
+
+Sección 2: Conjuntos de Datos Curados para Prototipado Rápido
+Para iniciar el desarrollo de un modelo de manera eficiente, es recomendable comenzar con conjuntos de datos preempaquetados y limpios. Estos recursos reducen la barrera de entrada al eliminar la necesidad de realizar consultas complejas a bases de datos o un preprocesamiento extensivo de datos brutos. Plataformas como Kaggle alojan varias versiones de los datos de Kepler que son ideales para el prototipado inicial y la experimentación en entornos como Replit.
+
+La siguiente tabla ofrece una visión estratégica de las principales fuentes de datos, permitiendo una selección informada basada en las necesidades específicas del proyecto.
+
+Tabla 1: Comparación de Fuentes de Datos Clave para la Detección de Exoplanetas
+
+Fuente de Datos	Tipo de Datos	Facilidad de Uso	Frecuencia de Actualización	Caso de Uso Principal
+Kaggle KOI CSV	Tabular (Características Derivadas)	Principiante	Estática (desactualizada)	Primer modelo de ML, prototipado rápido
+Kaggle Labeled Time Series	Series Temporales (Preprocesadas)	Principiante	Estática	Introducción a CNNs, prueba de concepto
+NASA Exoplanet Archive (TAP)	Tabular (Características Derivadas)	Intermedio	En vivo (actualizado)	Modelo de ML de grado de investigación
+MAST (vía lightkurve)	Series Temporales (Datos Brutos)	Avanzado	En vivo (actualizado)	Aprendizaje profundo con curvas de luz
+
+Export to Sheets
+Fuente 1: Resultados de la Búsqueda de Exoplanetas de Kepler (Datos Tabulares KOI)
+Este es uno de los conjuntos de datos más populares y accesibles para comenzar. Es una versión en formato CSV de la tabla acumulativa de Objetos de Interés de Kepler (KOI) de la NASA, alojada en Kaggle.   
+
+Enlace Directo: https://www.kaggle.com/datasets/nasa/kepler-exoplanet-search-results
+
+Análisis del Contenido: El archivo principal, cumulative.csv, contiene casi 10,000 filas, cada una representando un KOI. Las columnas más importantes para un modelo de clasificación son:
+
+koi_disposition: La etiqueta objetivo. Contiene los valores CONFIRMED, CANDIDATE o FALSE POSITIVE. Esta es la verdad fundamental ("ground truth") para el entrenamiento supervisado.   
+
+koi_pdisposition: La disposición asignada por el pipeline de análisis de datos de Kepler. Puede ser CANDIDATE o FALSE POSITIVE. Comparar esta columna con koi_disposition puede ser revelador.   
+
+koi_score: Un valor entre 0 y 1 que indica la confianza en la disposición. Para los CANDIDATE, un valor más alto indica más confianza, mientras que para los FALSE POSITIVE, un valor más alto indica menos confianza.   
+
+Otras columnas contienen las características físicas derivadas, como el período orbital (koi_period), el radio planetario (koi_prad), la duración del tránsito (koi_duration), la profundidad del tránsito (koi_depth) y una serie de banderas de falsos positivos (koi_fpflag_*) que son extremadamente útiles como características.
+
+Implementación en Replit: Se puede descargar y cargar este archivo directamente en un entorno de Replit con unos pocos comandos.
+
+Shell (Pestaña "Shell" en Replit):
+
+Bash
+
+wget https://raw.githubusercontent.com/nourizones/us-housing-prices-2/master/cumulative.csv
+Python:
+
+Python
+
+import pandas as pd
+
+# Cargar el conjunto de datos descargado en un DataFrame de pandas
+df_koi = pd.read_csv("cumulative.csv")
+
+# Mostrar las primeras filas y la forma del DataFrame
+print("Dimensiones del DataFrame:", df_koi.shape)
+print(df_koi.head())
+Fuente 2: Datos de Series Temporales Etiquetadas de Kepler (Curvas de Luz Preprocesadas)
+Para aquellos interesados en trabajar directamente con datos de series temporales, este conjunto de datos de Kaggle es un excelente punto de partida. Proporciona curvas de luz ya procesadas y etiquetadas, listas para ser utilizadas en un modelo de aprendizaje profundo.   
+
+Enlace Directo: https://www.kaggle.com/datasets/keplersmachines/kepler-labelled-time-series-data
+
+Análisis del Contenido: El conjunto de datos se divide en un archivo de entrenamiento (exoTrain.csv) y uno de prueba (exoTest.csv). La estructura de cada archivo es:
+
+LABEL: La primera columna es la etiqueta. Un valor de 2 indica una estrella con al menos un exoplaneta confirmado, y 1 indica una estrella sin exoplaneta conocido.   
+
+FLUX.1 a FLUX.3197: Las columnas restantes son los valores de flujo (intensidad de la luz) medidos en diferentes puntos en el tiempo. Cada fila representa la curva de luz de una estrella.
+
+Es crucial notar el severo desequilibrio de clases mencionado en la descripción del conjunto de datos: el conjunto de entrenamiento contiene solo 37 estrellas con exoplanetas confirmados frente a 5050 estrellas sin ellos. Este es un desafío común en la búsqueda de exoplanetas y debe ser abordado durante el entrenamiento del modelo (por ejemplo, mediante sobremuestreo de la clase minoritaria, submuestreo de la clase mayoritaria o usando funciones de pérdida ponderadas).   
+
+Implementación en Replit: El proceso es similar al del conjunto de datos tabular.
+
+Shell (Pestaña "Shell" en Replit):
+
+Bash
+
+# Nota: Estos archivos son más grandes. El siguiente es un enlace a una versión alojada para facilitar la descarga.
+wget https://storage.googleapis.com/exoplanet-ml-dev-data/kepler-labelled-time-series-data/exoTrain.csv
+wget https://storage.googleapis.com/exoplanet-ml-dev-data/kepler-labelled-time-series-data/exoTest.csv
+Python:
+
+Python
+
+import pandas as pd
+
+# Cargar los conjuntos de datos de entrenamiento y prueba
+df_train = pd.read_csv("exoTrain.csv")
+df_test = pd.read_csv("exoTest.csv")
+
+# Mostrar las primeras filas y la distribución de clases
+print("Dimensiones del conjunto de entrenamiento:", df_train.shape)
+print("Distribución de clases en el entrenamiento:")
+print(df_train.value_counts())
+print(df_train.head())
+Si bien estos conjuntos de datos de Kaggle son excelentes para el prototipado, es fundamental reconocer su principal limitación: son instantáneas estáticas en el tiempo. El conjunto de datos de "Resultados de la Búsqueda de Exoplanetas de Kepler" fue actualizado por última vez hace más de 8 años. La misión Kepler tuvo múltiples lanzamientos de datos (por ejemplo, DR24, DR25) , y la comunidad científica continúa reevaluando y reclasificando candidatos. Un modelo entrenado en estos datos estáticos no reflejará los últimos descubrimientos ni las reclasificaciones. Por lo tanto, para construir un modelo de producción o de grado de investigación, es imperativo pasar de estos conjuntos de datos de prototipado a los archivos vivos y autorizados, lo que nos lleva a la siguiente sección.   
+
+Sección 3: Acceso Programático a Archivos Autoritativos
+Para construir un modelo que sea a la vez preciso y científicamente relevante, es esencial acceder a las fuentes de datos primarias y más actuales utilizadas por la comunidad astronómica. El acceso programático permite la recuperación de datos en tiempo real, la aplicación de filtros personalizados y la creación de flujos de trabajo de datos reproducibles.
+
+3.1 El Archivo de Exoplanetas de la NASA: El Catálogo Definitivo
+El Archivo de Exoplanetas de la NASA (NExScI), alojado en IPAC/Caltech, es el repositorio central para los catálogos de planetas confirmados y candidatos comunitarios como los KOI. Es la fuente autorizada para datos tabulares.   
+
+El Método de Acceso Moderno: Protocolo de Acceso a Tablas (TAP)
+Un punto de información crítico y reciente es que la antigua interfaz API (nph-nstedAPI) para consultar tablas KOI fue descontinuada en noviembre de 2023. El método recomendado y actual para el acceso programático es el Protocolo de Acceso a Tablas (TAP). Este cambio representa una evolución significativa en la infraestructura de datos científicos, alejándose de las API personalizadas y avanzando hacia estándares interoperables. TAP es un estándar recomendado desarrollado por la Alianza Internacional del Observatorio Virtual (IVOA) que permite a los usuarios consultar bases de datos astronómicas utilizando un lenguaje similar a SQL llamado    
+
+Lenguaje de Consulta de Datos Astronómicos (ADQL). Aprender a usar TAP/ADQL no solo proporciona acceso a los datos de NExScI, sino que también es una habilidad transferible para consultar muchos otros archivos astronómicos importantes en todo el mundo.   
+
+Construyendo una Consulta TAP
+Una consulta TAP se construye como una URL de solicitud GET. Los componentes principales son:
+
+URL base del servicio TAP: https://exoplanetarchive.ipac.caltech.edu/TAP/sync
+
+Parámetros de la consulta:
+
+query: Contiene la declaración ADQL. Las partes esenciales son SELECT (especifica las columnas), FROM (especifica la tabla) y WHERE (aplica filtros).
+
+format: Especifica el formato de salida deseado, como csv, json o votable.   
+
+Para recuperar la tabla acumulativa de KOI (cuyo nombre en la base de datos es cumulative), una consulta ADQL podría ser:
+SELECT+*+FROM+cumulative
+
+Para seleccionar solo columnas específicas y filtrar por disposición, la consulta sería más compleja:
+SELECT+kepoi_name,koi_disposition,koi_period,koi_prad+FROM+cumulative+WHERE+koi_disposition='CANDIDATE'
+
+Implementación en Replit
+Se puede ejecutar una consulta TAP y cargar los resultados directamente en un DataFrame de pandas usando la biblioteca requests de Python, evitando la necesidad de guardar un archivo intermedio.
+
+Python
+
+import pandas as pd
+import requests
+import io
+
+# URL base del servicio TAP
+TAP_URL = "https://exoplanetarchive.ipac.caltech.edu/TAP/sync"
+
+# Consulta ADQL para seleccionar todas las columnas de la tabla acumulativa de KOI
+# Los espacios se reemplazan con '+' para la URL
+adql_query = "SELECT+*+FROM+cumulative"
+
+# Formato de salida deseado
+output_format = "csv"
+
+# Construir la URL completa de la solicitud
+full_url = f"{TAP_URL}?query={adql_query}&format={output_format}"
+
+print(f"Ejecutando consulta TAP en: {full_url}")
+
+# Realizar la solicitud GET
+response = requests.get(full_url)
+
+# Verificar si la solicitud fue exitosa
+if response.status_code == 200:
+    # Leer el contenido de la respuesta CSV directamente en un DataFrame de pandas
+    # Usamos io.StringIO para tratar la cadena de texto de la respuesta como un archivo
+    data = io.StringIO(response.text)
+    df_tap = pd.read_csv(data)
+
+    print("Datos recuperados exitosamente desde el Archivo de Exoplanetas de la NASA.")
+    print("Dimensiones del DataFrame:", df_tap.shape)
+    print(df_tap.head())
+else:
+    print(f"Error al ejecutar la consulta: Código de estado {response.status_code}")
+    print(response.text)
+3.2 El Archivo Mikulski para Telescopios Espaciales (MAST): El Repositorio de Curvas de Luz
+Mientras que NExScI alberga los catálogos, MAST es el archivo principal para los productos de datos brutos de misiones como Kepler, K2 y TESS. Esto incluye los archivos de píxeles de destino y, lo más importante para la detección de tránsitos, las curvas de luz.   
+
+El Conjunto de Herramientas Esencial: lightkurve
+Navegar por el archivo MAST directamente puede ser complejo. Afortunadamente, la comunidad ha desarrollado lightkurve, un paquete de Python de código abierto que simplifica drásticamente el acceso y análisis de los datos de MAST.   
+
+lightkurve está construido sobre astroquery, una biblioteca que maneja la comunicación de bajo nivel con el archivo MAST, pero proporciona una interfaz de alto nivel, intuitiva y potente.   
+
+lightkurve es más que un simple descargador de datos; es un entorno de análisis completo. Sus objetos principales, como LightCurve y TargetPixelFile, son estructuras de datos ricas con métodos incorporados para tareas astronómicas comunes como la normalización, la eliminación de valores atípicos, el plegado de fase y el análisis de períodos. Además, ofrece herramientas interactivas como    
+
+.interact() (para inspeccionar archivos de píxeles) y .interact_bls() (para buscar tránsitos de forma interactiva), que cierran la brecha entre el análisis programático y la inspección visual.   
+
+Un Flujo de Trabajo Práctico con lightkurve
+El siguiente flujo de trabajo muestra cómo encontrar, descargar y visualizar una curva de luz para un Objeto de Interés de Kepler específico.
+
+Instalación (en la pestaña "Shell" de Replit):
+
+Bash
+
+pip install lightkurve
+Buscar, Descargar y Trazar (en Python):
+
+Python
+
+import lightkurve as lk
+import matplotlib.pyplot as plt
+
+# Nombre del objetivo, por ejemplo, Kepler-8b, un conocido "Júpiter caliente"
+target_name = "Kepler-8b"
+
+print(f"Buscando datos de curva de luz para {target_name}...")
+
+# 1. Buscar datos de curva de luz para el objetivo de la misión Kepler
+# search_lightcurve devuelve un objeto SearchResult
+search_result = lk.search_lightcurve(target_name, mission="Kepler")
+
+# Mostrar los resultados de la búsqueda
+# Muestra una tabla de todas las observaciones disponibles (una por cada trimestre de Kepler)
+print("Resultados de la búsqueda:")
+print(search_result)
+
+# 2. Descargar todos los datos disponibles
+# download_all() devuelve un objeto LightCurveCollection
+print("\nDescargando todas las curvas de luz disponibles...")
+lc_collection = search_result.download_all()
+print(f"Se descargaron {len(lc_collection)} curvas de luz.")
+
+# 3. Procesar y combinar las curvas de luz
+# stitch() combina todas las curvas de luz trimestrales en una sola
+# flatten() elimina las tendencias de baja frecuencia (como la variabilidad estelar)
+# remove_outliers() elimina los puntos de datos anómalos
+stitched_lc = lc_collection.stitch().flatten().remove_outliers()
+
+print("\nCurva de luz combinada y procesada:")
+print(stitched_lc)
+
+# 4. Trazar la curva de luz resultante
+plt.figure(figsize=(12, 6))
+stitched_lc.plot(linestyle='-', marker='.', markersize=2)
+plt.title(f"Curva de Luz Procesada para {target_name}")
+plt.xlabel("Tiempo - 2454833 (Días BKJD)")
+plt.ylabel("Flujo Normalizado")
+plt.grid(True)
+plt.show() # En Replit, esto guardará la figura en un archivo
+Además, para análisis a gran escala, los datos de MAST también están disponibles en Amazon Web Services (AWS), y lightkurve puede configurarse para acceder a ellos, lo que puede ser significativamente más rápido al evitar descargas masivas de datos.   
+
+Sección 4: Preparación de Datos para el Aprendizaje Automático
+Los datos brutos, ya sean de catálogos tabulares o de series temporales, rara vez están en un estado adecuado para el entrenamiento directo de un modelo. Esta sección detalla los pasos de preprocesamiento esenciales y específicos del dominio necesarios para transformar los datos en un formato que un modelo de aprendizaje automático pueda consumir eficazmente.
+
+4.1 Procesamiento de Datos Tabulares KOI
+El objetivo aquí es seleccionar las características más informativas de la tabla KOI, limpiar los datos y codificar la variable objetivo para un problema de clasificación.
+
+Selección y Comprensión de Características
+No todas las columnas de la tabla KOI son características útiles; algunas son identificadores, otras son márgenes de error o texto descriptivo. La selección de un subconjunto potente de características es crucial para el rendimiento del modelo. El pipeline científico de Kepler es, en esencia, un motor de ingeniería de características masivo y altamente sofisticado. Al utilizar la tabla KOI, un científico de datos aprovecha décadas de conocimiento astrofísico codificado en características como las banderas de falsos positivos. Estas banderas no son mediciones brutas; son las conclusiones de pruebas complejas diseñadas para descartar impostores astrofísicos, como la búsqueda de un eclipse secundario para identificar una estrella binaria eclipsante. Un modelo de aprendizaje profundo, en cambio, intenta aprender estas distinciones automáticamente a partir de los datos brutos, una tarea considerablemente más difícil.   
+
+La siguiente tabla destaca las características más relevantes para un modelo de clasificación.
+
+Tabla 2: Características Clave de la Tabla Acumulativa KOI de Kepler para ML
+
+Nombre de la Característica	Descripción	Relevancia para ML
+koi_period	Período orbital en días.	Característica primaria para la periodicidad de la señal. Fundamental.
+koi_depth	Profundidad del tránsito en partes por millón (ppm).	Representa el tamaño del planeta en relación con su estrella. Una mayor profundidad implica un objeto más grande.
+koi_duration	Duración del tránsito en horas.	Relacionada con la velocidad orbital y la geometría del sistema.
+koi_prad	Radio planetario en radios terrestres.	Una estimación directa del tamaño del planeta. Altamente predictiva.
+koi_teq	Temperatura de equilibrio del planeta en Kelvin.	Característica derivada que depende de la temperatura estelar y la distancia orbital.
+koi_insol	Flujo de insolación en unidades de flujo solar terrestre.	Mide la cantidad de energía que el planeta recibe de su estrella.
+koi_fpflag_nt	Bandera de "No es un Tránsito".	Una bandera (0 o 1) que indica que la curva de luz no es consistente con la de un planeta en tránsito. Un predictor muy fuerte de un falso positivo.
+koi_fpflag_ss	Bandera de "Secundario Estelar".	Indica un evento secundario significativo, sugiriendo que la señal es de una binaria eclipsante. Otro predictor muy fuerte de un falso positivo.
+koi_fpflag_co	Bandera de "Contaminación por Centroide".	Indica que la fuente del tránsito puede estar en una estrella cercana en lugar del objetivo.
+koi_fpflag_ec	Bandera de "Contaminación Ephemeris".	Indica una coincidencia de efemérides con un binario eclipsante conocido.
+koi_score	Puntuación de disposición (0 a 1).	Confianza del pipeline en que la señal es un candidato planetario válido.
+
+Export to Sheets
+Limpieza de Datos y Codificación del Objetivo
+Los pasos de preprocesamiento para los datos tabulares incluyen:
+
+Manejo de Valores Faltantes: Las columnas seleccionadas pueden tener valores nulos (NaN). Una estrategia común es eliminar las filas con valores faltantes, especialmente si el número de filas afectadas es pequeño en comparación con el tamaño total del conjunto de datos.
+
+Codificación del Objetivo: La columna koi_disposition es categórica. Para la mayoría de los modelos de ML, debe convertirse a un formato numérico. Una práctica común es consolidar CONFIRMED y CANDIDATE en una sola clase positiva (por ejemplo, 1 para "Planeta") y FALSE POSITIVE en la clase negativa (por ejemplo, 0 para "No Planeta"). Esto transforma el problema en una clasificación binaria.
+
+4.2 Preprocesamiento de Curvas de Luz de Series Temporales
+El objetivo aquí es transformar una curva de luz de longitud variable, ruidosa y con tendencias, en una representación estandarizada y de tamaño fijo de un posible tránsito, adecuada para ser la entrada de una red neuronal.
+
+Los pasos clave, muchos de los cuales pueden ser asistidos por métodos de lightkurve, son:
+
+Limpieza y Aplanamiento (Detrending): Las curvas de luz brutas contienen variabilidad intrínseca de la estrella y artefactos instrumentales. Estos deben ser eliminados para aislar la señal del tránsito. lightkurve ofrece el método .flatten() que ajusta y divide una spline para eliminar tendencias de baja frecuencia. Para un control más avanzado, existen "correctores" como SFFCorrector y PLDCorrector.   
+
+Plegado de Fase (Phase-Folding): Este es el paso más crítico y poderoso. Una vez que se conoce el período de un candidato a tránsito (por ejemplo, de la tabla KOI o de un algoritmo de búsqueda de períodos), la curva de luz se "pliega" en ese período. Esto significa que el eje de tiempo se convierte en un eje de "fase orbital" (de 0 a 1). El efecto es que todos los tránsitos individuales se superponen. Esto aumenta drásticamente la relación señal/ruido, revelando un perfil claro de la forma promedio del tránsito. lightkurve tiene un método .fold(period=...) para esto.
+
+Binning y Normalización: Después del plegado, la curva de luz todavía puede tener muchos puntos de datos. Para crear una entrada de tamaño fijo para una red neuronal, la curva de luz plegada se "binea" o se agrupa en un número fijo de contenedores (por ejemplo, 201 puntos). El valor de flujo en cada contenedor es el promedio de todos los puntos de datos que caen en él. Finalmente, este vector de tamaño fijo se normaliza, típicamente escalando la profundidad del tránsito para que vaya de 0 a 1. Este vector final, que representa la forma estandarizada del tránsito, es lo que se alimenta a la red neuronal, análogo a las columnas FLUX en el conjunto de datos de Kaggle.   
+
+Sección 5: Marco de Implementación en Replit
+Esta sección final sintetiza toda la información anterior en recetas de código prácticas y listas para usar, diseñadas específicamente para el entorno de Replit. Estos scripts proporcionan puntos de partida completos para cada uno de los principales flujos de trabajo de adquisición de datos discutidos.
+
+5.1 Configuración del Entorno de Replit
+Antes de ejecutar cualquiera de los scripts, es necesario configurar el entorno de Python instalando las bibliotecas requeridas.
+
+Cree un nuevo "Python Repl" en Replit.
+
+Vaya a la pestaña "Shell" en el panel derecho.
+
+Ejecute el siguiente comando para instalar todos los paquetes necesarios. astroquery se instala como una dependencia de lightkurve.
+
+Bash
+
+pip install pandas numpy matplotlib requests lightkurve
+5.2 Receta 1: El Inicio Rápido (Datos Tabulares de Kaggle)
+Este script demuestra el flujo de trabajo más directo: descargar el archivo CSV de KOI de Kaggle, cargarlo y realizar una preparación básica para un modelo de clasificación binaria.
+
+Python
+
+# main.py
+
+import pandas as pd
+import os
+
+# --- 1. Adquisición de Datos ---
+CSV_URL = "https://raw.githubusercontent.com/nourizones/us-housing-prices-2/master/cumulative.csv"
+CSV_FILENAME = "cumulative.csv"
+
+# Descargar el archivo CSV si no existe localmente
+if not os.path.exists(CSV_FILENAME):
+    print(f"Descargando {CSV_FILENAME}...")
+    os.system(f"wget {CSV_URL}")
+else:
+    print(f"{CSV_FILENAME} ya existe.")
+
+# --- 2. Carga y Preprocesamiento Básico ---
+print("\nCargando datos en pandas DataFrame...")
+df = pd.read_csv(CSV_FILENAME)
+
+# Seleccionar solo las filas con disposiciones claras
+df = df[df['koi_disposition']!= 'NOT DISPOSITIONED']
+
+# Eliminar filas con valores nulos en columnas clave
+df = df.dropna(subset=['koi_prad', 'koi_period', 'koi_score'])
+
+# --- 3. Ingeniería de Características y Codificación del Objetivo ---
+# Crear la variable objetivo binaria: 1 para Planeta, 0 para No Planeta
+# Se considera 'CONFIRMED' y 'CANDIDATE' como la clase positiva
+df['is_planet'] = df['koi_disposition'].apply(lambda x: 1 if x in else 0)
+
+# Seleccionar un subconjunto de características para el modelo
+features = [
+    'koi_period', 'koi_depth', 'koi_duration', 'koi_prad',
+    'koi_insol', 'koi_teq', 'koi_score',
+    'koi_fpflag_nt', 'koi_fpflag_ss', 'koi_fpflag_co', 'koi_fpflag_ec'
+]
+target = 'is_planet'
+
+# Crear el DataFrame final listo para el modelo
+df_model_ready = df[features + [target]]
+
+# --- 4. Mostrar Resultados ---
+print("\nDataFrame listo para el entrenamiento del modelo:")
+print("Dimensiones:", df_model_ready.shape)
+print("Distribución de la clase objetivo:")
+print(df_model_ready[target].value_counts())
+print("\nPrimeras 5 filas:")
+print(df_model_ready.head())
+5.3 Receta 2: La Fuente Autorizada (Archivo de la NASA vía TAP)
+Este script muestra el método más robusto para obtener datos tabulares: consultar directamente el Archivo de Exoplanetas de la NASA en vivo usando TAP y cargar los resultados en pandas sin guardar un archivo.
+
+Python
+
+# main.py
+
+import pandas as pd
+import requests
+import io
+
+# --- 1. Construcción de la Consulta TAP ---
+TAP_URL = "https://exoplanetarchive.ipac.caltech.edu/TAP/sync"
+# Consulta para obtener todas las columnas de la tabla acumulativa de KOI
+# y filtrar solo las disposiciones relevantes.
+ADQL_QUERY = "SELECT+*+FROM+cumulative+WHERE+koi_disposition+IN+('CONFIRMED','CANDIDATE','FALSE POSITIVE')"
+OUTPUT_FORMAT = "csv"
+REQUEST_URL = f"{TAP_URL}?query={ADQL_QUERY}&format={OUTPUT_FORMAT}"
+
+print(f"Consultando el Archivo de Exoplanetas de la NASA...")
+
+# --- 2. Ejecución de la Consulta y Carga de Datos ---
+try:
+    response = requests.get(REQUEST_URL)
+    response.raise_for_status()  # Lanza un error para códigos de estado malos (4xx o 5xx)
+
+    # Usar io.StringIO para leer la respuesta de texto como si fuera un archivo
+    data_io = io.StringIO(response.text)
+    df_live = pd.read_csv(data_io)
+
+    # --- 3. Mostrar Resultados ---
+    print("\nDatos en vivo recuperados exitosamente.")
+    print("Dimensiones del DataFrame:", df_live.shape)
+    print("Columnas disponibles:", df_live.columns.tolist())
+    print("\nPrimeras 5 filas:")
+    print(df_live.head())
+
+except requests.exceptions.RequestException as e:
+    print(f"Error durante la solicitud a la API: {e}")
+except Exception as e:
+    print(f"Ocurrió un error inesperado: {e}")
+5.4 Receta 3: La Ruta del Aprendizaje Profundo (Curva de Luz de MAST vía lightkurve)
+Este script demuestra el flujo de trabajo para obtener datos de series temporales. Busca un KOI conocido, descarga su curva de luz, la procesa y la visualiza. El resultado final son arrays de NumPy listos para un preprocesamiento más avanzado (como el plegado de fase y el binning).
+
+Python
+
+# main.py
+
+import lightkurve as lk
+import matplotlib.pyplot as plt
+import numpy as np
+
+# --- 1. Búsqueda y Descarga de Datos ---
+# Usaremos Kepler-10b, el primer planeta rocoso descubierto por Kepler
+TARGET_KOI = "K00072.01" # Designación KOI para Kepler-10b
+
+print(f"Buscando datos de curva de luz para {TARGET_KOI}...")
+search_result = lk.search_lightcurve(TARGET_KOI, mission="Kepler")
+
+# Descargar todas las curvas de luz disponibles y combinarlas
+print("Descargando y procesando curvas de luz...")
+lc_collection = search_result.download_all()
+
+# Combinar, aplanar y eliminar valores atípicos
+if lc_collection:
+    processed_lc = lc_collection.stitch().flatten().remove_outliers()
+
+    # --- 2. Visualización ---
+    print("Trazando la curva de luz procesada...")
+    plt.figure(figsize=(15, 5))
+    processed_lc.plot(linestyle='none', marker='.', markersize=1, color='blue', alpha=0.5)
+    plt.title(f"Curva de Luz Procesada para {TARGET_KOI}")
+    plt.xlabel("Tiempo (Días BKJD)")
+    plt.ylabel("Flujo Normalizado")
+    plt.grid(True)
+    # En Replit, las figuras se guardan automáticamente en la pestaña "Files"
+    plt.savefig("processed_light_curve.png")
+    print("Gráfico guardado como 'processed_light_curve.png'")
+
+
+    # --- 3. Plegado de Fase para Visualizar el Tránsito ---
+    # Obtener el período y la época del tránsito desde el objeto de la curva de luz
+    # (lightkurve los obtiene de los metadatos del archivo)
+    period = processed_lc.meta.get('TPERIOD')
+    t0 = processed_lc.meta.get('T0')
+
+    if period and t0:
+        print(f"\nPlegando la curva de luz con período = {period:.5f} días...")
+        folded_lc = processed_lc.fold(period=period, epoch_time=t0)
+
+        plt.figure(figsize=(10, 6))
+        folded_lc.plot(linestyle='none', marker='.', markersize=2, color='red', alpha=0.6)
+        plt.title(f"Curva de Luz Plegada para {TARGET_KOI} (Tránsito)")
+        plt.xlabel("Fase")
+        plt.ylabel("Flujo Normalizado")
+        plt.grid(True)
+        plt.savefig("folded_transit.png")
+        print("Gráfico del tránsito plegado guardado como 'folded_transit.png'")
+
+    # --- 4. Acceso a los Datos como Arrays de NumPy ---
+    # Estos arrays son la entrada para el preprocesamiento de ML
+    time_array = processed_lc.time.value
+    flux_array = processed_lc.flux.value
+    flux_err_array = processed_lc.flux_err.value
+
+    print(f"\nDatos disponibles como arrays de NumPy:")
+    print(f"Array de tiempo (forma): {time_array.shape}")
+    print(f"Array de flujo (forma): {flux_array.shape}")
+
+else:
+    print(f"No se encontraron datos para {TARGET_KOI}.")
+Conclusión
+Este informe ha proporcionado una guía exhaustiva sobre los recursos y métodos para adquirir y preparar datos astronómicos para el entrenamiento de modelos de detección de exoplanetas. Se ha navegado por el ecosistema de datos de la NASA, desde conjuntos de datos curados y listos para usar hasta el acceso programático a los archivos científicos más autorizados.
+
+Resumen de Recursos y Herramientas:
+
+Fuentes de Datos: Se han cubierto tres niveles de fuentes de datos: (1) conjuntos de datos estáticos de Kaggle para un prototipado rápido; (2) el Archivo de Exoplanetas de la NASA a través de TAP para datos de catálogo tabulares vivos y autorizados; y (3) el archivo MAST para datos brutos de series temporales (curvas de luz).
+
+Herramientas Clave: Las herramientas esenciales para la implementación en un entorno Python como Replit son pandas para la manipulación de datos tabulares, requests para realizar consultas web a APIs como TAP, y lightkurve como el paquete indispensable para buscar, descargar y analizar datos de curvas de luz de MAST.
+
+Rutas hacia la Construcción de Modelos:
+Se han delineado dos caminos principales para el desarrollo de modelos, cada uno con sus propias ventajas y desafíos:
+
+Aprendizaje Automático Clásico sobre Datos Tabulares: Utilizando las características pre-calculadas de la tabla KOI, se pueden entrenar modelos interpretables y de alto rendimiento (como Random Forest o Gradient Boosting) con un esfuerzo de preprocesamiento relativamente bajo. Esta es la ruta recomendada para un primer proyecto exitoso.
+
+Aprendizaje Profundo sobre Datos de Series Temporales: Este enfoque más avanzado utiliza modelos como las Redes Neuronales Convolucionales para aprender características directamente de las curvas de luz. Aunque es computacionalmente más intensivo y requiere un preprocesamiento de datos más complejo (especialmente el plegado de fase y el binning), tiene el potencial de descubrir planetas que los pipelines tradicionales podrían haber pasado por alto.
+
+El Futuro es Automatizado:
+Las habilidades y técnicas descritas en esta guía son cada vez más cruciales. Misiones actuales y futuras como el Satélite de Sondeo de Exoplanetas en Tránsito (TESS) están generando un volumen de datos sin precedentes, superando con creces la capacidad de análisis manual. El futuro del descubrimiento de exoplanetas reside en el análisis automatizado y basado en el aprendizaje automático. Al dominar las herramientas para acceder y procesar estos ricos conjuntos de datos, los desarrolladores y científicos de datos están en una posición única para contribuir a uno de los campos más emocionantes de la ciencia moderna: la búsqueda de nuevos mundos más allá de nuestro sistema solar. Se anima al usuario a explorar la extensa documentación de    
+
+lightkurve  y la creciente literatura sobre el aprendizaje automático en la exoplanetología para continuar este viaje.   
+

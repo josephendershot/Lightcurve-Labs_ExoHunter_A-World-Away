@@ -1087,7 +1087,7 @@ box-shadow: 0 4px 15px rgba(255, 75, 75, 0.3);">
         # Sidebar para configuración
         with st.sidebar:
             # Logo de la plataforma
-            st.image("attached_assets/logospace_1759645194866.png", width="stretch")
+            st.image("attached_assets/logospace_1759645194866.png", width=150, caption="Logo ExoHunter")
             st.markdown("---")
             
             st.header("⚙️ Configuración")
