@@ -1086,7 +1086,7 @@ def main():
                     
                     filter_col1, filter_col2 = st.columns(2)
                     
-                    df_filtered = df.copy()
+                    df_filtered: pd.DataFrame = df.copy()
                     
                     # Filtro por disposición (si existe)
                     if 'koi_disposition' in df.columns:
@@ -1098,7 +1098,7 @@ def main():
                                 default=dispositions
                             )
                             if selected_disp:
-                                df_filtered = df_filtered[df_filtered['koi_disposition'].isin(selected_disp)]
+                                df_filtered = pd.DataFrame(df_filtered[df_filtered['koi_disposition'].isin(selected_disp)])
                     
                     # Filtro por período orbital (si existe)
                     period_col = None
@@ -1109,7 +1109,7 @@ def main():
                     
                     if period_col:
                         with filter_col2:
-                            period_series = df_filtered[period_col].dropna()
+                            period_series = pd.Series(df_filtered[period_col]).dropna()
                             if len(period_series) > 0:
                                 period_min = float(period_series.min())
                                 period_max = float(period_series.max())
@@ -1119,10 +1119,10 @@ def main():
                                     max_value=period_max,
                                     value=(period_min, period_max)
                                 )
-                                df_filtered = df_filtered[
+                                df_filtered = pd.DataFrame(df_filtered[
                                     (df_filtered[period_col] >= selected_period[0]) &
                                     (df_filtered[period_col] <= selected_period[1])
-                                ]
+                                ])
                     
                     st.info(f"📌 Mostrando {len(df_filtered)} de {len(df)} registros")
                     
