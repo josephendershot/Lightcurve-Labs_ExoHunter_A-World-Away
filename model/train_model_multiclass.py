@@ -25,11 +25,11 @@ from sklearn.model_selection import train_test_split
 from sklearn.metrics import classification_report, confusion_matrix
 import joblib
 import tensorflow as tf
-from tensorflow.keras.models import Sequential
-from tensorflow.keras.layers import Conv1D, MaxPooling1D, Flatten, Dense, Dropout, BatchNormalization
-from tensorflow.keras.callbacks import EarlyStopping, ModelCheckpoint, ReduceLROnPlateau
-from tensorflow.keras.optimizers import Adam
-from tensorflow.keras.utils import to_categorical
+from tensorflow.keras.models import Sequential  # type: ignore
+from tensorflow.keras.layers import Conv1D, MaxPooling1D, Flatten, Dense, Dropout, BatchNormalization  # type: ignore
+from tensorflow.keras.callbacks import EarlyStopping, ModelCheckpoint, ReduceLROnPlateau  # type: ignore
+from tensorflow.keras.optimizers import Adam  # type: ignore
+from tensorflow.keras.utils import to_categorical  # type: ignore
 import sys
 
 sys.path.append('../' if os.path.exists('../utils') else '.')
@@ -205,7 +205,7 @@ def train_models(X_cnn, X_rf, y, feature_names, quick_mode=False):
     
     # Importancia de características
     feature_importance = list(zip(feature_names, rf_model.feature_importances_))
-    feature_importance.sort(key=lambda x: x[1], reverse=True)
+    feature_importance.sort(key=lambda x: float(x[1]), reverse=True)
     
     print("\nTop características:")
     for name, importance in feature_importance:
@@ -267,7 +267,7 @@ def train_models(X_cnn, X_rf, y, feature_names, quick_mode=False):
     
     # Cargar mejor modelo
     if os.path.exists('model/exohunter_model_temp.h5'):
-        cnn_model = tf.keras.models.load_model('model/exohunter_model_temp.h5')
+        cnn_model = tf.keras.models.load_model('model/exohunter_model_temp.h5')  # type: ignore
     
     # Predicciones
     cnn_pred_proba = cnn_model.predict(X_cnn_test)
