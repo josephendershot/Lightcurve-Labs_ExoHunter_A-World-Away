@@ -18,11 +18,23 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "ExoHunter Web App"
+args = "API Backend"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "API Backend"
+args = "ExoHunter Web App"
+
+[[workflows.workflow]]
+name = "API Backend"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd api && uvicorn main:app --host 0.0.0.0 --port 8000"
+waitForPort = 8000
+
+[workflows.workflow.metadata]
+outputType = "console"
 
 [[workflows.workflow]]
 name = "ExoHunter Web App"
@@ -36,17 +48,9 @@ waitForPort = 5000
 [workflows.workflow.metadata]
 outputType = "webview"
 
-[[workflows.workflow]]
-name = "API Backend"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "cd api && uvicorn main:app --host 0.0.0.0 --port 8000"
-waitForPort = 8000
-
-[workflows.workflow.metadata]
-outputType = "console"
+[[ports]]
+localPort = 80
+externalPort = 6000
 
 [[ports]]
 localPort = 3000
