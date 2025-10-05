@@ -791,8 +791,63 @@ def main():
             
             st.markdown("---")
             
-            # Useful Links Section
-            st.markdown("### 📚 Recursos Útiles")
+            # Useful Links Section - Enlaces Útiles
+            st.markdown("### 📚 Enlaces Útiles")
+            
+            # Selector de página de recursos
+            resource_page = st.selectbox(
+                "Selecciona un recurso para más información:",
+                [
+                    "🏠 Inicio - Información General",
+                    "🔍 ¿Qué son KOI/TOI?",
+                    "🌐 NASA Exoplanet Archive",
+                    "📄 Formatos de Archivo",
+                    "📊 Datos de Ejemplo",
+                    "🚀 Guía de Uso Completa",
+                    "📖 Tutoriales y Recursos Externos",
+                    "🔬 Entender las Curvas de Luz",
+                    "🎯 Interpretar Resultados de IA"
+                ],
+                key="resource_selector"
+            )
+            
+            # Mostrar la página seleccionada
+            st.markdown("---")
+            
+            if resource_page == "🏠 Inicio - Información General":
+                st.markdown("""
+                ### 🌌 Bienvenido a ExoHunter
+                
+                **ExoHunter** es una herramienta de inteligencia artificial diseñada para detectar exoplanetas 
+                mediante el análisis de curvas de luz estelares. Utiliza modelos de Deep Learning entrenados 
+                con datos de las misiones Kepler y TESS de la NASA.
+                
+                #### 📋 Recursos Disponibles:
+                
+                **Para empezar:**
+                - **¿Qué son KOI/TOI?** - Aprende sobre los catálogos de candidatos a exoplanetas
+                - **Guía de Uso Completa** - Tutorial paso a paso para usar ExoHunter
+                
+                **Datos y formatos:**
+                - **NASA Exoplanet Archive** - Cómo descargar datos oficiales de la NASA
+                - **Formatos de Archivo** - Requisitos para CSV y NPZ
+                - **Datos de Ejemplo** - Curvas de luz listas para probar
+                
+                **Análisis avanzado:**
+                - **Entender las Curvas de Luz** - Fundamentos de fotometría estelar
+                - **Interpretar Resultados de IA** - Cómo leer las métricas y predicciones
+                - **Tutoriales y Recursos Externos** - Enlaces a documentación científica
+                
+                #### 🎯 Inicio Rápido:
+                1. Selecciona "Datos de Ejemplo" arriba para ver curvas de luz disponibles
+                2. Descarga un archivo de ejemplo
+                3. Súbelo usando "Upload file"
+                4. Haz clic en "🚀 Classify"
+                
+                ¡Comienza tu búsqueda de exoplanetas! 🪐✨
+                """)
+            
+            elif resource_page == "🔍 ¿Qué son KOI/TOI?":
             
             with st.expander("🔍 ¿Qué son los identificadores KOI/TOI?", expanded=False):
                 st.markdown("""
