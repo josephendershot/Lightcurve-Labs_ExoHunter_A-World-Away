@@ -50,8 +50,8 @@ try:
 except ImportError:
     st.error("⚠️ No se pudieron importar las utilidades de preprocesamiento. Verifique que el directorio 'utils' esté disponible.")
 
-# URL de la API (ajustar según configuración)
-API_BASE_URL = "http://localhost:8000"
+# URL de la API (configurable para producción y Replit)
+API_BASE_URL = os.getenv('API_URL', 'http://localhost:8000')
 
 # CSS personalizado para estilo científico
 st.markdown("""

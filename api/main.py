@@ -145,7 +145,7 @@ def load_models():
         
         # Intentar cargar CNN
         if cnn_path.exists():
-            cnn_model = tf.keras.models.load_model(str(cnn_path))
+            cnn_model = tf.keras.models.load_model(str(cnn_path))  # type: ignore
             logger.info(f"Modelo CNN cargado desde: {cnn_path}")
         else:
             logger.warning(f"No se encuentra modelo CNN en: {cnn_path}")
@@ -349,7 +349,7 @@ def detect_transit_windows(time, flux, threshold=0.01):
         flux_std = np.std(flux)
         
         # Detectar puntos significativamente por debajo de la mediana
-        transit_threshold = flux_median - max(threshold, 2 * flux_std)
+        transit_threshold = flux_median - max(float(threshold), float(2 * flux_std))
         in_transit = flux < transit_threshold
         
         if not np.any(in_transit):
@@ -534,7 +534,14 @@ async def predict_transit(request: Request):
                     detail="No se proporcionó archivo en el form-data"
                 )
             
-            if not file.filename.endswith('.csv'):
+            # Validar que file no sea string y tenga filename
+            if isinstance(file, str) or not hasattr(file, 'filename'):
+                raise HTTPException(
+                    status_code=400, 
+                    detail="Archivo inválido en el form-data"
+                )
+            
+            if not file.filename or not file.filename.endswith('.csv'):
                 raise HTTPException(
                     status_code=400, 
                     detail="Solo se aceptan archivos CSV"

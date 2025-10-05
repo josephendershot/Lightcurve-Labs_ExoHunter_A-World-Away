@@ -226,21 +226,24 @@ def resample_to_length(time, flux, target_length, method='linear'):
     # Interpolar flujo
     try:
         if method in ['linear', 'cubic', 'nearest']:
-            interp_func = interp1d(time, flux, kind=method, bounds_error=False, fill_value='extrapolate')
+            interp_func = interp1d(time, flux, kind=method, bounds_error=False, fill_value=(flux[0], flux[-1]))  # type: ignore
             flux_resampled = interp_func(time_resampled)
         else:
             raise ValueError(f"Método de interpolación desconocido: {method}")
             
     except ValueError as e:
         warnings.warn(f"Error en interpolación {method}: {e}. Usando interpolación linear")
-        interp_func = interp1d(time, flux, kind='linear', bounds_error=False, fill_value='extrapolate')
+        interp_func = interp1d(time, flux, kind='linear', bounds_error=False, fill_value=(flux[0], flux[-1]))  # type: ignore
         flux_resampled = interp_func(time_resampled)
     
     # Verificar resultado
     if np.any(~np.isfinite(flux_resampled)):
         warnings.warn("Valores no finitos después de resampling. Limpiando...")
-        flux_resampled = np.nan_to_num(flux_resampled, nan=np.nanmedian(flux), 
-                                     posinf=np.nanmax(flux), neginf=np.nanmin(flux))
+        flux_median = float(np.nanmedian(flux))
+        flux_max = float(np.nanmax(flux))
+        flux_min = float(np.nanmin(flux))
+        flux_resampled = np.nan_to_num(flux_resampled, nan=flux_median, 
+                                     posinf=flux_max, neginf=flux_min)
     
     return time_resampled, flux_resampled
 
