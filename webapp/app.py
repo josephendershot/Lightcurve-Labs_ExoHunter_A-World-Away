@@ -696,20 +696,95 @@ def main():
     
     # Tab AI: NASA Space Apps Challenge - Exoplanet Checker
     with tab_ai:
-        # Context banner
+        # Context banner with theme detection
         st.markdown("""
-        <div style="background: #000000; 
-                    padding: 2rem; 
-                    border-radius: 15px; 
-                    margin-bottom: 2rem;
-                    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);">
-            <h2 style="color: white; margin: 0;">🌟 Exoplanet AI Classifier</h2>
-            <p style="color: #e0e0e0; margin-top: 1rem; font-size: 1.1rem;">
+        <style>
+            .exoplanet-banner {
+                padding: 2rem; 
+                border-radius: 15px; 
+                margin-bottom: 2rem;
+                transition: all 0.3s ease;
+            }
+            /* Dark theme (default) */
+            .exoplanet-banner {
+                background: #000000;
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            }
+            .exoplanet-banner h2 {
+                color: white;
+                margin: 0;
+            }
+            .exoplanet-banner p {
+                color: #e0e0e0;
+                margin-top: 1rem;
+                font-size: 1.1rem;
+            }
+            /* Light theme */
+            [data-theme="light"] .exoplanet-banner,
+            .stApp[data-theme="light"] .exoplanet-banner {
+                background: #f0f2f6;
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            }
+            [data-theme="light"] .exoplanet-banner h2,
+            .stApp[data-theme="light"] .exoplanet-banner h2 {
+                color: #0e1117;
+            }
+            [data-theme="light"] .exoplanet-banner p,
+            .stApp[data-theme="light"] .exoplanet-banner p {
+                color: #31333f;
+            }
+        </style>
+        <div class="exoplanet-banner">
+            <h2>🌟 Exoplanet AI Classifier</h2>
+            <p>
             We analyze stellar light curves to look for tiny dips in brightness—"transit trails"—that reveal exoplanets. 
             Using open NASA data (Kepler/TESS) and our AI model, this tool classifies a target as <strong>Confirmed</strong> 
             or <strong>Not confirmed</strong> and shows class probabilities to guide follow-up.
             </p>
         </div>
+        <script>
+            // Update banner on theme change
+            function updateBannerTheme() {
+                const root = document.documentElement;
+                const computedStyle = getComputedStyle(root);
+                const bgColor = computedStyle.getPropertyValue('--background-color') || 
+                               computedStyle.backgroundColor;
+                
+                // Detect if light theme based on background brightness
+                const banner = document.querySelector('.exoplanet-banner');
+                if (banner) {
+                    const stApp = document.querySelector('.stApp');
+                    if (stApp) {
+                        const appBg = getComputedStyle(stApp).backgroundColor;
+                        if (appBg && appBg.includes('255')) {
+                            // Light theme detected
+                            banner.style.background = '#f0f2f6';
+                            banner.style.boxShadow = '0 4px 15px rgba(0, 0, 0, 0.1)';
+                            const h2 = banner.querySelector('h2');
+                            const p = banner.querySelector('p');
+                            if (h2) h2.style.color = '#0e1117';
+                            if (p) p.style.color = '#31333f';
+                        } else {
+                            // Dark theme
+                            banner.style.background = '#000000';
+                            banner.style.boxShadow = '0 4px 15px rgba(0, 0, 0, 0.3)';
+                            const h2 = banner.querySelector('h2');
+                            const p = banner.querySelector('p');
+                            if (h2) h2.style.color = 'white';
+                            if (p) p.style.color = '#e0e0e0';
+                        }
+                    }
+                }
+            }
+            
+            // Run on load and observe theme changes
+            setTimeout(updateBannerTheme, 100);
+            const observer = new MutationObserver(updateBannerTheme);
+            observer.observe(document.documentElement, {
+                attributes: true,
+                attributeFilter: ['data-theme', 'class']
+            });
+        </script>
         """, unsafe_allow_html=True)
         
         col_input, col_preview = st.columns([1, 1])
