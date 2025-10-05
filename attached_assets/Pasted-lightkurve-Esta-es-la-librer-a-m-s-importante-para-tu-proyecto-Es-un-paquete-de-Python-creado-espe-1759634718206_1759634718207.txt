@@ -1,0 +1,28 @@
+lightkurve: Esta es la librería más importante para tu proyecto. Es un paquete de Python creado específicamente para descargar y analizar datos de las misiones de la NASA como Kepler y TESS. Con unas pocas líneas de código, puedes acceder a los mismos datos que usan los astrónomos.   
+
+Integración: En la consola de Replit, simplemente ejecutarías pip install lightkurve. Luego, en tu código, podrías buscar datos así:
+
+Python
+
+import lightkurve as lk
+# Busca la curva de luz de una estrella específica observada por Kepler
+search_result = lk.search_lightcurve('Kepler-8', author='Kepler')
+# Descarga el primer archivo de datos encontrado
+lc_file = search_result.download()
+# ¡Y visualízalo!
+lc_file.plot()
+pandas y numpy: Una vez que lightkurve te entrega los datos, estos a menudo vienen en un formato que puedes cargar fácilmente en un DataFrame de pandas. Usarás pandas para organizar los datos y numpy para realizar cálculos numéricos, tal como se describe en la guía.   
+
+Preprocesamiento de Datos: Las curvas de luz reales tienen "ruido" (variaciones de la estrella, errores del telescopio). Antes de que tu modelo de IA pueda analizarlas, necesitas limpiarlas. lightkurve tiene funciones para esto, como .flatten() para eliminar tendencias a largo plazo y .fold() para superponer los tránsitos y hacer la señal más clara.   
+
+3. Construyendo tu "Cazador de Planetas" con IA (Sección 3 y 4 de la guía)
+Aquí es donde aplicas el Machine Learning y el Deep Learning. El objetivo es clasificar las curvas de luz.
+
+Modelos de Clasificación:
+
+Redes Neuronales Convolucionales (CNNs): Son excelentes para este trabajo. Una CNN puede aprender a "ver" el patrón de la disminución en una curva de luz de la misma manera que aprende a ver formas en una imagen. Son muy eficaces para detectar estas señales incluso cuando hay mucho ruido. La sección de la guía sobre    
+
+TensorFlow y PyTorch te explica cómo instalar y usar estos frameworks en Replit (recuerda usar tensorflow-cpu ).   
+
+Random Forest: Este es otro modelo de Machine Learning muy potente y popular para esta tarea. A veces, puede ser más rápido de entrenar que una CNN y aun así dar resultados increíblemente precisos (superiores al 98% en algunos estudios). Es una excelente alternativa para comparar.   
+
