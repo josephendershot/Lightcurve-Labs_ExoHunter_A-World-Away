@@ -97,16 +97,18 @@ def preprocess_time_series(datasets):
         # Convertir etiquetas: 2 (exoplaneta) -> 1, 1 (sin exoplaneta) -> 0
         binary_labels = (labels == 2).astype(int)
         
-        # Normalizar flujos (por fila) con manejo de std=0
+        # Normalizar flujos (por fila) con manejo de std=0 y epsilon
         flux_normalized = np.zeros_like(flux_data, dtype=np.float32)
+        epsilon = 1e-8  # Pequeño valor para evitar división por cero
         for i in range(len(flux_data)):
             row = flux_data[i]
+            median = np.median(row)
             std = np.std(row)
-            if std > 0:
-                flux_normalized[i] = (row - np.median(row)) / std
+            if std > epsilon:
+                flux_normalized[i] = (row - median) / std
             else:
-                # Curva plana - mantener sin cambios
-                flux_normalized[i] = row - np.median(row)
+                # Curva casi plana - normalizar solo restando mediana
+                flux_normalized[i] = (row - median) / (std + epsilon)
         
         # Crear DataFrame procesado
         df_processed = pd.DataFrame(flux_normalized, columns=flux_cols)
@@ -150,8 +152,13 @@ def analyze_class_imbalance(datasets):
         print(f"  Sin exoplanetas: {no_exo} ({100*no_exo/total:.1f}%)")
         
         if exo > 0 and no_exo > 0:
-            ratio = no_exo / exo
-            print(f"  Ratio (sin_exo:exo): {ratio:.1f}:1")
+            # Calcular ratio mayoría:minoría (siempre > 1)
+            if no_exo >= exo:
+                ratio = no_exo / exo
+                print(f"  Ratio de desequilibrio (sin_exo:exo): {ratio:.1f}:1")
+            else:
+                ratio = exo / no_exo
+                print(f"  Ratio de desequilibrio (exo:sin_exo): {ratio:.1f}:1")
             
             print(f"\n  💡 Técnicas recomendadas para balancear:")
             print(f"    - SMOTE (sobremuestreo sintético)")
