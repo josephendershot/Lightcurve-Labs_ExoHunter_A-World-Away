@@ -1082,6 +1082,10 @@ box-shadow: 0 4px 15px rgba(255, 75, 75, 0.3);">
     with tab1:
         # Sidebar para configuración
         with st.sidebar:
+            # Logo de la plataforma
+            st.image("attached_assets/logospace_1759645194866.png", use_container_width=True)
+            st.markdown("---")
+            
             st.header("⚙️ Configuración")
 
             # Selector de modo de entrada
