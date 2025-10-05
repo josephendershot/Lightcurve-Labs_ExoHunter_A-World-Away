@@ -3695,20 +3695,6 @@ time,flux
 
     # Tab Gestión de Datos
     with tab_data:
-        st.markdown("""
-        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
-padding: 2rem; 
-border-radius: 15px; 
-margin-bottom: 2rem;
-box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);">
-            <h2 style="color: white; margin: 0;">📊 Gestión de Fuentes de Datos</h2>
-            <p style="color: #e0e0e0; margin-top: 1rem; font-size: 1.1rem;">
-            Explora y descarga datos de exoplanetas desde diferentes fuentes: datasets de Kaggle para prototipado rápido,
-            consultas en vivo a NASA Exoplanet Archive, o curvas de luz reales desde MAST usando Lightkurve.
-            </p>
-        </div>
-        """, unsafe_allow_html=True)
-        
         # Selector de fuente de datos
         st.subheader("🔍 Seleccionar Fuente de Datos")
         
