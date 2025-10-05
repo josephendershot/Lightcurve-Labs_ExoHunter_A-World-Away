@@ -731,102 +731,170 @@ def main():
     
     # Procesamiento según modo de entrada seleccionado
     if input_mode == "📁 Subir archivo CSV":
-        st.header("📁 Subir Curva de Luz")
-        st.markdown("Sube un archivo CSV con columnas **'time'** y **'flux'**")
+        st.header("📁 Subir Archivo CSV")
+        st.markdown("""
+        Sube uno de estos tipos de archivo:
+        - **Curva de luz**: columnas `time` y `flux` para análisis de tránsitos
+        - **Catálogo NASA**: archivos del NASA Exoplanet Archive (formato automático)
+        """)
         
         uploaded_file = st.file_uploader(
             "Seleccionar archivo",
             type=['csv'],
-            help="El archivo debe tener columnas 'time' (días) y 'flux' (normalizado)"
+            help="Acepta curvas de luz (time,flux) o catálogos NASA con comentarios #"
         )
         
         if uploaded_file is not None:
             try:
-                # Intentar leer el CSV con diferentes configuraciones para mayor robustez
-                df = None
-                error_messages = []
-                
-                # Intentar múltiples estrategias de lectura
-                read_strategies = [
-                    # Estrategia 1: Lectura estándar (ignorar comentarios #)
-                    {'sep': ',', 'on_bad_lines': 'skip', 'comment': '#'},
-                    # Estrategia 2: Con diferentes delimitadores
-                    {'sep': None, 'engine': 'python', 'on_bad_lines': 'skip', 'comment': '#'},
-                    # Estrategia 3: Solo primeras dos columnas
-                    {'sep': ',', 'usecols': [0, 1], 'on_bad_lines': 'skip', 'comment': '#'},
-                    # Estrategia 4: Sin nombres de columna, asignar automáticamente
-                    {'sep': ',', 'header': None, 'names': ['time', 'flux'], 'on_bad_lines': 'skip', 'comment': '#'},
-                ]
-                
-                # Reiniciar el puntero del archivo
+                # Primero, intentar leer con pandas ignorando comentarios #
                 uploaded_file.seek(0)
+                df = pd.read_csv(uploaded_file, comment='#', on_bad_lines='skip')
                 
-                for i, strategy in enumerate(read_strategies):
-                    try:
-                        uploaded_file.seek(0)
-                        df = pd.read_csv(uploaded_file, **strategy)
-                        
-                        # Si tenemos más de 2 columnas, intentar encontrar time y flux
-                        if len(df.columns) > 2:
-                            # Buscar columnas que parezcan time y flux
-                            time_col = None
-                            flux_col = None
-                            
-                            for col in df.columns:
-                                col_lower = str(col).lower()
-                                if 'time' in col_lower or 'bjd' in col_lower or 'jd' in col_lower:
-                                    time_col = col
-                                elif 'flux' in col_lower or 'mag' in col_lower or 'intensity' in col_lower:
-                                    flux_col = col
-                            
-                            if time_col and flux_col:
-                                df = df[[time_col, flux_col]]
-                                df.columns = ['time', 'flux']
-                        
-                        # Verificar que tenemos las columnas necesarias
-                        if 'time' in df.columns and 'flux' in df.columns:
-                            break
-                        elif len(df.columns) >= 2:
-                            # Si tenemos al menos 2 columnas, usar las primeras dos
-                            df = df.iloc[:, :2]
-                            df.columns = ['time', 'flux']
-                            break
-                            
-                    except Exception as e:
-                        error_messages.append(f"Estrategia {i+1}: {str(e)}")
-                        continue
+                # Detectar tipo de archivo
+                is_nasa_catalog = False
+                is_light_curve = False
                 
-                # Validar que se pudo leer el archivo
-                if df is None or df.empty:
-                    st.error(f"❌ No se pudo leer el archivo. Intentos:\n" + "\n".join(error_messages))
-                elif 'time' not in df.columns or 'flux' not in df.columns:
-                    # Mostrar qué columnas se encontraron para ayudar al usuario
-                    if df is not None and not df.empty:
-                        columns_found = ", ".join([f"'{col}'" for col in df.columns[:10]])
-                        if len(df.columns) > 10:
-                            columns_found += f" ... (y {len(df.columns) - 10} más)"
-                        st.error(f"❌ El archivo debe contener columnas **'time'** y **'flux'** para análisis de curvas de luz.\n\n"
-                                f"📋 Columnas encontradas: {columns_found}\n\n"
-                                f"💡 **Tip:** Este archivo parece ser un catálogo de datos, no una curva de luz. "
-                                f"Necesitas un archivo CSV con datos de tiempo (días) y flujo (normalizado).")
+                # Verificar si es un catálogo NASA (buscar columnas típicas)
+                nasa_columns = ['kepid', 'koi_disposition', 'pl_name', 'hostname', 'koi_period', 'koi_prad', 'pl_orbper', 'pl_rade']
+                if any(col in df.columns for col in nasa_columns):
+                    is_nasa_catalog = True
+                    st.success(f"✅ **Catálogo NASA detectado** - {len(df)} registros encontrados")
+                elif 'time' in df.columns and 'flux' in df.columns:
+                    is_light_curve = True
+                    st.success(f"✅ **Curva de luz detectada** - {len(df)} puntos de datos")
+                
+                # ==== PROCESAMIENTO DE CATÁLOGO NASA ====
+                if is_nasa_catalog:
+                    st.markdown("---")
+                    st.subheader("📊 Explorador de Catálogo NASA")
+                    
+                    # Mostrar información del catálogo
+                    col1, col2, col3 = st.columns(3)
+                    with col1:
+                        st.metric("Total de registros", len(df))
+                    with col2:
+                        st.metric("Columnas disponibles", len(df.columns))
+                    with col3:
+                        # Detectar disposición si existe
+                        if 'koi_disposition' in df.columns:
+                            confirmed = len(df[df['koi_disposition'] == 'CONFIRMED'])
+                            st.metric("Confirmados", confirmed)
+                        elif 'pl_name' in df.columns:
+                            st.metric("Exoplanetas", len(df[df['pl_name'].notna()]))
+                    
+                    # Vista previa de columnas
+                    with st.expander("📋 Ver columnas disponibles", expanded=False):
+                        cols_info = pd.DataFrame({
+                            'Columna': df.columns,
+                            'Tipo': df.dtypes.values,
+                            'Valores no-nulos': [df[col].notna().sum() for col in df.columns]
+                        })
+                        st.dataframe(cols_info, use_container_width=True)
+                    
+                    # Filtros dinámicos
+                    st.markdown("### 🔍 Filtros")
+                    
+                    filter_col1, filter_col2 = st.columns(2)
+                    
+                    df_filtered = df.copy()
+                    
+                    # Filtro por disposición (si existe)
+                    if 'koi_disposition' in df.columns:
+                        with filter_col1:
+                            dispositions = df['koi_disposition'].dropna().unique().tolist()
+                            selected_disp = st.multiselect(
+                                "Disposición",
+                                options=dispositions,
+                                default=dispositions
+                            )
+                            if selected_disp:
+                                df_filtered = df_filtered[df_filtered['koi_disposition'].isin(selected_disp)]
+                    
+                    # Filtro por período orbital (si existe)
+                    period_col = None
+                    for col in ['koi_period', 'pl_orbper']:
+                        if col in df.columns:
+                            period_col = col
+                            break
+                    
+                    if period_col:
+                        with filter_col2:
+                            period_values = df_filtered[period_col].dropna()
+                            if len(period_values) > 0:
+                                period_min = float(period_values.min())
+                                period_max = float(period_values.max())
+                                selected_period = st.slider(
+                                    f"Período orbital [{period_col}] (días)",
+                                    min_value=period_min,
+                                    max_value=period_max,
+                                    value=(period_min, period_max)
+                                )
+                                df_filtered = df_filtered[
+                                    (df_filtered[period_col] >= selected_period[0]) &
+                                    (df_filtered[period_col] <= selected_period[1])
+                                ]
+                    
+                    st.info(f"📌 Mostrando {len(df_filtered)} de {len(df)} registros")
+                    
+                    # Tabla de datos filtrados
+                    st.markdown("### 📋 Datos")
+                    
+                    # Seleccionar columnas clave para mostrar
+                    display_cols = []
+                    for col in ['pl_name', 'hostname', 'kepler_name', 'kepoi_name', 'koi_disposition', 
+                                'koi_period', 'pl_orbper', 'koi_prad', 'pl_rade', 'koi_teq', 'pl_eqt',
+                                'disc_year', 'discoverymethod', 'koi_kepmag']:
+                        if col in df_filtered.columns:
+                            display_cols.append(col)
+                    
+                    if display_cols:
+                        st.dataframe(
+                            df_filtered[display_cols].head(100),
+                            use_container_width=True
+                        )
+                        if len(df_filtered) > 100:
+                            st.warning(f"⚠️ Mostrando solo las primeras 100 filas de {len(df_filtered)}")
                     else:
-                        st.error("❌ El archivo debe contener columnas 'time' y 'flux'")
-                else:
-                    # Mostrar vista previa de lo que se leyó
-                    st.info(f"📋 Filas encontradas en el archivo: **{len(df)}**")
+                        st.dataframe(df_filtered.head(100), use_container_width=True)
                     
-                    with st.expander("👀 Ver vista previa de los datos leídos", expanded=False):
-                        st.dataframe(df.head(10), use_container_width=True)
+                    # Opción de descarga
+                    st.markdown("### 💾 Exportar")
+                    csv_export = df_filtered.to_csv(index=False)
+                    st.download_button(
+                        label="⬇️ Descargar datos filtrados (CSV)",
+                        data=csv_export,
+                        file_name=f"nasa_catalog_filtered_{len(df_filtered)}_records.csv",
+                        mime="text/csv"
+                    )
                     
-                    # Convertir a numérico y eliminar filas con valores inválidos
-                    df['time'] = pd.to_numeric(df['time'], errors='coerce')
-                    df['flux'] = pd.to_numeric(df['flux'], errors='coerce')
-                    df_clean = df.dropna(subset=['time', 'flux'])
-                    
-                    if len(df_clean) < 10:
-                        skipped = len(df) - len(df_clean)
-                        st.error(f"""❌ **Se requieren al menos 10 puntos de datos válidos**
+                    # Detener el flujo aquí para catálogos NASA
+                    st.stop()
+                
+                # ==== PROCESAMIENTO DE CURVA DE LUZ ====
+                if is_light_curve or not is_nasa_catalog:
+                    # Ya tenemos df cargado, solo procesamos como curva de luz
+                    if 'time' not in df.columns or 'flux' not in df.columns:
+                        st.error(f"""❌ El archivo no contiene columnas 'time' y 'flux'
                         
+📋 **Columnas encontradas:** {', '.join(df.columns[:10])}
+
+💡 **Tip:** Para análisis de curvas de luz, necesitas un archivo CSV con columnas `time` y `flux`.""")
+                    else:
+                        # Mostrar vista previa
+                        st.info(f"📋 Filas encontradas en el archivo: **{len(df)}**")
+                        
+                        with st.expander("👀 Ver vista previa de los datos leídos", expanded=False):
+                            st.dataframe(df.head(10), use_container_width=True)
+                        
+                        # Convertir a numérico y eliminar filas con valores inválidos
+                        df['time'] = pd.to_numeric(df['time'], errors='coerce')
+                        df['flux'] = pd.to_numeric(df['flux'], errors='coerce')
+                        df_clean = df.dropna(subset=['time', 'flux'])
+                        
+                        if len(df_clean) < 10:
+                            skipped = len(df) - len(df_clean)
+                            st.error(f"""❌ **Se requieren al menos 10 puntos de datos válidos**
+                            
 **Estado de tu archivo:**
 - 📊 Filas totales leídas: {len(df)}
 - ✅ Filas con datos válidos (numéricos): {len(df_clean)}
@@ -849,16 +917,16 @@ time,flux
 ```
 
 💡 **Tip:** Revisa la vista previa arriba para ver qué se leyó del archivo.""")
-                    else:
-                        time_data = df_clean['time'].values.astype(float)
-                        flux_data = df_clean['flux'].values.astype(float)
-                        data_description = f"Archivo subido: {uploaded_file.name}"
-                        
-                        skipped = len(df) - len(df_clean)
-                        if skipped > 0:
-                            st.warning(f"⚠️ Se omitieron {skipped} líneas con datos inválidos")
-                        
-                        st.success(f"✅ Archivo cargado: {len(time_data)} puntos de datos válidos")
+                        else:
+                            time_data = df_clean['time'].values.astype(float)
+                            flux_data = df_clean['flux'].values.astype(float)
+                            data_description = f"Archivo subido: {uploaded_file.name}"
+                            
+                            skipped = len(df) - len(df_clean)
+                            if skipped > 0:
+                                st.warning(f"⚠️ Se omitieron {skipped} líneas con datos inválidos")
+                            
+                            st.success(f"✅ Archivo cargado: {len(time_data)} puntos de datos válidos")
                     
             except Exception as e:
                 st.error(f"❌ Error leyendo archivo: {str(e)}")
