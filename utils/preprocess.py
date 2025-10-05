@@ -98,8 +98,12 @@ def normalize_flux(flux, method='median'):
     elif method == 'mean':
         norm_factor = np.mean(flux[valid_mask])
     elif method == 'robust':
-        # Usar percentil 50 como normalizador robusto
-        norm_factor = np.percentile(flux, 50)
+        # Usar normalización robusta basada en percentiles (evita outliers extremos)
+        # Usa el rango intercuartil en lugar de solo la mediana para mayor robustez
+        q1, q2, q3 = np.percentile(flux[valid_mask], [25, 50, 75])
+        iqr = q3 - q1
+        # Normalizar usando mediana con corrección por IQR (más robusto que mediana sola)
+        norm_factor = q2 + 0.5 * iqr if iqr > 0 else q2
     else:
         raise ValueError(f"Método desconocido: {method}. Opciones: 'median', 'mean', 'robust'")
     
