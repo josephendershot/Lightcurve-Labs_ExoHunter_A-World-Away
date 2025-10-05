@@ -742,7 +742,7 @@ def main():
 
     # Tabs para diferentes modos
     tab_ai, tab1, tab2, tab_data = st.tabs([
-        "🤖 Exoplanet Checker (AI)", "🔬 Analizar Curva de Luz",
+        "🤖 Verificador de Exoplanetas (IA)", "🔬 Analizar Curva de Luz",
         "🌍 Buscar Exoplanetas NASA", "📊 Gestión de Datos"
     ])
 
@@ -751,22 +751,22 @@ def main():
         col_input, col_preview = st.columns([1, 1])
 
         with col_input:
-            st.subheader("📁 Upload & Input")
+            st.subheader("📁 Subida y Entrada de Datos")
 
             # File upload
-            upload_type = st.radio("Input method:",
-                                   ["Upload file", "KOI/TOI identifier"],
+            upload_type = st.radio("Método de entrada:",
+                                   ["Subir archivo", "Identificador KOI/TOI"],
                                    horizontal=True)
 
             time_data_ai = None
             flux_data_ai = None
 
-            if upload_type == "Upload file":
+            if upload_type == "Subir archivo":
                 uploaded_file_ai = st.file_uploader(
-                    "Select light curve file",
+                    "Selecciona archivo de curva de luz",
                     type=['csv', 'npz'],
                     help=
-                    "CSV: requires 'time,flux' header. NPZ: must contain 'time' and 'flux' arrays",
+                    "CSV: requiere encabezado 'time,flux'. NPZ: debe contener arrays 'time' y 'flux'",
                     key="ai_uploader")
 
                 if uploaded_file_ai is not None:
@@ -775,7 +775,7 @@ def main():
                     # Validate file size (25 MB limit)
                     if file_size_mb > 25:
                         st.error(
-                            f"❌ File too large: {file_size_mb:.1f} MB. Maximum: 25 MB"
+                            f"❌ Archivo demasiado grande: {file_size_mb:.1f} MB. Máximo: 25 MB"
                         )
                     else:
                         try:
@@ -787,7 +787,7 @@ def main():
                                 # Validate columns
                                 if 'time' not in df_ai.columns or 'flux' not in df_ai.columns:
                                     st.error(
-                                        f"❌ CSV must have 'time' and 'flux' columns. Found: {', '.join(df_ai.columns)}"
+                                        f"❌ El CSV debe tener columnas 'time' y 'flux'. Encontradas: {', '.join(df_ai.columns)}"
                                     )
                                 else:
                                     # Convert to numeric
@@ -800,13 +800,13 @@ def main():
 
                                     if len(df_ai) < 10:
                                         st.error(
-                                            f"❌ Insufficient valid data points: {len(df_ai)}. Minimum: 10"
+                                            f"❌ Puntos de datos válidos insuficientes: {len(df_ai)}. Mínimo: 10"
                                         )
                                     else:
                                         time_data_ai = df_ai['time'].values
                                         flux_data_ai = df_ai['flux'].values
                                         st.success(
-                                            f"✅ CSV loaded: {len(time_data_ai)} data points"
+                                            f"✅ CSV cargado: {len(time_data_ai)} puntos de datos"
                                         )
 
                             elif uploaded_file_ai.name.endswith('.npz'):
@@ -815,7 +815,7 @@ def main():
 
                                 if 'time' not in npz_data or 'flux' not in npz_data:
                                     st.error(
-                                        f"❌ NPZ must contain 'time' and 'flux' arrays. Found: {', '.join(npz_data.files)}"
+                                        f"❌ El NPZ debe contener arrays 'time' y 'flux'. Encontrados: {', '.join(npz_data.files)}"
                                     )
                                 else:
                                     time_data_ai = npz_data['time']
@@ -824,55 +824,55 @@ def main():
                                     if len(time_data_ai) < 10 or len(
                                             flux_data_ai) < 10:
                                         st.error(
-                                            f"❌ Insufficient data points. Minimum: 10"
+                                            f"❌ Puntos de datos insuficientes. Mínimo: 10"
                                         )
                                     else:
                                         st.success(
-                                            f"✅ NPZ loaded: {len(time_data_ai)} data points"
+                                            f"✅ NPZ cargado: {len(time_data_ai)} puntos de datos"
                                         )
 
                         except Exception as e:
-                            st.error(f"❌ Error reading file: {str(e)}")
+                            st.error(f"❌ Error al leer archivo: {str(e)}")
 
             else:  # KOI/TOI identifier
                 st.info(
-                    "ℹ️ KOI/TOI fetching is not yet implemented. Please use file upload."
+                    "ℹ️ La búsqueda de KOI/TOI aún no está implementada. Por favor, usa la carga de archivos."
                 )
                 koi_input = st.text_input(
-                    "Enter KOI/TOI identifier",
-                    placeholder="e.g., K00001.01, TOI-700",
+                    "Ingresa identificador KOI/TOI",
+                    placeholder="Ej: K00001.01, TOI-700",
                     disabled=True)
 
             st.markdown("---")
 
             # Optional inputs
-            st.markdown("**Optional parameters**")
+            st.markdown("**Parámetros opcionales**")
 
             col_period, col_auto = st.columns([3, 1])
             with col_period:
                 orbital_period = st.number_input(
-                    "Orbital period (days)",
+                    "Periodo orbital (días)",
                     min_value=0.0,
                     value=0.0,
                     step=0.1,
-                    help="Leave 0 to auto-estimate")
+                    help="Deja 0 para auto-estimar")
             with col_auto:
                 st.markdown("<br>", unsafe_allow_html=True)
                 auto_estimate = st.checkbox(
-                    "Auto-estimate",
+                    "Auto-estimar",
                     value=True if orbital_period == 0.0 else False)
 
-            with st.expander("⚙️ Physical features (optional)",
+            with st.expander("⚙️ Características físicas (opcional)",
                              expanded=False):
-                pl_trandurh = st.number_input("Transit duration (hours)",
+                pl_trandurh = st.number_input("Duración del tránsito (horas)",
                                               min_value=0.0,
                                               value=0.0,
                                               step=0.1)
-                pl_trandep = st.number_input("Transit depth (ppm)",
+                pl_trandep = st.number_input("Profundidad del tránsito (ppm)",
                                              min_value=0.0,
                                              value=0.0,
                                              step=1.0)
-                pl_rade = st.number_input("Planet radius (Earth radii)",
+                pl_rade = st.number_input("Radio del planeta (radios terrestres)",
                                           min_value=0.0,
                                           value=0.0,
                                           step=0.1)
@@ -880,13 +880,13 @@ def main():
             st.markdown("---")
 
             # Classify button
-            if st.button("🚀 Classify",
+            if st.button("🚀 Clasificar",
                          type="primary",
                          use_container_width=True):
                 if time_data_ai is None or flux_data_ai is None:
-                    st.error("❌ Please upload a light curve file first")
+                    st.error("❌ Por favor, sube primero un archivo de curva de luz")
                 else:
-                    with st.spinner("🔬 Analyzing with AI models..."):
+                    with st.spinner("🔬 Analizando con modelos de IA..."):
                         try:
                             # Normalize flux by median (client-side)
                             flux_array = np.asarray(flux_data_ai, dtype=float)
@@ -926,26 +926,26 @@ def main():
                                 st.session_state['ai_time'] = time_data_ai
                                 st.session_state['ai_flux'] = flux_normalized
 
-                                st.success("✅ Classification complete!")
+                                st.success("✅ ¡Clasificación completada!")
                                 st.rerun()
                             else:
                                 st.error(
-                                    f"❌ API error: {response.status_code} - {response.text}"
+                                    f"❌ Error de API: {response.status_code} - {response.text}"
                                 )
 
                         except requests.exceptions.Timeout:
                             st.error(
-                                "❌ Request timeout. The API took too long to respond."
+                                "❌ Tiempo de espera agotado. La API tardó demasiado en responder."
                             )
                         except requests.exceptions.ConnectionError:
                             st.error(
-                                "❌ Cannot connect to API. Make sure it's running at http://localhost:8000"
+                                "❌ No se puede conectar a la API. Asegúrate de que esté ejecutándose en http://localhost:8000"
                             )
                         except Exception as e:
                             st.error(f"❌ Error: {str(e)}")
 
         with col_preview:
-            st.subheader("📊 Preview & Results")
+            st.subheader("📊 Vista Previa y Resultados")
 
             # Show light curve preview if data is loaded
             if time_data_ai is not None and flux_data_ai is not None:
@@ -959,11 +959,11 @@ def main():
                     go.Scatter(x=time_data_ai,
                                y=flux_preview,
                                mode='lines',
-                               name='Normalized Flux',
+                               name='Flujo Normalizado',
                                line=dict(color='#4ECDC4', width=1)))
-                fig.update_layout(title="Light Curve Preview",
-                                  xaxis_title="Time (days)",
-                                  yaxis_title="Normalized Flux",
+                fig.update_layout(title="Vista Previa de Curva de Luz",
+                                  xaxis_title="Tiempo (días)",
+                                  yaxis_title="Flujo Normalizado",
                                   height=300,
                                   template="plotly_dark",
                                   margin=dict(l=40, r=40, t=40, b=40))
@@ -973,7 +973,7 @@ def main():
             if 'ai_result' in st.session_state:
                 result = st.session_state['ai_result']
 
-                st.markdown("### 🎯 Classification Result")
+                st.markdown("### 🎯 Resultado de Clasificación")
 
                 # Get prediction
                 prediction = result.get('prediction', '').upper()
@@ -987,28 +987,28 @@ def main():
                 if is_confirmed:
                     st.markdown(f"""
                     <div class="result-confirmed">
-                        ✅ CONFIRMED EXOPLANET
+                        ✅ EXOPLANETA CONFIRMADO
                         <div style="font-size: 1rem; margin-top: 0.5rem; opacity: 0.9;">
-                            Confidence: {confidence:.1f}%
+                            Confianza: {confidence:.1f}%
                         </div>
                     </div>
                     """,
                                 unsafe_allow_html=True)
                 else:
-                    status_label = "CANDIDATE" if prediction == 'CANDIDATE' else "FALSE POSITIVE"
+                    status_label = "CANDIDATO" if prediction == 'CANDIDATE' else "FALSO POSITIVO"
                     css_class = "result-candidate" if prediction == 'CANDIDATE' else "result-false-positive"
                     st.markdown(f"""
                     <div class="{css_class}">
-                        ⚠️ NOT CONFIRMED ({status_label})
+                        ⚠️ NO CONFIRMADO ({status_label})
                         <div style="font-size: 1rem; margin-top: 0.5rem; opacity: 0.9;">
-                            Confidence: {confidence:.1f}%
+                            Confianza: {confidence:.1f}%
                         </div>
                     </div>
                     """,
                                 unsafe_allow_html=True)
 
                 # Display per-class probabilities
-                st.markdown("### 📊 Per-Class Probabilities")
+                st.markdown("### 📊 Probabilidades por Clase")
 
                 prob_confirmed = probabilities.get('confirmed', 0) * 100
                 prob_candidate = probabilities.get('candidate', 0) * 100
@@ -1018,24 +1018,24 @@ def main():
                 col1, col2, col3 = st.columns(3)
                 with col1:
                     st.metric(
-                        "Confirmed",
+                        "Confirmado",
                         f"{prob_confirmed:.1f}%",
-                        delta="Primary" if prediction == 'CONFIRMED' else None)
+                        delta="Principal" if prediction == 'CONFIRMED' else None)
                 with col2:
                     st.metric(
-                        "Candidate",
+                        "Candidato",
                         f"{prob_candidate:.1f}%",
-                        delta="Primary" if prediction == 'CANDIDATE' else None)
+                        delta="Principal" if prediction == 'CANDIDATE' else None)
                 with col3:
-                    st.metric("False Positive",
+                    st.metric("Falso Positivo",
                               f"{prob_false_positive:.1f}%",
-                              delta="Primary"
+                              delta="Principal"
                               if prediction == 'FALSE_POSITIVE' else None)
 
                 # Probability chart
                 fig_prob = go.Figure(data=[
                     go.Bar(
-                        x=['Confirmed', 'Candidate', 'False Positive'],
+                        x=['Confirmado', 'Candidato', 'Falso Positivo'],
                         y=[
                             prob_confirmed, prob_candidate, prob_false_positive
                         ],
@@ -1047,8 +1047,8 @@ def main():
                         textposition='auto',
                     )
                 ])
-                fig_prob.update_layout(title="Probability Distribution",
-                                       yaxis_title="Probability (%)",
+                fig_prob.update_layout(title="Distribución de Probabilidades",
+                                       yaxis_title="Probabilidad (%)",
                                        height=300,
                                        template="plotly_dark",
                                        showlegend=False,
@@ -1058,7 +1058,7 @@ def main():
                 # Additional info if available
                 if 'bls_period' in result and result['bls_period']:
                     st.info(
-                        f"🔍 **Detected orbital period:** {result['bls_period']:.3f} days (BLS algorithm)"
+                        f"🔍 **Periodo orbital detectado:** {result['bls_period']:.3f} días (algoritmo BLS)"
                     )
 
     # Tab 1: Análisis de curva de luz (funcionalidad original)
