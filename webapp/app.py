@@ -791,6 +791,195 @@ def main():
             
             st.markdown("---")
             
+            # Useful Links Section
+            st.markdown("### 📚 Recursos Útiles")
+            
+            with st.expander("🔍 ¿Qué son los identificadores KOI/TOI?", expanded=False):
+                st.markdown("""
+                **KOI (Kepler Objects of Interest)** y **TOI (TESS Objects of Interest)** son catálogos de candidatos a exoplanetas detectados por las misiones Kepler y TESS de NASA.
+                
+                **Ejemplos de identificadores:**
+                - `K00752.01` - Kepler-186f, primer exoplaneta del tamaño de la Tierra en zona habitable
+                - `TOI-700 d` - Exoplaneta en zona habitable descubierto por TESS en 2020
+                - `K00001.01` - Primer candidato del catálogo Kepler
+                
+                **¿Cómo encontrar identificadores?**
+                1. Visita el [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/)
+                2. Navega a "Confirmed Planets" o "KOI Table"
+                3. Busca por nombre del planeta o características
+                4. El identificador aparece en la columna "KOI Name" o "TOI"
+                
+                **Datos importantes:**
+                - Kepler monitoreó ~150,000 estrellas (2009-2018)
+                - TESS está actualmente monitoreando ~200,000 estrellas
+                - Miles de KOIs/TOIs están disponibles públicamente
+                """)
+            
+            with st.expander("🌐 Descargar datos de NASA Exoplanet Archive", expanded=False):
+                st.markdown("""
+                **NASA Exoplanet Archive** es la fuente oficial de datos de exoplanetas confirmados y candidatos.
+                
+                **Pasos para descargar curvas de luz:**
+                
+                1. **Accede al portal oficial:**
+                   - URL: [https://exoplanetarchive.ipac.caltech.edu/](https://exoplanetarchive.ipac.caltech.edu/)
+                
+                2. **Selecciona el tipo de datos:**
+                   - **Kepler:** Misión original (2009-2013) + K2 (2014-2018)
+                   - **TESS:** Misión actual (2018-presente)
+                   - **Confirmed Planets:** Exoplanetas verificados
+                   - **KOI/TOI Tables:** Candidatos en investigación
+                
+                3. **Descarga curvas de luz:**
+                   - Ve a "Data" → "Light Curves"
+                   - Busca por KOI/TOI o coordenadas
+                   - Descarga en formato FITS, CSV o ASCII
+                   - Para Kepler: usa [MAST Archive](https://mast.stsci.edu/portal/Mashup/Clients/Mast/Portal.html)
+                
+                4. **Formatos disponibles:**
+                   - **FITS**: Formato astronómico estándar (requiere astropy)
+                   - **CSV**: Tabular, compatible con Excel
+                   - **ASCII**: Texto plano con columnas time/flux
+                
+                **Datasets recomendados:**
+                - **DR25 KOI Table**: Catálogo completo de Kepler (~10,000 objetos)
+                - **TOI Catalog**: Candidatos de TESS (actualizado semanalmente)
+                - **Confirmed Planets**: Solo exoplanetas confirmados (~5,500)
+                """)
+            
+            with st.expander("📄 Formatos de archivo soportados", expanded=False):
+                st.markdown("""
+                **CSV (Comma-Separated Values) - Recomendado**
+                
+                Formato requerido:
+                ```csv
+                time,flux
+                0.0,1.0023
+                0.02,0.9987
+                0.04,1.0012
+                ...
+                ```
+                
+                **Requisitos:**
+                - Columnas obligatorias: `time` (días) y `flux` (flujo normalizado)
+                - Separador: coma (`,`)
+                - Mínimo 10 puntos de datos
+                - Valores numéricos válidos (no NaN/NULL)
+                - Primera fila debe ser encabezado
+                
+                **NPZ (NumPy Archive)**
+                
+                Formato binario de NumPy:
+                ```python
+                import numpy as np
+                
+                # Guardar
+                np.savez('lightcurve.npz', 
+                         time=time_array, 
+                         flux=flux_array)
+                
+                # Cargar
+                data = np.load('lightcurve.npz')
+                time = data['time']
+                flux = data['flux']
+                ```
+                
+                **Requisitos:**
+                - Arrays: `time` y `flux`
+                - Tipos: float32 o float64
+                - Mínimo 10 elementos por array
+                
+                **Consejos de formato:**
+                - **Tiempo:** Usar días desde inicio de observación (BJD o HJD)
+                - **Flujo:** Pre-normalizado (mediana ≈ 1.0) o raw (normalizaremos nosotros)
+                - **Calidad:** Eliminar outliers extremos antes de subir
+                - **Tamaño:** Máximo 25 MB por archivo
+                """)
+            
+            with st.expander("📊 Datos de ejemplo disponibles", expanded=False):
+                st.markdown("""
+                **ExoHunter incluye datasets de demostración listos para usar:**
+                
+                **1. Curvas sintéticas** (`data/synthetic_demo/`)
+                - **Con tránsitos:** `transit_000.csv` a `transit_014.csv`
+                  - Señales artificiales con tránsitos planetarios simulados
+                  - Profundidades: 0.5% a 3% (típico de exoplanetas)
+                  - Periodos: 1 a 30 días
+                  - SNR: 5 a 20
+                
+                - **Sin tránsitos:** `no_transit_010.csv` a `no_transit_029.csv`
+                  - Curvas de luz estelares sin planetas
+                  - Solo ruido instrumental y variabilidad estelar
+                  - Útiles para validar falsos positivos
+                
+                **2. Curvas reales de Kepler** (`data/kepler_lightcurves/`)
+                - **K00752.01 (Kepler-62e):** Exoplaneta confirmado en zona habitable
+                - **K00755.01 (Kepler-22b):** Primer planeta Kepler en zona habitable
+                - **K00114.01:** Falso positivo - binaria eclipsante
+                - **K00753.01:** Candidato sin confirmar
+                
+                **3. Catálogos NASA** (`data/nasa_kepler/`)
+                - `kepler_kois_labeled.csv`: 10,000+ KOIs con etiquetas
+                - `kepler_kois_processed.csv`: Datos preprocesados
+                
+                **Cómo usar:**
+                1. Navega a la carpeta correspondiente
+                2. Descarga el archivo `.csv`
+                3. Súbelo usando el botón "Upload file" arriba
+                4. Click en "🚀 Classify" para analizar
+                
+                **Casos de prueba recomendados:**
+                - **Tránsito fuerte:** `transit_005.csv` (SNR alto, fácil detección)
+                - **Tránsito débil:** `transit_012.csv` (señal sutil, caso difícil)
+                - **Falso positivo:** `K00114.01_false_positive.csv` (binaria)
+                - **Confirmado:** `K00752.01_confirmed.csv` (Kepler-62e)
+                """)
+            
+            with st.expander("🚀 Guía rápida de uso", expanded=False):
+                st.markdown("""
+                **Pasos para detectar exoplanetas con ExoHunter:**
+                
+                **Paso 1: Preparar datos**
+                - Obtén una curva de luz (archivo CSV o NPZ)
+                - Asegúrate de tener columnas `time` y `flux`
+                - O usa nuestros datos de ejemplo arriba
+                
+                **Paso 2: Cargar datos**
+                - Selecciona "Upload file" 
+                - Click en "Browse files" y elige tu archivo
+                - Espera confirmación "✅ CSV loaded"
+                
+                **Paso 3: Configurar parámetros (opcional)**
+                - **Periodo orbital:** Si lo conoces, ingrésalo (mejora precisión)
+                - **Auto-estimate:** Deja marcado para estimación automática
+                - **Características físicas:** Opcionales, ayudan al modelo
+                
+                **Paso 4: Clasificar**
+                - Click en "🚀 Classify"
+                - Espera el análisis (10-30 segundos)
+                - Revisa resultados en panel derecho
+                
+                **Paso 5: Interpretar resultados**
+                - **Predicción:** Confirmado / Candidato / Falso Positivo
+                - **Confianza:** Probabilidad del modelo (0-100%)
+                - **Gráfico:** Visualiza tránsitos detectados
+                - **Métricas:** SNR, profundidad, periodo, duración
+                
+                **Consejos pro:**
+                - **SNR > 7:** Detección confiable
+                - **Profundidad < 5%:** Típico de exoplanetas
+                - **Periodo regular:** Indica órbita estable
+                - **Múltiples tránsitos:** Mayor confianza
+                
+                **¿Qué hacer si no detecta?**
+                - Verifica formato de archivo (time, flux)
+                - Revisa que los datos estén normalizados (~1.0)
+                - Intenta con archivo de ejemplo primero
+                - Consulta sección de interpretación al final
+                """)
+            
+            st.markdown("---")
+            
             # Optional inputs
             st.markdown("**Optional parameters**")
             
