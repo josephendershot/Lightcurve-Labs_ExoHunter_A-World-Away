@@ -748,23 +748,6 @@ def main():
 
     # Tab AI: NASA Space Apps Challenge - Exoplanet Checker
     with tab_ai:
-        # Context banner
-        st.markdown("""
-        <div style="background: linear-gradient(135deg, rgb(255, 75, 75) 0%, #c7365f 100%); 
-padding: 2rem; 
-border-radius: 15px; 
-margin-bottom: 2rem;
-box-shadow: 0 4px 15px rgba(255, 75, 75, 0.3);">
-            <h2 style="color: white; margin: 0;">🌟 Exoplanet AI Classifier</h2>
-            <p style="color: #e0e0e0; margin-top: 1rem; font-size: 1.1rem;">
-            We analyze stellar light curves to look for tiny dips in brightness—"transit trails"—that reveal exoplanets. 
-            Using open NASA data (Kepler/TESS) and our AI model, this tool classifies a target as <strong>Confirmed</strong> 
-            or <strong>Not confirmed</strong> and shows class probabilities to guide follow-up.
-            </p>
-        </div>
-        """,
-                    unsafe_allow_html=True)
-
         col_input, col_preview = st.columns([1, 1])
 
         with col_input:
