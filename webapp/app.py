@@ -745,9 +745,10 @@ def main():
         )
 
     # Tabs para diferentes modos
-    tab_ai, tab1, tab2, tab3 = st.tabs([
+    tab_ai, tab1, tab2, tab3, tab_data = st.tabs([
         "🤖 Exoplanet Checker (AI)", "🔬 Analizar Curva de Luz",
-        "🌍 Buscar Exoplanetas NASA", "🚀 Visualización 3D"
+        "🌍 Buscar Exoplanetas NASA", "🚀 Visualización 3D",
+        "📊 Gestión de Datos"
     ])
 
     # Tab AI: NASA Space Apps Challenge - Exoplanet Checker
@@ -3757,6 +3758,466 @@ time,flux
         - **50-80%**: Detección posible, requiere más datos
         - **<50%**: Señal débil o ausente
         """)
+
+    # Tab Gestión de Datos
+    with tab_data:
+        st.markdown("""
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+padding: 2rem; 
+border-radius: 15px; 
+margin-bottom: 2rem;
+box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);">
+            <h2 style="color: white; margin: 0;">📊 Gestión de Fuentes de Datos</h2>
+            <p style="color: #e0e0e0; margin-top: 1rem; font-size: 1.1rem;">
+            Explora y descarga datos de exoplanetas desde diferentes fuentes: datasets de Kaggle para prototipado rápido,
+            consultas en vivo a NASA Exoplanet Archive, o curvas de luz reales desde MAST usando Lightkurve.
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        # Selector de fuente de datos
+        st.subheader("🔍 Seleccionar Fuente de Datos")
+        
+        data_source = st.selectbox(
+            "Elige la fuente de datos:",
+            [
+                "Kaggle KOI (Datos Tabulares)",
+                "Kaggle Time Series (Curvas de Luz)",
+                "NASA TAP (Consulta en Vivo)",
+                "MAST via Lightkurve (Curvas de Luz Reales)"
+            ],
+            help="Cada fuente tiene diferentes características y casos de uso"
+        )
+        
+        # Tabla comparativa de fuentes
+        st.markdown("### 📋 Comparación de Fuentes de Datos")
+        
+        comparison_data = {
+            "Fuente": [
+                "Kaggle KOI CSV",
+                "Kaggle Time Series",
+                "NASA TAP",
+                "MAST (Lightkurve)"
+            ],
+            "Tipo": [
+                "Tabular (Características)",
+                "Series Temporales",
+                "Tabular (Características)",
+                "Series Temporales (Raw)"
+            ],
+            "Facilidad": ["⭐⭐⭐", "⭐⭐⭐", "⭐⭐", "⭐"],
+            "Actualización": ["Estática", "Estática", "En vivo", "En vivo"],
+            "Caso de Uso": [
+                "Prototipado ML rápido",
+                "Intro a CNNs",
+                "Investigación actualizada",
+                "Deep Learning avanzado"
+            ]
+        }
+        
+        comparison_df = pd.DataFrame(comparison_data)
+        st.dataframe(comparison_df, use_container_width=True, hide_index=True)
+        
+        st.markdown("---")
+        
+        # Contenido específico por fuente
+        if data_source == "Kaggle KOI (Datos Tabulares)":
+            st.markdown("### 🎯 Kaggle KOI - Datos Tabulares")
+            st.markdown("""
+            **Descripción:** Tabla acumulativa de Objetos de Interés de Kepler (KOI) en formato CSV.
+            Ideal para modelos de ML clásicos (Random Forest, Gradient Boosting, SVM).
+            
+            **Características incluidas:**
+            - `koi_disposition`: Etiqueta objetivo (CONFIRMED, CANDIDATE, FALSE POSITIVE)
+            - `koi_period`: Período orbital (días)
+            - `koi_depth`: Profundidad del tránsito (ppm)
+            - `koi_prad`: Radio planetario (radios terrestres)
+            - `koi_fpflag_*`: Banderas de falsos positivos
+            - Y muchas más...
+            
+            **Fuente:** [Kaggle - Kepler Exoplanet Search Results](https://www.kaggle.com/datasets/nasa/kepler-exoplanet-search-results)
+            """)
+            
+            col1, col2 = st.columns([2, 1])
+            
+            with col1:
+                if st.button("📥 Descargar Datos KOI desde Kaggle Mirror", type="primary"):
+                    with st.spinner("Descargando datos..."):
+                        try:
+                            import sys
+                            sys.path.append('.')
+                            from data.download_nasa_data import download_kaggle_mirror
+                            
+                            df, csv_path = download_kaggle_mirror()
+                            
+                            if df is not None:
+                                st.success(f"✅ Descargados {len(df)} KOIs")
+                                st.info(f"📁 Guardado en: {csv_path}")
+                                
+                                # Mostrar estadísticas
+                                st.markdown("#### 📊 Estadísticas del Dataset")
+                                
+                                col_stat1, col_stat2, col_stat3 = st.columns(3)
+                                
+                                with col_stat1:
+                                    st.metric("Total Objetos", f"{len(df):,}")
+                                
+                                with col_stat2:
+                                    st.metric("Columnas", df.shape[1])
+                                
+                                with col_stat3:
+                                    if 'koi_disposition' in df.columns:
+                                        confirmed = (df['koi_disposition'] == 'CONFIRMED').sum()
+                                        st.metric("Confirmados", f"{confirmed:,}")
+                                
+                                # Distribución de clases
+                                if 'koi_disposition' in df.columns:
+                                    st.markdown("#### 📈 Distribución de Clases")
+                                    disposition_counts = df['koi_disposition'].value_counts()
+                                    
+                                    fig = px.pie(
+                                        values=disposition_counts.values,
+                                        names=disposition_counts.index,
+                                        title="Distribución de Disposiciones",
+                                        color_discrete_sequence=['#00C851', '#FFB347', '#FF5252']
+                                    )
+                                    st.plotly_chart(fig, use_container_width=True)
+                                
+                                # Mostrar primeras filas
+                                st.markdown("#### 🔍 Primeras 10 Filas")
+                                display_cols = ['kepoi_name', 'koi_disposition', 'koi_period', 
+                                              'koi_depth', 'koi_prad', 'koi_score']
+                                available_display_cols = [c for c in display_cols if c in df.columns]
+                                st.dataframe(df[available_display_cols].head(10), use_container_width=True)
+                        
+                        except Exception as e:
+                            st.error(f"Error al descargar datos: {str(e)}")
+            
+            with col2:
+                st.info("""
+                **💡 Ventajas:**
+                - Descarga rápida
+                - Sin API keys
+                - Características pre-calculadas
+                - Ideal para empezar
+                """)
+        
+        elif data_source == "Kaggle Time Series (Curvas de Luz)":
+            st.markdown("### 📈 Kaggle Time Series - Curvas de Luz Preprocesadas")
+            st.markdown("""
+            **Descripción:** Curvas de luz de Kepler preprocesadas y etiquetadas. 
+            Cada fila contiene 3,197 valores de flujo (FLUX.1 a FLUX.3197) más una etiqueta (2=exoplaneta, 1=sin exoplaneta).
+            
+            **Características:**
+            - `LABEL`: 2 = exoplaneta confirmado, 1 = sin exoplaneta
+            - `FLUX.1` - `FLUX.3197`: Valores de flujo normalizados
+            
+            **Desafío:** Desequilibrio severo de clases (37 exoplanetas vs 5,050 sin exoplanetas)
+            
+            **Fuente:** [Kaggle - Kepler Labelled Time Series](https://www.kaggle.com/datasets/keplersmachines/kepler-labelled-time-series-data)
+            """)
+            
+            if st.button("📥 Descargar Series Temporales desde Google Storage", type="primary"):
+                with st.spinner("Descargando datos (puede tomar varios minutos)..."):
+                    try:
+                        import sys
+                        sys.path.append('.')
+                        from data.download_time_series import download_time_series, analyze_class_imbalance
+                        
+                        datasets = download_time_series()
+                        
+                        if datasets:
+                            st.success("✅ Datos descargados exitosamente")
+                            
+                            # Mostrar estadísticas
+                            for split, df in datasets.items():
+                                st.markdown(f"#### 📊 {split.upper()} SET")
+                                
+                                col1, col2, col3 = st.columns(3)
+                                
+                                with col1:
+                                    st.metric("Muestras", f"{len(df):,}")
+                                
+                                with col2:
+                                    exo_count = (df['LABEL'] == 2).sum()
+                                    st.metric("Exoplanetas", exo_count)
+                                
+                                with col3:
+                                    no_exo_count = (df['LABEL'] == 1).sum()
+                                    st.metric("Sin Exoplanetas", no_exo_count)
+                                
+                                # Ratio de desequilibrio
+                                if exo_count > 0:
+                                    ratio = no_exo_count / exo_count
+                                    st.warning(f"⚠️ Ratio de desequilibrio: 1:{ratio:.1f}")
+                                    
+                                    st.info("""
+                                    **💡 Técnicas recomendadas para balancear:**
+                                    - SMOTE (sobremuestreo sintético)
+                                    - Submuestreo aleatorio
+                                    - Pesos de clase en función de pérdida
+                                    """)
+                    
+                    except Exception as e:
+                        st.error(f"Error al descargar datos: {str(e)}")
+        
+        elif data_source == "NASA TAP (Consulta en Vivo)":
+            st.markdown("### 🔴 NASA TAP - Consultas en Vivo al Exoplanet Archive")
+            st.markdown("""
+            **Descripción:** Protocolo de Acceso a Tablas (TAP) para consultas ADQL al NASA Exoplanet Archive.
+            Obtén datos actualizados directamente desde la fuente autoritativa.
+            
+            **Método:** TAP es el estándar moderno recomendado (la antigua API nph-nstedAPI fue descontinuada en nov. 2023)
+            
+            **Lenguaje:** ADQL (similar a SQL) para consultas flexibles
+            """)
+            
+            # Tipos de consulta
+            query_type = st.radio(
+                "Tipo de consulta:",
+                ["Consulta Simple", "Consulta Personalizada"],
+                horizontal=True
+            )
+            
+            if query_type == "Consulta Simple":
+                st.markdown("#### Filtros de Búsqueda")
+                
+                col1, col2 = st.columns(2)
+                
+                with col1:
+                    disposition_filter = st.selectbox(
+                        "Disposición:",
+                        ["Todas", "CONFIRMED", "CANDIDATE", "FALSE POSITIVE"]
+                    )
+                    
+                    period_range = st.slider(
+                        "Rango de Período Orbital (días):",
+                        0.0, 1000.0, (0.0, 1000.0)
+                    )
+                
+                with col2:
+                    radius_range = st.slider(
+                        "Rango de Radio Planetario (R⊕):",
+                        0.0, 30.0, (0.0, 30.0)
+                    )
+                
+                if st.button("🔍 Ejecutar Consulta TAP", type="primary"):
+                    with st.spinner("Consultando NASA Exoplanet Archive..."):
+                        try:
+                            import sys
+                            sys.path.append('.')
+                            from utils.nasa_tap_client import NASATAPClient
+                            
+                            client = NASATAPClient()
+                            
+                            # Construir filtros
+                            disp = None if disposition_filter == "Todas" else disposition_filter
+                            min_period = period_range[0] if period_range[0] > 0 else None
+                            max_period = period_range[1] if period_range[1] < 1000 else None
+                            min_radius = radius_range[0] if radius_range[0] > 0 else None
+                            max_radius = radius_range[1] if radius_range[1] < 30 else None
+                            
+                            df = client.query_kois(
+                                disposition=disp,
+                                min_period=min_period,
+                                max_period=max_period,
+                                min_radius=min_radius,
+                                max_radius=max_radius
+                            )
+                            
+                            if df is not None and len(df) > 0:
+                                st.success(f"✅ Recuperados {len(df)} objetos")
+                                
+                                # Métricas
+                                col1, col2, col3 = st.columns(3)
+                                
+                                with col1:
+                                    st.metric("Total Resultados", f"{len(df):,}")
+                                
+                                with col2:
+                                    avg_period = df['koi_period'].median()
+                                    st.metric("Período Mediano", f"{avg_period:.2f} días")
+                                
+                                with col3:
+                                    avg_radius = df['koi_prad'].median()
+                                    st.metric("Radio Mediano", f"{avg_radius:.2f} R⊕")
+                                
+                                # Tabla de resultados
+                                st.markdown("#### 📋 Resultados")
+                                display_cols = ['kepoi_name', 'koi_disposition', 'koi_period', 
+                                              'koi_prad', 'koi_score']
+                                available_cols = [c for c in display_cols if c in df.columns]
+                                st.dataframe(df[available_cols].head(50), use_container_width=True)
+                                
+                                # Opción de descarga
+                                csv = df.to_csv(index=False)
+                                st.download_button(
+                                    "💾 Descargar Resultados (CSV)",
+                                    data=csv,
+                                    file_name="nasa_tap_results.csv",
+                                    mime="text/csv"
+                                )
+                            else:
+                                st.warning("No se encontraron resultados con esos filtros")
+                        
+                        except Exception as e:
+                            st.error(f"Error en consulta TAP: {str(e)}")
+            
+            else:  # Consulta Personalizada
+                st.markdown("#### ✍️ Editor de Consultas ADQL")
+                
+                example_queries = {
+                    "Todos los KOIs": "SELECT * FROM cumulative WHERE koi_disposition IS NOT NULL",
+                    "Júpiteres Calientes": "SELECT * FROM cumulative WHERE koi_disposition = 'CONFIRMED' AND koi_period < 10 AND koi_prad > 8",
+                    "Zona Habitable": "SELECT * FROM cumulative WHERE koi_teq BETWEEN 200 AND 350",
+                    "Alta Confianza": "SELECT * FROM cumulative WHERE koi_score > 0.9"
+                }
+                
+                selected_example = st.selectbox("Ejemplos:", list(example_queries.keys()))
+                
+                custom_query = st.text_area(
+                    "Consulta ADQL:",
+                    value=example_queries[selected_example],
+                    height=150,
+                    help="Usa sintaxis similar a SQL. Tabla principal: 'cumulative'"
+                )
+                
+                if st.button("▶️ Ejecutar Consulta", type="primary"):
+                    with st.spinner("Ejecutando consulta..."):
+                        try:
+                            import sys
+                            sys.path.append('.')
+                            from utils.nasa_tap_client import NASATAPClient
+                            
+                            client = NASATAPClient()
+                            df = client.custom_query(custom_query)
+                            
+                            if df is not None:
+                                st.success(f"✅ Recuperados {len(df)} registros")
+                                st.dataframe(df.head(100), use_container_width=True)
+                                
+                                # Descarga
+                                csv = df.to_csv(index=False)
+                                st.download_button(
+                                    "💾 Descargar Resultados",
+                                    data=csv,
+                                    file_name="custom_query_results.csv",
+                                    mime="text/csv"
+                                )
+                        except Exception as e:
+                            st.error(f"Error: {str(e)}")
+        
+        else:  # MAST via Lightkurve
+            st.markdown("### 🌟 MAST via Lightkurve - Curvas de Luz Reales de Kepler/TESS")
+            st.markdown("""
+            **Descripción:** Descarga curvas de luz directamente desde el archivo MAST usando la biblioteca Lightkurve.
+            Accede a datos brutos de misiones Kepler, K2 y TESS.
+            
+            **Capacidades:**
+            - Búsqueda y descarga de objetivos específicos
+            - Procesamiento completo: stitch → flatten → remove_outliers
+            - Detección automática de tránsitos con BLS
+            - Phase-folding y binning para CNN
+            
+            **Biblioteca:** [Lightkurve](https://docs.lightkurve.org/) - Herramienta estándar NASA
+            """)
+            
+            col1, col2 = st.columns([2, 1])
+            
+            with col1:
+                target_input = st.text_input(
+                    "Nombre del Objetivo:",
+                    placeholder="Ej: Kepler-10b, K00072.01, KIC 6922244",
+                    help="Nombre del objetivo, KOI ID, o KIC número"
+                )
+                
+                mission_select = st.selectbox(
+                    "Misión:",
+                    ["Kepler", "K2", "TESS"]
+                )
+            
+            with col2:
+                st.info("""
+                **Ejemplos:**
+                - Kepler-10b
+                - K00072.01
+                - KIC 6922244
+                - TOI 1234
+                """)
+            
+            if st.button("🔭 Descargar y Procesar Curva de Luz", type="primary", disabled=not target_input):
+                with st.spinner(f"Descargando datos de {target_input} desde MAST..."):
+                    try:
+                        import sys
+                        sys.path.append('.')
+                        from utils.lightkurve_preprocess import complete_pipeline_from_target
+                        
+                        results = complete_pipeline_from_target(
+                            target_name=target_input,
+                            mission=mission_select,
+                            apply_bls=True,
+                            n_bins_cnn=201
+                        )
+                        
+                        if results['time'] is not None:
+                            st.success(f"✅ Datos procesados para {target_input}")
+                            
+                            # Métricas
+                            col1, col2, col3 = st.columns(3)
+                            
+                            with col1:
+                                st.metric("Puntos de Datos", f"{len(results['time']):,}")
+                            
+                            with col2:
+                                if results['bls_results'] and results['bls_results']['period']:
+                                    st.metric("Período BLS", f"{results['bls_results']['period']:.3f} días")
+                                else:
+                                    st.metric("Período BLS", "No detectado")
+                            
+                            with col3:
+                                if results['bls_results'] and results['bls_results']['snr']:
+                                    st.metric("SNR BLS", f"{results['bls_results']['snr']:.2f}")
+                                else:
+                                    st.metric("SNR BLS", "N/A")
+                            
+                            # Gráfico de curva de luz
+                            st.markdown("#### 📈 Curva de Luz Procesada")
+                            fig = create_lightcurve_plot(
+                                results['time'],
+                                results['flux'],
+                                title=f"Curva de Luz - {target_input}"
+                            )
+                            st.plotly_chart(fig, use_container_width=True)
+                            
+                            # Si se detectó período, mostrar curva plegada
+                            if results['bls_results'] and results['bls_results']['period']:
+                                st.markdown("#### 🔄 Curva de Luz Plegada por Fase")
+                                phase_fig = create_phase_folded_plot(
+                                    results['time'],
+                                    results['flux'],
+                                    results['bls_results']['period']
+                                )
+                                if phase_fig:
+                                    st.plotly_chart(phase_fig, use_container_width=True)
+                                
+                                # Datos listos para CNN
+                                if results['flux_cnn'] is not None:
+                                    st.success(f"✅ Vector de {len(results['flux_cnn'])} puntos listo para CNN")
+                                    
+                                    st.info("""
+                                    **💡 Datos preparados para Deep Learning:**
+                                    - Phase-folding aplicado
+                                    - Binned a 201 puntos (tamaño fijo)
+                                    - Normalizado (0-1)
+                                    - Listo para input CNN
+                                    """)
+                        else:
+                            st.error(f"No se encontraron datos para {target_input}")
+                    
+                    except Exception as e:
+                        st.error(f"Error: {str(e)}")
+                        import traceback
+                        st.code(traceback.format_exc())
 
     # Footer
     st.markdown("---")
