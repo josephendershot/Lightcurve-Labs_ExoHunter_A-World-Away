@@ -696,28 +696,64 @@ def main():
     
     # Tab AI: NASA Space Apps Challenge - Exoplanet Checker
     with tab_ai:
-        # Context banner with automatic theme adaptation
+        # Context banner with theme adaptation using media query and inline detection
         st.markdown("""
         <style>
+            /* Dark theme (default) */
             .exoplanet-banner {
-                background-color: var(--background-color, #000000);
+                background: #000000;
                 padding: 2rem; 
                 border-radius: 15px; 
                 margin-bottom: 2rem;
                 box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-                border: 1px solid var(--secondary-background-color, #262730);
+                transition: all 0.3s ease;
             }
             .exoplanet-banner h2 {
-                color: var(--text-color, white);
+                color: white;
                 margin: 0;
             }
             .exoplanet-banner p {
-                color: var(--text-color, #e0e0e0);
+                color: #e0e0e0;
                 margin-top: 1rem;
                 font-size: 1.1rem;
             }
+            
+            /* Light theme detection using media query */
+            @media (prefers-color-scheme: light) {
+                .exoplanet-banner {
+                    background: #f0f2f6;
+                    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+                }
+                .exoplanet-banner h2 {
+                    color: #0e1117;
+                }
+                .exoplanet-banner p {
+                    color: #31333f;
+                }
+            }
+            
+            /* Override for Streamlit's light theme class */
+            section[data-testid="stAppViewContainer"][class*="light"] .exoplanet-banner,
+            .stApp[class*="light"] .exoplanet-banner,
+            html[class*="light"] .exoplanet-banner,
+            body[class*="light"] .exoplanet-banner {
+                background: #f0f2f6 !important;
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1) !important;
+            }
+            section[data-testid="stAppViewContainer"][class*="light"] .exoplanet-banner h2,
+            .stApp[class*="light"] .exoplanet-banner h2,
+            html[class*="light"] .exoplanet-banner h2,
+            body[class*="light"] .exoplanet-banner h2 {
+                color: #0e1117 !important;
+            }
+            section[data-testid="stAppViewContainer"][class*="light"] .exoplanet-banner p,
+            .stApp[class*="light"] .exoplanet-banner p,
+            html[class*="light"] .exoplanet-banner p,
+            body[class*="light"] .exoplanet-banner p {
+                color: #31333f !important;
+            }
         </style>
-        <div class="exoplanet-banner">
+        <div class="exoplanet-banner" id="exoplanet-banner">
             <h2>🌟 Exoplanet AI Classifier</h2>
             <p>
             We analyze stellar light curves to look for tiny dips in brightness—"transit trails"—that reveal exoplanets. 
@@ -725,6 +761,74 @@ def main():
             or <strong>Not confirmed</strong> and shows class probabilities to guide follow-up.
             </p>
         </div>
+        <script>
+            // Monitor theme changes by checking body background color
+            function updateBannerForTheme() {
+                const banner = document.getElementById('exoplanet-banner');
+                if (!banner) return;
+                
+                // Check various elements for theme indication
+                const bodyBg = window.getComputedStyle(document.body).backgroundColor;
+                const htmlBg = window.getComputedStyle(document.documentElement).backgroundColor;
+                const stApp = document.querySelector('[data-testid="stAppViewContainer"]') || 
+                             document.querySelector('.stApp') || 
+                             document.body;
+                const appBg = window.getComputedStyle(stApp).backgroundColor;
+                
+                // Parse RGB to determine brightness
+                const getBrightness = (rgb) => {
+                    const match = rgb.match(/\d+/g);
+                    if (!match) return 0;
+                    const [r, g, b] = match.map(Number);
+                    return (r * 299 + g * 587 + b * 114) / 1000;
+                };
+                
+                const brightness = Math.max(
+                    getBrightness(bodyBg),
+                    getBrightness(htmlBg),
+                    getBrightness(appBg)
+                );
+                
+                // If brightness > 128, it's a light theme
+                if (brightness > 128) {
+                    banner.style.background = '#f0f2f6';
+                    banner.style.boxShadow = '0 4px 15px rgba(0, 0, 0, 0.1)';
+                    const h2 = banner.querySelector('h2');
+                    const p = banner.querySelector('p');
+                    if (h2) h2.style.color = '#0e1117';
+                    if (p) p.style.color = '#31333f';
+                } else {
+                    banner.style.background = '#000000';
+                    banner.style.boxShadow = '0 4px 15px rgba(0, 0, 0, 0.2)';
+                    const h2 = banner.querySelector('h2');
+                    const p = banner.querySelector('p');
+                    if (h2) h2.style.color = 'white';
+                    if (p) p.style.color = '#e0e0e0';
+                }
+            }
+            
+            // Run immediately
+            setTimeout(updateBannerForTheme, 100);
+            setTimeout(updateBannerForTheme, 500);
+            setTimeout(updateBannerForTheme, 1000);
+            
+            // Monitor changes to any element
+            const observer = new MutationObserver(() => {
+                updateBannerForTheme();
+            });
+            
+            observer.observe(document.documentElement, {
+                attributes: true,
+                attributeFilter: ['class', 'style', 'data-theme'],
+                subtree: true
+            });
+            
+            observer.observe(document.body, {
+                attributes: true,
+                attributeFilter: ['class', 'style', 'data-theme'],
+                subtree: true
+            });
+        </script>
         """, unsafe_allow_html=True)
         
         col_input, col_preview = st.columns([1, 1])
