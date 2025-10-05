@@ -687,7 +687,295 @@ def main():
         st.warning("⚠️ La API de análisis no está disponible. Inicia el backend con: `python api/main.py`")
     
     # Tabs para diferentes modos
-    tab1, tab2, tab3 = st.tabs(["🔬 Analizar Curva de Luz", "🌍 Buscar Exoplanetas NASA", "🚀 Visualización 3D"])
+    tab_ai, tab1, tab2, tab3 = st.tabs([
+        "🤖 Exoplanet Checker (AI)", 
+        "🔬 Analizar Curva de Luz", 
+        "🌍 Buscar Exoplanetas NASA", 
+        "🚀 Visualización 3D"
+    ])
+    
+    # Tab AI: NASA Space Apps Challenge - Exoplanet Checker
+    with tab_ai:
+        # Context banner
+        st.markdown("""
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                    padding: 2rem; 
+                    border-radius: 15px; 
+                    margin-bottom: 2rem;
+                    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);">
+            <h2 style="color: white; margin: 0;">🌟 Exoplanet AI Classifier</h2>
+            <p style="color: #e0e0e0; margin-top: 1rem; font-size: 1.1rem;">
+            We analyze stellar light curves to look for tiny dips in brightness—"transit trails"—that reveal exoplanets. 
+            Using open NASA data (Kepler/TESS) and our AI model, this tool classifies a target as <strong>Confirmed</strong> 
+            or <strong>Not confirmed</strong> and shows class probabilities to guide follow-up.
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        col_input, col_preview = st.columns([1, 1])
+        
+        with col_input:
+            st.subheader("📁 Upload & Input")
+            
+            # File upload
+            upload_type = st.radio(
+                "Input method:",
+                ["Upload file", "KOI/TOI identifier"],
+                horizontal=True
+            )
+            
+            time_data_ai = None
+            flux_data_ai = None
+            
+            if upload_type == "Upload file":
+                uploaded_file_ai = st.file_uploader(
+                    "Select light curve file",
+                    type=['csv', 'npz'],
+                    help="CSV: requires 'time,flux' header. NPZ: must contain 'time' and 'flux' arrays",
+                    key="ai_uploader"
+                )
+                
+                if uploaded_file_ai is not None:
+                    file_size_mb = uploaded_file_ai.size / (1024 * 1024)
+                    
+                    # Validate file size (25 MB limit)
+                    if file_size_mb > 25:
+                        st.error(f"❌ File too large: {file_size_mb:.1f} MB. Maximum: 25 MB")
+                    else:
+                        try:
+                            if uploaded_file_ai.name.endswith('.csv'):
+                                # Read CSV
+                                df_ai = pd.read_csv(uploaded_file_ai, comment='#')
+                                
+                                # Validate columns
+                                if 'time' not in df_ai.columns or 'flux' not in df_ai.columns:
+                                    st.error(f"❌ CSV must have 'time' and 'flux' columns. Found: {', '.join(df_ai.columns)}")
+                                else:
+                                    # Convert to numeric
+                                    df_ai['time'] = pd.to_numeric(df_ai['time'], errors='coerce')
+                                    df_ai['flux'] = pd.to_numeric(df_ai['flux'], errors='coerce')
+                                    df_ai = df_ai.dropna(subset=['time', 'flux'])
+                                    
+                                    if len(df_ai) < 10:
+                                        st.error(f"❌ Insufficient valid data points: {len(df_ai)}. Minimum: 10")
+                                    else:
+                                        time_data_ai = df_ai['time'].values
+                                        flux_data_ai = df_ai['flux'].values
+                                        st.success(f"✅ CSV loaded: {len(time_data_ai)} data points")
+                                        
+                            elif uploaded_file_ai.name.endswith('.npz'):
+                                # Read NPZ
+                                npz_data = np.load(uploaded_file_ai)
+                                
+                                if 'time' not in npz_data or 'flux' not in npz_data:
+                                    st.error(f"❌ NPZ must contain 'time' and 'flux' arrays. Found: {', '.join(npz_data.files)}")
+                                else:
+                                    time_data_ai = npz_data['time']
+                                    flux_data_ai = npz_data['flux']
+                                    
+                                    if len(time_data_ai) < 10 or len(flux_data_ai) < 10:
+                                        st.error(f"❌ Insufficient data points. Minimum: 10")
+                                    else:
+                                        st.success(f"✅ NPZ loaded: {len(time_data_ai)} data points")
+                                        
+                        except Exception as e:
+                            st.error(f"❌ Error reading file: {str(e)}")
+            
+            else:  # KOI/TOI identifier
+                st.info("ℹ️ KOI/TOI fetching is not yet implemented. Please use file upload.")
+                koi_input = st.text_input(
+                    "Enter KOI/TOI identifier",
+                    placeholder="e.g., K00001.01, TOI-700",
+                    disabled=True
+                )
+            
+            st.markdown("---")
+            
+            # Optional inputs
+            st.markdown("**Optional parameters**")
+            
+            col_period, col_auto = st.columns([3, 1])
+            with col_period:
+                orbital_period = st.number_input(
+                    "Orbital period (days)",
+                    min_value=0.0,
+                    value=0.0,
+                    step=0.1,
+                    help="Leave 0 to auto-estimate"
+                )
+            with col_auto:
+                st.markdown("<br>", unsafe_allow_html=True)
+                auto_estimate = st.checkbox("Auto-estimate", value=True if orbital_period == 0.0 else False)
+            
+            with st.expander("⚙️ Physical features (optional)", expanded=False):
+                pl_trandurh = st.number_input("Transit duration (hours)", min_value=0.0, value=0.0, step=0.1)
+                pl_trandep = st.number_input("Transit depth (ppm)", min_value=0.0, value=0.0, step=1.0)
+                pl_rade = st.number_input("Planet radius (Earth radii)", min_value=0.0, value=0.0, step=0.1)
+            
+            st.markdown("---")
+            
+            # Classify button
+            if st.button("🚀 Classify", type="primary", use_container_width=True):
+                if time_data_ai is None or flux_data_ai is None:
+                    st.error("❌ Please upload a light curve file first")
+                else:
+                    with st.spinner("🔬 Analyzing with AI models..."):
+                        try:
+                            # Normalize flux by median (client-side)
+                            flux_median = np.median(flux_data_ai)
+                            flux_normalized = flux_data_ai / flux_median
+                            
+                            # Prepare payload
+                            payload = {
+                                "time": time_data_ai.tolist(),
+                                "flux": flux_normalized.tolist()
+                            }
+                            
+                            # Add period if provided
+                            if orbital_period > 0 and not auto_estimate:
+                                payload["period"] = float(orbital_period)
+                            elif auto_estimate:
+                                payload["estimate_period"] = True
+                            
+                            # Add physical features if provided
+                            if pl_trandurh > 0:
+                                payload["pl_trandurh"] = float(pl_trandurh)
+                            if pl_trandep > 0:
+                                payload["pl_trandep"] = float(pl_trandep)
+                            if pl_rade > 0:
+                                payload["pl_rade"] = float(pl_rade)
+                            
+                            # Call /predict API
+                            response = requests.post(
+                                f"{API_BASE_URL}/predict",
+                                json=payload,
+                                timeout=30
+                            )
+                            
+                            if response.status_code == 200:
+                                result = response.json()
+                                
+                                # Store result in session state for preview column
+                                st.session_state['ai_result'] = result
+                                st.session_state['ai_time'] = time_data_ai
+                                st.session_state['ai_flux'] = flux_normalized
+                                
+                                st.success("✅ Classification complete!")
+                                st.rerun()
+                            else:
+                                st.error(f"❌ API error: {response.status_code} - {response.text}")
+                                
+                        except requests.exceptions.Timeout:
+                            st.error("❌ Request timeout. The API took too long to respond.")
+                        except requests.exceptions.ConnectionError:
+                            st.error("❌ Cannot connect to API. Make sure it's running at http://localhost:8000")
+                        except Exception as e:
+                            st.error(f"❌ Error: {str(e)}")
+        
+        with col_preview:
+            st.subheader("📊 Preview & Results")
+            
+            # Show light curve preview if data is loaded
+            if time_data_ai is not None and flux_data_ai is not None:
+                # Normalize for preview
+                flux_median = np.median(flux_data_ai)
+                flux_preview = flux_data_ai / flux_median
+                
+                fig = go.Figure()
+                fig.add_trace(go.Scatter(
+                    x=time_data_ai,
+                    y=flux_preview,
+                    mode='lines',
+                    name='Normalized Flux',
+                    line=dict(color='#4ECDC4', width=1)
+                ))
+                fig.update_layout(
+                    title="Light Curve Preview",
+                    xaxis_title="Time (days)",
+                    yaxis_title="Normalized Flux",
+                    height=300,
+                    template="plotly_dark",
+                    margin=dict(l=40, r=40, t=40, b=40)
+                )
+                st.plotly_chart(fig, use_container_width=True)
+            
+            # Show results if available
+            if 'ai_result' in st.session_state:
+                result = st.session_state['ai_result']
+                
+                st.markdown("### 🎯 Classification Result")
+                
+                # Get prediction
+                prediction = result.get('prediction', '').upper()
+                confidence = result.get('confidence', 0) * 100
+                probabilities = result.get('probabilities', {})
+                
+                # Determine if confirmed or not
+                is_confirmed = prediction == 'CONFIRMED'
+                
+                # Display main result
+                if is_confirmed:
+                    st.markdown(f"""
+                    <div class="result-confirmed">
+                        ✅ CONFIRMED EXOPLANET
+                        <div style="font-size: 1rem; margin-top: 0.5rem; opacity: 0.9;">
+                            Confidence: {confidence:.1f}%
+                        </div>
+                    </div>
+                    """, unsafe_allow_html=True)
+                else:
+                    status_label = "CANDIDATE" if prediction == 'CANDIDATE' else "FALSE POSITIVE"
+                    css_class = "result-candidate" if prediction == 'CANDIDATE' else "result-false-positive"
+                    st.markdown(f"""
+                    <div class="{css_class}">
+                        ⚠️ NOT CONFIRMED ({status_label})
+                        <div style="font-size: 1rem; margin-top: 0.5rem; opacity: 0.9;">
+                            Confidence: {confidence:.1f}%
+                        </div>
+                    </div>
+                    """, unsafe_allow_html=True)
+                
+                # Display per-class probabilities
+                st.markdown("### 📊 Per-Class Probabilities")
+                
+                prob_confirmed = probabilities.get('confirmed', 0) * 100
+                prob_candidate = probabilities.get('candidate', 0) * 100
+                prob_false_positive = probabilities.get('false_positive', 0) * 100
+                
+                col1, col2, col3 = st.columns(3)
+                with col1:
+                    st.metric("Confirmed", f"{prob_confirmed:.1f}%", 
+                             delta="Primary" if prediction == 'CONFIRMED' else None)
+                with col2:
+                    st.metric("Candidate", f"{prob_candidate:.1f}%",
+                             delta="Primary" if prediction == 'CANDIDATE' else None)
+                with col3:
+                    st.metric("False Positive", f"{prob_false_positive:.1f}%",
+                             delta="Primary" if prediction == 'FALSE_POSITIVE' else None)
+                
+                # Probability chart
+                fig_prob = go.Figure(data=[
+                    go.Bar(
+                        x=['Confirmed', 'Candidate', 'False Positive'],
+                        y=[prob_confirmed, prob_candidate, prob_false_positive],
+                        marker_color=['#00C851', '#FFB347', '#FF5252'],
+                        text=[f"{prob_confirmed:.1f}%", f"{prob_candidate:.1f}%", f"{prob_false_positive:.1f}%"],
+                        textposition='auto',
+                    )
+                ])
+                fig_prob.update_layout(
+                    title="Probability Distribution",
+                    yaxis_title="Probability (%)",
+                    height=300,
+                    template="plotly_dark",
+                    showlegend=False,
+                    margin=dict(l=40, r=40, t=40, b=40)
+                )
+                st.plotly_chart(fig_prob, use_container_width=True)
+                
+                # Additional info if available
+                if 'bls_period' in result and result['bls_period']:
+                    st.info(f"🔍 **Detected orbital period:** {result['bls_period']:.3f} days (BLS algorithm)")
     
     # Tab 1: Análisis de curva de luz (funcionalidad original)
     with tab1:
