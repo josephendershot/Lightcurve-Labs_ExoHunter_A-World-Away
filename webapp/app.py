@@ -726,7 +726,7 @@ def main():
     """Función principal de la aplicación."""
 
     # Header principal
-    st.markdown('<div class="main-header">🌌 ExoHunter</div>',
+    st.markdown('<div class="main-header">ExoHunter</div>',
                 unsafe_allow_html=True)
     st.markdown(
         '<div class="subtitle">Detecta exoplanetas en tránsito usando IA • Space Apps Challenge 2025</div>',
