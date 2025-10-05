@@ -1127,8 +1127,8 @@ def main():
                 #### 🎯 Inicio Rápido:
                 1. Selecciona "Datos de Ejemplo" arriba para ver curvas de luz disponibles
                 2. Descarga un archivo de ejemplo
-                3. Súbelo usando "Upload file"
-                4. Haz clic en "🚀 Classify"
+                3. Súbelo usando "Subir archivo"
+                4. Haz clic en "🚀 Clasificar"
                 
                 ¡Comienza tu búsqueda de exoplanetas! 🪐✨
                 """)
@@ -1531,8 +1531,8 @@ def main():
                 2. Haz clic en el archivo `.csv` deseado
                 3. Click en "Raw" o "Download"
                 4. Guarda el archivo en tu computadora
-                5. Súbelo usando el botón "Upload file" en ExoHunter
-                6. Click en "🚀 Classify" para analizar
+                5. Súbelo usando el botón "Subir archivo" en ExoHunter
+                6. Click en "🚀 Clasificar" para analizar
                 
                 **Método 2 - Desde terminal (si tienes acceso al repo):**
                 ```bash
@@ -1604,13 +1604,13 @@ def main():
                 #### 📁 Paso 2: Cargar Datos en ExoHunter
                 
                 1. **Selecciona método de entrada:**
-                   - "Upload file" → Para archivos CSV/NPZ
-                   - "KOI/TOI identifier" → *Próximamente disponible*
+                   - "Subir archivo" → Para archivos CSV/NPZ
+                   - "Identificador KOI/TOI" → *Próximamente disponible*
                 
                 2. **Sube tu archivo:**
-                   - Click en "Browse files"
+                   - Click en "Examinar archivos"
                    - Selecciona tu archivo `.csv` o `.npz`
-                   - Espera mensaje "✅ CSV loaded successfully"
+                   - Espera mensaje "✅ CSV cargado exitosamente"
                 
                 3. **Verifica la vista previa:**
                    - Revisa el gráfico en panel derecho
@@ -1691,7 +1691,7 @@ def main():
                 4. Si hay duda, consulta la sección "🎯 Interpretar Resultados de IA"
                 
                 **Exportar reporte** *(próximamente)*:
-                - Click en "📄 Generate PDF Report"
+                - Click en "📄 Generar Reporte PDF"
                 - Descarga reporte con todos los análisis
                 - Incluye gráficos, métricas y conclusiones
                 
@@ -2944,11 +2944,11 @@ time,flux
     # Mostrar preview de datos si están disponibles
     if time_data is not None and flux_data is not None:
         st.markdown("---")
-        st.header("👁️ Preview de los Datos")
+        st.header("👁️ Vista Previa de los Datos")
 
         # Gráfico de preview
         preview_fig = create_lightcurve_plot(
-            time_data, flux_data, title=f"Preview: {data_description}")
+            time_data, flux_data, title=f"Vista Previa: {data_description}")
         st.plotly_chart(preview_fig, use_container_width=True)
 
         # Estadísticas básicas
