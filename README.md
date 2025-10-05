@@ -484,7 +484,8 @@ Abre un **Issue** con etiqueta `enhancement`
 ## 📚 Documentación
 
 - **[DATA_SOURCES.md](data/DATA_SOURCES.md)** - Documentación completa de fuentes de datos
-- **[API Docs](http://localhost:8000/docs)** - Documentación interactiva de API
+- **[API_DOCS.md](API_DOCS.md)** - Documentación completa de la API REST
+- **[API Interactiva](http://localhost:8000/docs)** - Documentación Swagger/ReDoc en vivo
 - **[replit.md](replit.md)** - Configuración y arquitectura técnica
 
 ---

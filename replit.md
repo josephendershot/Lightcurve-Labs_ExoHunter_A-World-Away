@@ -1,67 +1,124 @@
-# ExoHunter - Exoplanet Detection System
+# ExoHunter - Sistema de Detección de Exoplanetas con IA
 
-## Overview
-ExoHunter is a scientific web application for the NASA Space Apps Challenge 2025, designed to detect exoplanet transits in astronomical light curves using artificial intelligence. It integrates dual machine learning models (CNN 1D and RandomForest) with an interactive visualization interface to facilitate exoplanet discovery. The system offers four main functionalities: an AI-powered Exoplanet Checker, Light Curve Analysis with immersive visualizations, a search tool for confirmed NASA exoplanets with stellar map visualizations, and a Multi-source Data Management interface for various astronomical datasets. The project aims to democratize access to exoplanet research and is built for rapid deployment on Replit.
+## Visión General
 
-## User Preferences
-Preferred communication style: Simple, everyday language.
+ExoHunter es una aplicación web científica desarrollada para el **NASA Space Apps Challenge 2025**, diseñada para detectar tránsitos de exoplanetas en curvas de luz astronómicas mediante Inteligencia Artificial. Integra dos modelos de aprendizaje automático (CNN 1D y RandomForest) con una interfaz de visualización interactiva para facilitar el descubrimiento de exoplanetas.
 
-Code and UI comments should be in Spanish with a clear, direct tone and intelligent humor. Poetic touches are welcome in UI descriptions but should be avoided in critical code sections.
+### Objetivos del Proyecto
 
-## System Architecture
+- ✅ **Democratizar el acceso** a herramientas de detección de exoplanetas
+- ✅ **Usar datos reales** de NASA (Kepler, TESS, K2) - **Sin datos simulados ni mocks**
+- ✅ **Proporcionar análisis científico** con métricas astronómicas precisas
+- ✅ **Facilitar la exploración** de 21,271 objetos de exoplanetas confirmados y candidatos
 
-### Frontend Architecture
-The frontend is built with **Streamlit** for rapid prototyping and scientific visualization, leveraging its built-in state management and Python data science library integration. Key design patterns include a tabbed interface for different workflows (Exoplanet Checker AI, Análisis, Búsqueda NASA, Gestión de Datos), sidebar navigation, and session state management. Visualizations are powered by **Plotly** for interactive time-series and phase-folded light curves, and custom JavaScript for immersive "travel to exoplanet" animations. It also features interactive 2D stellar maps with RA/DEC coordinates for exoplanet visualization and comprehensive data tables.
+### Capacidades Principales
 
-### Backend Architecture
-The backend uses **FastAPI** for high-performance, asynchronous API endpoints with automatic OpenAPI documentation. It handles model serving by lazy-loading and caching ML models in-memory for efficient, concurrent prediction requests. The core endpoint is `POST /predict`, which accepts light curve data (CSV or JSON) and returns transit predictions with confidence scores.
+El sistema ofrece **4 funcionalidades principales**:
+1.  **🤖 Verificador de Exoplanetas con IA**: Clasificación automática de curvas de luz en Confirmado/Candidato/Falso Positivo
+2.  **🔬 Análisis de Curvas de Luz**: Visualizaciones avanzadas con detección de tránsitos, curvas plegadas y métricas
+3.  **🌍 Búsqueda de Exoplanetas NASA**: Exploración de base de datos con mapas estelares interactivos 2D
+4.  **📊 Gestión de Datos Multi-fuente**: Acceso a múltiples datasets astronómicos (Kepler KOI, TESS TOI, K2)
 
-### Machine Learning Architecture
-The system employs a **multiclass classification system** (CONFIRMED, CANDIDATE, FALSE POSITIVE):
-1.  **RandomForest Primary Model (scikit-learn)**: The production model, trained on 9,564 real Kepler Objects of Interest (KOIs) from the NASA Exoplanet Archive, achieves 83.7% accuracy. It uses 6 KOI-specific features (period, duration, depth, prad, model_snr, score) and is highly interpretable and fast.
-2.  **CNN 1D Model (TensorFlow/Keras)**: An experimental model for demonstrating a deep learning approach, with lower performance due to reliance on synthetic data for training.
+## Preferencias del Usuario
 
-The **training pipeline** (`model/train_model.py`) loads real Kepler data, applies preprocessing (normalization, detrending, resampling), trains both models, and exports artifacts and metrics. **Preprocessing utilities** (`utils/preprocess.py`) handle flux normalization, detrending, resampling, period estimation, and feature extraction.
+### Estilo de Comunicación
 
-### Data Generation System
-A **synthetic data pipeline** (`data/generate_synthetic.py`) generates realistic light curves with configurable parameters (transit depth, duration, noise, gaps, trends) to produce balanced datasets for training and ensure reproducible research.
+- **Lenguaje simple y cotidiano**: Explicaciones claras sin jerga técnica excesiva
+- **Tono directo y claro**: Comunicación eficiente y concisa
 
-### Testing Framework
-**Unit testing** is implemented using `pytest` for preprocessing functions, covering edge cases and ensuring scientific accuracy.
+### Código y Documentación
 
-### Deployment Architecture
-Optimized for Replit, supporting both monolithic (Streamlit-only) and microservices (FastAPI backend + Streamlit frontend) deployment options. A `run_demo.sh` script automates setup, data generation, and model training.
+- **Comentarios en español**: Todo el código debe tener comentarios en español
+- **Tono claro y directo**: Con toques de humor inteligente cuando sea apropiado
+- **Poesía en UI**: Bienvenida en descripciones de interfaz, pero evitar en secciones críticas de código
+- **Interfaz completamente en español**: Todos los textos visibles para el usuario deben estar en español
 
-## External Dependencies
+### Datos
 
-### Core Scientific Libraries
--   **numpy**: Numerical operations.
--   **pandas**: Data manipulation.
--   **scipy**: Signal processing.
--   **astropy**: Astronomical utilities (e.g., BLS algorithm).
+- **Solo datos reales de NASA**: Prohibido usar datos simulados, mocks o placeholders en rutas de producción
+- **NASA TAP como fuente primaria**: Usar la API moderna de NASA (nph-nstedAPI está deprecado desde Nov 2023)
+- **Autenticidad**: Priorizar datos auténticos > web search > conocimiento interno
 
-### Machine Learning Stack
--   **tensorflow**: Deep learning for CNN.
--   **scikit-learn**: RandomForest and ML utilities.
--   **joblib**: Model serialization.
+## Arquitectura del Sistema
 
-### Web Framework Stack
--   **fastapi**: Backend API framework.
--   **uvicorn**: ASGI server.
--   **streamlit**: Frontend UI framework.
--   **python-multipart**: File upload support.
--   **pydantic**: Data validation.
+ExoHunter emplea una arquitectura de microservicios, optimizada para despliegue en Replit, separando las responsabilidades de frontend y backend.
 
-### Visualization & Export
--   **plotly**: Interactive charting.
--   **matplotlib**: Static plotting.
+### Arquitectura de Frontend
 
-### HTTP & Integration
--   **requests**: HTTP client.
--   **Lightkurve**: For NASA-standard light curve analysis and BLS transit detection.
+-   **Framework**: Streamlit, elegido por su prototipado rápido, integración nativa con bibliotecas científicas (NumPy, Pandas, Plotly) y gestión de estado incorporada.
+-   **Patrones de diseño**: Interfaz de pestañas para diferentes flujos de trabajo (Verificador IA, Análisis de Curvas de Luz, Búsqueda NASA, Gestión de Datos), sidebar para filtros y gestión de estado de sesión con `st.session_state`.
+-   **Bibliotecas de visualización**: Plotly para gráficos interactivos de series temporales y curvas plegadas por fase, JavaScript personalizado para animaciones inmersivas y mapas estelares 2D con coordenadas RA/DEC.
+-   **Archivo principal**: `webapp/app.py`.
 
-### Data Sources
--   NASA Exoplanet Archive API
--   Kaggle datasets
--   MAST portal (via Lightkurve)
--   NASA TAP (Table Access Protocol) for ADQL queries
+### Arquitectura de Backend
+
+-   **Framework**: FastAPI, seleccionado por su alto rendimiento asíncrono, documentación OpenAPI automática, validación de datos con Pydantic y soporte nativo para async/await.
+-   **Servicio de modelos**: Carga lazy y cacheo en memoria de modelos de ML para requests de predicción concurrentes eficientes.
+-   **Endpoints principales**:
+    -   `POST /predict`: Acepta datos de curvas de luz (CSV o JSON) y retorna predicciones de tránsitos con scores de confianza y análisis astronómico completo.
+    -   `GET /health`: Estado del servicio y modelos.
+    -   `GET /models/info`: Información detallada de modelos.
+-   **Archivo principal**: `api/main.py`.
+
+### Arquitectura de Machine Learning
+
+-   **Sistema de clasificación**: Clasificación multiclase en CONFIRMED (Confirmado), CANDIDATE (Candidato) y FALSE POSITIVE (Falso Positivo).
+-   **Modelo 1: RandomForest**:
+    -   **Performance**: 83.7% Accuracy, 0.86 Precision, 0.81 Recall, 0.83 F1-Score.
+    -   **Datos de entrenamiento**: 9,564 KOIs reales (Kepler Objects of Interest) del NASA Exoplanet Archive.
+    -   **Características**: `koi_period`, `koi_duration`, `koi_depth`, `koi_prad`, `koi_model_snr`, `koi_score`.
+    -   **Ventajas**: Altamente interpretable, rápido, robusto ante datos ruidosos, sin normalización compleja.
+-   **Modelo 2: CNN 1D (Experimental)**:
+    -   **Arquitectura**: Múltiples capas Conv1D y MaxPooling1D con activaciones ReLU y salida Softmax.
+    -   **Propósito**: Demuestra un enfoque Deep Learning para análisis de patrones en curvas, complementario a RandomForest.
+    -   **Limitación**: Actualmente depende de datos sintéticos para entrenamiento, afectando el rendimiento en producción.
+-   **Pipeline de entrenamiento**: Usa `model/train_model.py` para cargar datos reales de Kepler, preprocesar (normalización, detrending, remuestreo), entrenar ambos modelos y exportar artefactos.
+-   **Utilidades de preprocesamiento**: `utils/preprocess.py` para funciones básicas (normalizar, detrend, remuestrear) y `utils/lightkurve_preprocess.py` para análisis avanzado (detección BLS de tránsitos, plegado de curvas).
+
+### Sistema de Generación de Datos
+
+-   **Script**: `data/generate_synthetic.py`
+-   **Propósito**: Generar curvas de luz sintéticas para entrenamiento inicial y balanceo de datasets cuando hay escasez de datos reales.
+-   **Nota**: Los datos sintéticos *no* se usan en producción, solo para entrenamiento.
+
+### Arquitectura de Despliegue
+
+-   Optimizado para Replit con enfoque de microservicios: Backend FastAPI en puerto 8000 y frontend Streamlit en puerto 5000.
+-   El script `run_demo.sh` automatiza la instalación de dependencias, generación de datos, entrenamiento de modelos e inicio de servicios.
+
+## Dependencias Externas
+
+### Bibliotecas Científicas Core
+
+-   **numpy**: Operaciones numéricas de alto rendimiento.
+-   **pandas**: Manipulación y análisis de datos tabulares.
+-   **scipy**: Procesamiento de señales, filtros, estadística.
+-   **astropy**: Utilidades astronómicas, algoritmo BLS.
+
+### Stack de Machine Learning
+
+-   **tensorflow**: Framework de deep learning para CNN 1D.
+-   **scikit-learn**: RandomForest, métricas, preprocesamiento.
+-   **joblib**: Serialización eficiente de modelos.
+
+### Stack de Framework Web
+
+-   **fastapi**: Framework backend API.
+-   **uvicorn**: Servidor ASGI de alto rendimiento.
+-   **streamlit**: Framework frontend interactivo.
+-   **python-multipart**: Soporte para subida de archivos.
+-   **pydantic**: Validación de datos y schemas.
+
+### Visualización e Integración HTTP
+
+-   **plotly**: Gráficos interactivos.
+-   **lightkurve**: Análisis de curvas de luz estándar NASA, BLS.
+-   **requests**: Cliente HTTP para APIs externas.
+
+### Fuentes de Datos
+
+-   **NASA Exoplanet Archive TAP**: Consultas ADQL para datos tabulares (fuente primaria).
+-   **MAST Archive (via Lightkurve)**: Curvas de luz completas de Kepler y TESS.
+-   **Kepler KOIs**: 9,564 KOIs procesados de `nasa_kepler/kepler_kois_processed.csv`.
+-   **TESS TOIs**: 7,703 TOIs de `tess_toi/toi_all.csv`.
+-   **K2 Planets**: 4,004 planetas K2 de `k2_data/k2_planets.csv`.
