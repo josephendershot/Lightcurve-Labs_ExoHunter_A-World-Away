@@ -791,1503 +791,6 @@ def main():
             
             st.markdown("---")
             
-            # Useful Links Section - Enlaces Útiles
-            st.markdown("### 📚 Enlaces Útiles")
-            
-            # Selector de página de recursos
-            resource_page = st.selectbox(
-                "Selecciona un recurso para más información:",
-                [
-                    "🏠 Inicio - Información General",
-                    "🔍 ¿Qué son KOI/TOI?",
-                    "🌐 NASA Exoplanet Archive",
-                    "📄 Formatos de Archivo",
-                    "📊 Datos de Ejemplo",
-                    "🚀 Guía de Uso Completa",
-                    "📖 Tutoriales y Recursos Externos",
-                    "🔬 Entender las Curvas de Luz",
-                    "🎯 Interpretar Resultados de IA"
-                ],
-                key="resource_selector"
-            )
-            
-            # Mostrar la página seleccionada
-            st.markdown("---")
-            
-            if resource_page == "🏠 Inicio - Información General":
-                st.markdown("""
-                ### 🌌 Bienvenido a ExoHunter
-                
-                **ExoHunter** es una herramienta de inteligencia artificial diseñada para detectar exoplanetas 
-                mediante el análisis de curvas de luz estelares. Utiliza modelos de Deep Learning entrenados 
-                con datos de las misiones Kepler y TESS de la NASA.
-                
-                #### 📋 Recursos Disponibles:
-                
-                **Para empezar:**
-                - **¿Qué son KOI/TOI?** - Aprende sobre los catálogos de candidatos a exoplanetas
-                - **Guía de Uso Completa** - Tutorial paso a paso para usar ExoHunter
-                
-                **Datos y formatos:**
-                - **NASA Exoplanet Archive** - Cómo descargar datos oficiales de la NASA
-                - **Formatos de Archivo** - Requisitos para CSV y NPZ
-                - **Datos de Ejemplo** - Curvas de luz listas para probar
-                
-                **Análisis avanzado:**
-                - **Entender las Curvas de Luz** - Fundamentos de fotometría estelar
-                - **Interpretar Resultados de IA** - Cómo leer las métricas y predicciones
-                - **Tutoriales y Recursos Externos** - Enlaces a documentación científica
-                
-                #### 🎯 Inicio Rápido:
-                1. Selecciona "Datos de Ejemplo" arriba para ver curvas de luz disponibles
-                2. Descarga un archivo de ejemplo
-                3. Súbelo usando "Upload file"
-                4. Haz clic en "🚀 Classify"
-                
-                ¡Comienza tu búsqueda de exoplanetas! 🪐✨
-                """)
-            
-            elif resource_page == "🔍 ¿Qué son KOI/TOI?":
-                st.markdown("""
-                ### 🔍 Identificadores KOI y TOI
-                
-                **KOI (Kepler Objects of Interest)** y **TOI (TESS Objects of Interest)** son catálogos de candidatos 
-                a exoplanetas detectados por las misiones espaciales Kepler y TESS de la NASA.
-                
-                #### 📋 ¿Qué significan estos identificadores?
-                
-                **KOI - Kepler Objects of Interest:**
-                - Candidatos detectados por la misión Kepler (2009-2018)
-                - Formato: `K` + número de 5 dígitos + `.` + número de 2 dígitos
-                - Ejemplo: `K00752.01` corresponde al primer planeta del sistema 752
-                - Más de 10,000 KOIs catalogados
-                
-                **TOI - TESS Objects of Interest:**
-                - Candidatos detectados por la misión TESS (2018-presente)
-                - Formato: `TOI-` + número + letra opcional
-                - Ejemplo: `TOI-700 d` es el cuarto planeta del sistema 700
-                - Catálogo actualizado semanalmente
-                
-                #### ⭐ Ejemplos famosos:
-                
-                - **K00752.01 (Kepler-186f):** Primer exoplaneta del tamaño de la Tierra en zona habitable
-                - **K00755.01 (Kepler-22b):** Primer planeta confirmado de Kepler en zona habitable
-                - **TOI-700 d:** Exoplaneta del tamaño de la Tierra descubierto por TESS en 2020
-                - **K00001.01:** El primer candidato catalogado por Kepler
-                
-                #### 🔎 ¿Cómo encontrar identificadores?
-                
-                1. **Visita el NASA Exoplanet Archive:**
-                   - URL: [https://exoplanetarchive.ipac.caltech.edu/](https://exoplanetarchive.ipac.caltech.edu/)
-                
-                2. **Navega a las tablas de datos:**
-                   - "Confirmed Planets" para exoplanetas verificados
-                   - "KOI Table" para candidatos de Kepler
-                   - "TOI and CTOIs" para candidatos de TESS
-                
-                3. **Busca por características:**
-                   - Nombre del planeta o estrella anfitriona
-                   - Rango de tamaños, periodos o temperaturas
-                   - Zona habitable, tipo espectral, etc.
-                
-                4. **Identifica el código:**
-                   - Aparece en columna "KOI Name" o "TOI" 
-                   - También disponible: RA/Dec, magnitud, estado de confirmación
-                
-                #### 📊 Estadísticas actuales:
-                
-                - **Kepler:** Monitoreó ~150,000 estrellas durante 9 años
-                - **TESS:** Monitorea ~200,000 estrellas, misión en curso
-                - **KOIs totales:** ~10,000 candidatos
-                - **TOIs totales:** ~7,000+ candidatos (creciendo)
-                - **Exoplanetas confirmados:** ~5,500 (de todas las misiones)
-                
-                #### 💡 Nota sobre estados de confirmación:
-                
-                - **Candidate:** Señal de tránsito detectada, pendiente de verificación
-                - **Confirmed:** Planeta confirmado por observaciones adicionales
-                - **False Positive:** Señal causada por otro fenómeno (binarias, ruido)
-                """)
-            
-            elif resource_page == "🌐 NASA Exoplanet Archive":
-                st.markdown("""
-                ### 🌐 NASA Exoplanet Archive
-                
-                El **NASA Exoplanet Archive** es la fuente oficial y centralizada de datos de exoplanetas confirmados 
-                y candidatos. Es mantenido por el Instituto de Tecnología de California (Caltech) en colaboración con la NASA.
-                
-                #### 🔗 Acceso al portal:
-                
-                **URL principal:** [https://exoplanetarchive.ipac.caltech.edu/](https://exoplanetarchive.ipac.caltech.edu/)
-                
-                #### 📥 Pasos para descargar curvas de luz:
-                
-                **1. Selecciona el tipo de misión:**
-                
-                - **Kepler:** 
-                  - Misión original (2009-2013)
-                  - Misión extendida K2 (2014-2018)
-                  - Mejor para exoplanetas pequeños y periodos largos
-                  
-                - **TESS:** 
-                  - Misión actual (2018-presente)
-                  - Cubre todo el cielo
-                  - Ideal para planetas cercanos y brillantes
-                
-                **2. Accede a las curvas de luz:**
-                
-                **Opción A - Desde el Archive:**
-                - Ve a "Data" → "Light Curves"
-                - Busca por KOI/TOI o coordenadas celestes (RA/Dec)
-                - Filtra por calidad, cadencia temporal, trimestre
-                
-                **Opción B - MAST Archive (para Kepler/TESS):**
-                - URL: [https://mast.stsci.edu/portal/Mashup/Clients/Mast/Portal.html](https://mast.stsci.edu/portal/Mashup/Clients/Mast/Portal.html)
-                - Más opciones de descarga bulk
-                - Incluye datos calibrados y sin calibrar
-                
-                #### 📊 Formatos de descarga disponibles:
-                
-                **FITS (Flexible Image Transport System):**
-                - Formato estándar astronómico
-                - Contiene metadata completa
-                - Requiere `astropy` o similar para leer
-                - Mejor para análisis científico avanzado
-                
-                **CSV (Comma-Separated Values):**
-                - Formato tabular simple
-                - Compatible con Excel, Python pandas
-                - Ideal para ExoHunter
-                - Fácil de editar y procesar
-                
-                **ASCII (texto plano):**
-                - Columnas separadas por espacios o tabs
-                - Ligero y universal
-                - Puede requerir conversión a CSV
-                
-                #### 📚 Datasets recomendados:
-                
-                **Para principiantes:**
-                - **DR25 KOI Table:** Catálogo final de Kepler (~10,000 objetos)
-                - **TOI Catalog:** Candidatos de TESS (actualizado semanalmente)
-                - **Confirmed Planets:** Solo exoplanetas verificados (~5,500)
-                
-                **Para investigación avanzada:**
-                - **Stellar Parameters:** Propiedades de las estrellas anfitrionas
-                - **Composite Planet Data:** Parámetros combinados de múltiples fuentes
-                - **Mission Timeseries:** Series temporales completas de fotometría
-                
-                #### 🔧 Herramientas útiles del Archive:
-                
-                - **TAP Service:** Consultas SQL a la base de datos
-                - **API REST:** Acceso programático desde Python/R
-                - **ExoFOP:** Seguimiento de planetas en proceso de confirmación
-                - **Periodogram Service:** Detección automática de periodos
-                
-                #### 💡 Consejos para descargar:
-                
-                1. **Registra una cuenta** (gratis) para descargas más rápidas
-                2. **Verifica la calidad** de los datos (flags de calidad disponibles)
-                3. **Descarga metadatos** junto con las curvas de luz
-                4. **Usa filtros temporales** para reducir tamaño de archivos
-                5. **Consulta la documentación** de cada dataset antes de usar
-                
-                #### 🌟 Alternativas y recursos adicionales:
-                
-                - **Lightkurve:** Librería Python para trabajar con Kepler/TESS
-                - **ExoFOP-TESS:** Portal de seguimiento de TOIs
-                - **Exoplanet.eu:** Base de datos europea de exoplanetas
-                """)
-            
-            elif resource_page == "📄 Formatos de Archivo":
-                st.markdown("""
-                ### 📄 Formatos de Archivo Soportados
-                
-                ExoHunter acepta curvas de luz en dos formatos principales: **CSV** (recomendado) y **NPZ** (NumPy).
-                
-                #### ✅ CSV (Comma-Separated Values) - Recomendado
-                
-                **Formato requerido:**
-                ```csv
-                time,flux
-                0.0,1.0023
-                0.02,0.9987
-                0.04,1.0012
-                0.06,0.9995
-                ...
-                ```
-                
-                **Requisitos obligatorios:**
-                
-                ✔️ **Columnas:** Debe contener exactamente `time` y `flux` (nombres en minúsculas)
-                
-                ✔️ **Separador:** Coma (`,`) - no usar punto y coma (`;`) o tabuladores
-                
-                ✔️ **Encabezado:** Primera fila debe ser `time,flux`
-                
-                ✔️ **Datos numéricos:** Solo valores numéricos válidos (float o int)
-                
-                ✔️ **Sin valores nulos:** No se permiten `NaN`, `NULL`, `NA` o celdas vacías
-                
-                ✔️ **Cantidad mínima:** Al menos 10 puntos de datos (recomendado: 100+)
-                
-                ✔️ **Tamaño máximo:** 25 MB por archivo
-                
-                **Unidades recomendadas:**
-                - **Time:** Días desde inicio de observación (BJD, HJD, o relativo)
-                - **Flux:** Normalizado (mediana ≈ 1.0) o sin normalizar (lo haremos nosotros)
-                
-                **Ejemplo avanzado con comentarios:**
-                ```csv
-                # Kepler-62e light curve
-                # KOI: K00752.01
-                # Source: NASA Exoplanet Archive
-                time,flux
-                120.5,1.0012
-                120.52,0.9988
-                120.54,1.0005
-                ```
-                *Nota: Las líneas que comienzan con `#` son ignoradas automáticamente*
-                
-                #### 📦 NPZ (NumPy Archive)
-                
-                **Formato binario comprimido de NumPy, ideal para datasets grandes.**
-                
-                **Cómo crear un archivo NPZ:**
-                ```python
-                import numpy as np
-                
-                # Tus datos
-                time = np.array([0.0, 0.02, 0.04, ...])
-                flux = np.array([1.002, 0.998, 1.001, ...])
-                
-                # Guardar en NPZ
-                np.savez('mi_curva_luz.npz', 
-                         time=time, 
-                         flux=flux)
-                ```
-                
-                **Cómo leer un archivo NPZ:**
-                ```python
-                import numpy as np
-                
-                # Cargar
-                data = np.load('mi_curva_luz.npz')
-                time = data['time']
-                flux = data['flux']
-                
-                print(f"Puntos: {len(time)}")
-                print(f"Rango tiempo: {time[0]:.2f} - {time[-1]:.2f} días")
-                ```
-                
-                **Requisitos NPZ:**
-                
-                ✔️ **Arrays requeridos:** `time` y `flux` (nombres exactos)
-                
-                ✔️ **Tipos de datos:** `float32` o `float64` (no enteros)
-                
-                ✔️ **Dimensiones:** Arrays 1D (vectores)
-                
-                ✔️ **Longitud:** Mínimo 10 elementos por array
-                
-                ✔️ **Coherencia:** `time` y `flux` deben tener la misma longitud
-                
-                #### 🔧 Consejos de formato y calidad:
-                
-                **Preparación de datos:**
-                
-                1. **Tiempo continuo:** Asegúrate que el tiempo sea monotónicamente creciente
-                2. **Sin duplicados:** Elimina puntos con el mismo timestamp
-                3. **Limpieza de outliers:** Remueve valores extremos >5σ (opcional, lo hacemos nosotros)
-                4. **Normalización:** Si el flujo promedio no está cerca de 1.0, normalízalo dividiendo por la mediana
-                
-                **Detección de problemas comunes:**
-                
-                ❌ **Error: "CSV must have time and flux columns"**
-                - Revisa que los nombres sean exactamente `time` y `flux`
-                - Verifica que no haya espacios extra: `time,flux` (no `time , flux`)
-                
-                ❌ **Error: "File too large"**
-                - Reduce la cadencia temporal (e.g., 1 punto cada 30 min en vez de 1 min)
-                - Divide en múltiples archivos si es muy largo
-                
-                ❌ **Error: "Invalid numeric values"**
-                - Busca y elimina filas con texto o celdas vacías
-                - Reemplaza NaN con interpolación o elimina esas filas
-                
-                #### 📐 Ejemplo de preprocesamiento en Python:
-                
-                ```python
-                import pandas as pd
-                import numpy as np
-                
-                # Leer datos crudos
-                df = pd.read_csv('raw_data.csv')
-                
-                # Renombrar columnas si es necesario
-                df.columns = ['time', 'flux']
-                
-                # Eliminar NaN
-                df = df.dropna()
-                
-                # Normalizar por mediana
-                df['flux'] = df['flux'] / df['flux'].median()
-                
-                # Eliminar outliers (>5 sigma)
-                sigma = df['flux'].std()
-                mean = df['flux'].mean()
-                df = df[np.abs(df['flux'] - mean) < 5*sigma]
-                
-                # Guardar limpio
-                df.to_csv('clean_lightcurve.csv', index=False)
-                ```
-                
-                #### ✨ Formato ideal para ExoHunter:
-                
-                - **Cadencia:** 30 minutos (Kepler long cadence) o similar
-                - **Duración:** Al menos 10-30 días de observación
-                - **Cobertura:** Mínimo 3-5 tránsitos completos para detección confiable
-                - **SNR:** Signal-to-Noise Ratio > 5 (preferible > 10)
-                """)
-            
-            elif resource_page == "📊 Datos de Ejemplo":
-                st.markdown("""
-                ### 📊 Datos de Ejemplo Disponibles
-                
-                ExoHunter incluye datasets de demostración listos para usar. Estos archivos te permiten probar 
-                la aplicación sin necesidad de descargar datos de la NASA.
-                
-                #### 🧪 1. Curvas Sintéticas (`data/synthetic_demo/`)
-                
-                **Con tránsitos planetarios:**
-                
-                - **Archivos:** `transit_000.csv` a `transit_014.csv` (15 archivos)
-                - **Descripción:** Señales artificiales generadas con tránsitos planetarios simulados
-                - **Características:**
-                  - Profundidades de tránsito: 0.5% a 3.0% (típico de exoplanetas)
-                  - Periodos orbitales: 1 a 30 días
-                  - SNR (Signal-to-Noise Ratio): 5 a 20
-                  - Ruido instrumental realista añadido
-                
-                **Casos de uso:**
-                - `transit_005.csv` - Tránsito fuerte (SNR alto, fácil detección)
-                - `transit_012.csv` - Tránsito débil (señal sutil, caso difícil)
-                - `transit_001.csv` - Periodo corto (planeta cercano a estrella)
-                
-                **Sin tránsitos (controles negativos):**
-                
-                - **Archivos:** `no_transit_010.csv` a `no_transit_029.csv` (20 archivos)
-                - **Descripción:** Curvas de luz estelares sin planetas detectables
-                - **Contienen:**
-                  - Solo ruido instrumental
-                  - Variabilidad estelar natural
-                  - Útiles para validar tasa de falsos positivos del modelo
-                
-                #### 🛰️ 2. Curvas Reales de Kepler (`data/kepler_lightcurves/`)
-                
-                **Exoplanetas confirmados:**
-                
-                - **K00752.01 (Kepler-62e):**
-                  - Supertiera en zona habitable
-                  - Periodo: 122.4 días
-                  - Radio: 1.61 R⊕
-                  - Ideal para demostrar detección en zona habitable
-                
-                - **K00755.01 (Kepler-22b):**
-                  - Primer planeta de Kepler en zona habitable
-                  - Periodo: 289.9 días
-                  - Radio: 2.4 R⊕
-                  - Ejemplo de mini-Neptuno templado
-                
-                - **K00752.02 (Kepler-62f):**
-                  - Segundo planeta en zona habitable del sistema
-                  - Periodo: 267.3 días
-                  - Candidato a mundo oceánico
-                
-                **Casos especiales:**
-                
-                - **K00114.01 (Falso positivo):**
-                  - Binaria eclipsante confundida con planeta
-                  - Ejemplo de señal que el modelo debe rechazar
-                  - Profundidad de eclipse: ~30% (demasiado grande para planeta)
-                
-                - **K00753.01 (Candidato sin confirmar):**
-                  - KOI con señal de tránsito pero sin confirmación
-                  - SNR marginal
-                  - Útil para evaluar límites de detección
-                
-                - **K00777.01, K00780.02 (Otros candidatos):**
-                  - Varios estados de confirmación
-                  - Diferentes características orbitales
-                
-                #### 📋 3. Catálogos NASA (`data/nasa_kepler/`)
-                
-                **Tablas de KOIs:**
-                
-                - **`kepler_kois_labeled.csv`:**
-                  - Más de 10,000 KOIs con etiquetas de clasificación
-                  - Columnas: koi_id, koi_disposition, koi_score, koi_period, etc.
-                  - Ideal para entrenamiento de modelos propios
-                
-                - **`kepler_kois_processed.csv`:**
-                  - Datos preprocesados y normalizados
-                  - Features extraídas listas para ML
-                  - Incluye: SNR, profundidad, duración de tránsito
-                
-                - **`kepler_kois_compact.csv`:**
-                  - Versión reducida con solo features esenciales
-                  - Más rápido para cargar y explorar
-                
-                #### 📥 Cómo usar los datos de ejemplo:
-                
-                **Método 1 - Descarga directa:**
-                1. Navega a la carpeta correspondiente en el repositorio
-                2. Haz clic en el archivo `.csv` deseado
-                3. Click en "Raw" o "Download"
-                4. Guarda el archivo en tu computadora
-                5. Súbelo usando el botón "Upload file" en ExoHunter
-                6. Click en "🚀 Classify" para analizar
-                
-                **Método 2 - Desde terminal (si tienes acceso al repo):**
-                ```bash
-                # Copiar archivo de ejemplo
-                cp data/synthetic_demo/transit_005.csv ~/Downloads/
-                
-                # O usar directamente en Python
-                import pandas as pd
-                df = pd.read_csv('data/synthetic_demo/transit_005.csv')
-                ```
-                
-                #### 🎯 Casos de prueba recomendados:
-                
-                **Para principiantes:**
-                1. **Tránsito obvio:** `transit_005.csv` → Debería detectar "Confirmed" con alta confianza
-                2. **Sin tránsito:** `no_transit_015.csv` → Debería detectar "False Positive" o "No Transit"
-                3. **Planeta real:** `K00752.01_confirmed.csv` → "Confirmed" (Kepler-62e)
-                
-                **Para casos intermedios:**
-                1. **Tránsito débil:** `transit_012.csv` → Desafío para el modelo
-                2. **Binaria:** `K00114.01_false_positive.csv` → Debe rechazar
-                3. **Candidato dudoso:** `K00753.01_candidate.csv` → "Candidate" con confianza media
-                
-                **Para validación avanzada:**
-                1. Compare predicciones de ExoHunter con etiquetas reales en `kepler_kois_labeled.csv`
-                2. Pruebe archivos con diferentes SNRs para encontrar límite de detección
-                3. Analice curvas de múltiples planetas en un mismo sistema (K00752.01, K00752.02)
-                
-                #### 📊 Estadísticas de los datasets:
-                
-                - **Curvas sintéticas:** 35 archivos (15 con tránsito, 20 sin tránsito)
-                - **Curvas reales:** 8 archivos de Kepler (4 confirmados, 4 candidatos/FP)
-                - **Catálogos:** 10,000+ KOIs con metadatos completos
-                - **Tamaño total:** ~50 MB (fácil de descargar)
-                
-                #### 💡 Tip: Interpretación esperada
-                
-                Si el modelo funciona correctamente:
-                - ✅ Archivos `transit_*.csv` → "Confirmed" o "Candidate" (>70% confianza)
-                - ✅ Archivos `no_transit_*.csv` → "False Positive" (>70% confianza)
-                - ✅ `K00752.01` (Kepler-62e) → "Confirmed" (>85% confianza)
-                - ✅ `K00114.01` (binaria) → "False Positive" (>80% confianza)
-                """)
-            
-            elif resource_page == "🚀 Guía de Uso Completa":
-                st.markdown("""
-                ### 🚀 Guía de Uso Completa de ExoHunter
-                
-                Esta guía te lleva paso a paso desde la obtención de datos hasta la interpretación de resultados.
-                
-                #### 📋 Paso 1: Preparar Datos
-                
-                **Opción A - Usar datos de ejemplo:**
-                - Navega a la sección "📊 Datos de Ejemplo" arriba
-                - Descarga un archivo de prueba (e.g., `transit_005.csv`)
-                - Guárdalo en tu computadora
-                
-                **Opción B - Obtener datos de la NASA:**
-                1. Ve al [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/)
-                2. Busca un KOI/TOI de interés
-                3. Descarga la curva de luz en formato CSV
-                4. Verifica que tenga columnas `time` y `flux`
-                
-                **Opción C - Usar tus propios datos:**
-                - Asegúrate de tener formato CSV con `time,flux`
-                - Normaliza el flujo (mediana ≈ 1.0)
-                - Verifica que no haya valores NaN o nulos
-                
-                #### 📁 Paso 2: Cargar Datos en ExoHunter
-                
-                1. **Selecciona método de entrada:**
-                   - "Upload file" → Para archivos CSV/NPZ
-                   - "KOI/TOI identifier" → *Próximamente disponible*
-                
-                2. **Sube tu archivo:**
-                   - Click en "Browse files"
-                   - Selecciona tu archivo `.csv` o `.npz`
-                   - Espera mensaje "✅ CSV loaded successfully"
-                
-                3. **Verifica la vista previa:**
-                   - Revisa el gráfico en panel derecho
-                   - Asegúrate que los datos se vean correctos
-                   - Si hay problemas, revisa el formato del archivo
-                
-                #### ⚙️ Paso 3: Configurar Parámetros (Opcional)
-                
-                **Parámetros básicos:**
-                
-                - **Periodo orbital (días):**
-                  - Si conoces el periodo, ingrésalo aquí
-                  - Mejora la precisión de detección
-                  - Deja en 0 para estimación automática
-                
-                - **Auto-estimate:**
-                  - ✅ Marcado: El modelo estima el periodo automáticamente
-                  - ❌ Desmarcado: Usa el periodo que ingresaste
-                
-                **Características físicas avanzadas** (expandir "⚙️ Physical features"):
-                
-                - **Transit duration (horas):** Duración del tránsito si se conoce
-                - **Transit depth (ppm):** Profundidad del tránsito en partes por millón
-                - **Planet radius (R⊕):** Radio del planeta en radios terrestres
-                
-                *Nota: Estos parámetros son opcionales. El modelo funciona bien sin ellos.*
-                
-                #### 🚀 Paso 4: Ejecutar Clasificación
-                
-                1. **Click en botón "🚀 Classify"**
-                2. **Espera el análisis** (10-30 segundos):
-                   - Preprocesamiento de datos
-                   - Extracción de features
-                   - Predicción con modelo CNN
-                   - Validación con RandomForest
-                   - Cálculo de métricas
-                
-                3. **Observa la barra de progreso:**
-                   - "🔬 Analyzing with AI models..."
-                   - Indicador de procesamiento
-                
-                #### 📊 Paso 5: Interpretar Resultados
-                
-                **Panel de resultados muestra:**
-                
-                **A) Predicción principal:**
-                - 🟢 **Confirmed:** Exoplaneta confirmado (alta confianza)
-                - 🟡 **Candidate:** Candidato a exoplaneta (confianza media)
-                - 🔴 **False Positive:** Señal espuria, no es planeta
-                
-                **B) Confianza del modelo:**
-                - 90-100%: Muy alta confianza
-                - 70-90%: Alta confianza
-                - 50-70%: Confianza moderada
-                - <50%: Baja confianza (resultado incierto)
-                
-                **C) Métricas de detección:**
-                - **SNR (Signal-to-Noise Ratio):** Relación señal/ruido
-                  - >10: Excelente detección
-                  - 7-10: Buena detección
-                  - <7: Detección marginal
-                
-                - **Period (días):** Periodo orbital estimado
-                - **Depth (%):** Profundidad del tránsito
-                - **Duration (horas):** Duración del tránsito
-                
-                **D) Visualizaciones:**
-                - **Curva de luz:** Con tránsitos marcados en rojo
-                - **Curva plegada:** Datos apilados por fase orbital
-                - **Importancia de features:** Qué características influyeron más
-                
-                #### ✅ Paso 6: Validar y Exportar
-                
-                **Validación de resultados:**
-                1. Revisa si los tránsitos marcados son reales
-                2. Verifica que el periodo sea físicamente razonable (>0.5 días)
-                3. Compara profundidad con tamaño esperado de planeta
-                4. Si hay duda, consulta la sección "🎯 Interpretar Resultados de IA"
-                
-                **Exportar reporte** *(próximamente)*:
-                - Click en "📄 Generate PDF Report"
-                - Descarga reporte con todos los análisis
-                - Incluye gráficos, métricas y conclusiones
-                
-                #### 🎯 Consejos Pro para Mejores Resultados
-                
-                **Optimiza tus datos:**
-                - ✅ Usa datos de alta cadencia (1-30 min entre puntos)
-                - ✅ Incluye al menos 10-30 días de observación
-                - ✅ Asegúrate de capturar 3+ tránsitos completos
-                - ✅ Normaliza por mediana antes de subir
-                
-                **Interpreta con cuidado:**
-                - ⚠️ SNR < 7: Señal débil, posible falso positivo
-                - ⚠️ Profundidad > 10%: Probablemente no es un planeta (binaria)
-                - ⚠️ Periodo < 0.5 días: Poco probable, revisa datos
-                - ⚠️ Solo 1-2 tránsitos: Insuficiente para confirmar
-                
-                **Solución de problemas:**
-                
-                ❌ **"No se detecta tránsito":**
-                1. Verifica formato del archivo (time, flux)
-                2. Revisa que los datos estén normalizados
-                3. Intenta con un archivo de ejemplo primero
-                4. Consulta sección "📄 Formatos de Archivo"
-                
-                ❌ **"Confianza muy baja (<50%)":**
-                1. Puede ser una señal ambigua
-                2. Revisa el SNR (si es <5, señal muy débil)
-                3. Compara con curvas de ejemplo
-                4. Considera descargar más datos (más días de observación)
-                
-                ❌ **"Error de conexión con API":**
-                1. Verifica que el backend esté corriendo
-                2. Inicia API con: `python api/main.py`
-                3. Espera mensaje "✅ Modelos cargados exitosamente"
-                
-                #### 🌟 Flujo de Trabajo Recomendado
-                
-                **Para principiantes:**
-                1. Usa `transit_005.csv` (tránsito claro)
-                2. No agregues parámetros opcionales
-                3. Click "🚀 Classify"
-                4. Espera resultado "Confirmed" con >80% confianza
-                
-                **Para usuarios intermedios:**
-                1. Descarga KOI real de la NASA
-                2. Ingresa periodo conocido (si lo tienes)
-                3. Analiza con ExoHunter
-                4. Compara resultado con disposición oficial del KOI
-                
-                **Para investigación avanzada:**
-                1. Usa `kepler_kois_labeled.csv` (1000+ objetos)
-                2. Itera sobre múltiples KOIs
-                3. Compara predicciones con labels reales
-                4. Calcula precisión, recall, F1-score del modelo
-                
-                #### 📚 Próximos Pasos
-                
-                Después de dominar el uso básico:
-                - Lee "🔬 Entender las Curvas de Luz" para fundamentos de fotometría
-                - Consulta "🎯 Interpretar Resultados de IA" para análisis profundo
-                - Explora "📖 Tutoriales y Recursos Externos" para literatura científica
-                """)
-            
-            elif resource_page == "📖 Tutoriales y Recursos Externos":
-                st.markdown("""
-                ### 📖 Tutoriales y Recursos Externos
-                
-                Aquí encontrarás enlaces a tutoriales, documentación científica y recursos educativos 
-                para profundizar en la detección de exoplanetas y el uso de datos astronómicos.
-                
-                #### 🎓 Tutoriales Oficiales de NASA
-                
-                **Kepler & K2:**
-                - [Kepler/K2 Data Analysis Handbook](https://archive.stsci.edu/kepler/manuals/KSCI-19081-003-Data_Processing_Handbook.pdf)
-                  - Guía oficial de procesamiento de datos
-                  - Explicación de pipeline de calibración
-                  - Métodos de detrending y normalización
-                
-                - [Lightkurve Tutorials](https://docs.lightkurve.org/tutorials/)
-                  - Librería Python para Kepler/TESS
-                  - Tutoriales interactivos con Jupyter
-                  - Desde básico hasta análisis avanzado
-                
-                **TESS:**
-                - [TESS Science Support Center](https://heasarc.gsfc.nasa.gov/docs/tess/)
-                  - Documentación oficial de TESS
-                  - Guías de uso de datos
-                  - Herramientas y software recomendado
-                
-                - [TESS Data Analysis Tutorials](https://outerspace.stsci.edu/display/TESS/TESS+Archive+Manual)
-                  - Cómo acceder y usar datos de TESS
-                  - Procesamiento de curvas de luz
-                  - Detección de tránsitos
-                
-                #### 📚 Documentación Científica
-                
-                **Artículos fundamentales:**
-                
-                - [Borucki et al. 2010 - Kepler Mission Design](https://ui.adsabs.harvard.edu/abs/2010Sci...327..977B)
-                  - Paper original de la misión Kepler
-                  - Fundamentos del método de tránsitos
-                
-                - [Ricker et al. 2015 - TESS Mission](https://ui.adsabs.harvard.edu/abs/2015JATIS...1a4003R)
-                  - Diseño y objetivos de TESS
-                  - Estrategia de observación all-sky
-                
-                - [Burke et al. 2014 - Kepler Planet Detection](https://ui.adsabs.harvard.edu/abs/2014ApJS..210...19B)
-                  - Métodos de detección de planetas
-                  - Pipeline de procesamiento
-                  - Validación de candidatos
-                
-                **Catálogos y bases de datos:**
-                
-                - [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/)
-                  - Repositorio oficial de exoplanetas
-                  - KOI y TOI tables
-                  - Curvas de luz y parámetros estelares
-                
-                - [Exoplanet.eu](http://exoplanet.eu/)
-                  - Base de datos europea
-                  - Catálogo interactivo
-                  - Herramientas de visualización
-                
-                - [Open Exoplanet Catalogue](http://www.openexoplanetcatalogue.com/)
-                  - Repositorio open source
-                  - Formato XML descargable
-                  - Actualizado por la comunidad
-                
-                #### 🔬 Herramientas y Software
-                
-                **Librerías Python:**
-                
-                - **Lightkurve** ([lightkurve.org](https://docs.lightkurve.org/))
-                  ```python
-                  pip install lightkurve
-                  # Descargar curva de luz:
-                  import lightkurve as lk
-                  lc = lk.search_lightcurve('Kepler-10').download()
-                  ```
-                
-                - **Astropy** ([astropy.org](https://www.astropy.org/))
-                  - Operaciones astronómicas fundamentales
-                  - Manejo de formatos FITS
-                  - Coordenadas, tiempos, unidades
-                
-                - **PyTransit** ([github.com/hpparvi/PyTransit](https://github.com/hpparvi/PyTransit))
-                  - Modelado de tránsitos planetarios
-                  - Ajuste de parámetros orbitales
-                  - Rápido y optimizado
-                
-                - **ExoTEP** ([github.com/pearsonkyle/Exo-TES](https://github.com/pearsonkyle/Exo-TES))
-                  - Transit and Eclipse Plotter
-                  - Visualización interactiva
-                  - Simulación de tránsitos
-                
-                **Plataformas de análisis:**
-                
-                - **Exoplanet Watch** ([exoplanets.nasa.gov/exoplanet-watch](https://exoplanets.nasa.gov/exoplanet-watch/))
-                  - Ciencia ciudadana
-                  - Análisis colaborativo de tránsitos
-                  - Herramientas web para principiantes
-                
-                - **EXOTIC** (EXOplanet Transit Interpretation Code)
-                  - [github.com/rzellem/EXOTIC](https://github.com/rzellem/EXOTIC)
-                  - Análisis de tránsitos desde telescopios terrestres
-                  - Pipeline completo y fácil de usar
-                
-                #### 🎥 Videos y Cursos
-                
-                **Cursos online:**
-                
-                - [Coursera: Exoplanets](https://www.coursera.org/learn/exoplanets)
-                  - Curso completo de exoplanetas
-                  - Métodos de detección
-                  - Caracterización de atmósferas
-                
-                - [edX: Astro 101 - Black Holes, Exoplanets, Galaxies](https://www.edx.org/)
-                  - Introducción a astrofísica moderna
-                  - Sección dedicada a exoplanetas
-                
-                **Canales de YouTube:**
-                
-                - [NASA Goddard](https://www.youtube.com/user/NASAexplorer)
-                  - Videos oficiales de misiones
-                  - Explicaciones de descubrimientos
-                
-                - [Cool Worlds Lab](https://www.youtube.com/c/CoolWorldsLab)
-                  - Profesor David Kipping (Columbia)
-                  - Explicaciones profundas de detección de exoplanetas
-                
-                #### 📊 Datasets Públicos
-                
-                **Para Machine Learning:**
-                
-                - **Kepler DR25 (Data Release 25):**
-                  - ~10,000 KOIs etiquetados
-                  - [exoplanetarchive.ipac.caltech.edu](https://exoplanetarchive.ipac.caltech.edu/cgi-bin/TblView/nph-tblView?app=ExoTbls&config=q1_q17_dr25_koi)
-                  - CSV descargable
-                
-                - **TESS TOI Catalog:**
-                  - Actualizado semanalmente
-                  - ~7,000+ candidatos
-                  - [tess.mit.edu/toi-releases](https://tess.mit.edu/toi-releases/)
-                
-                - **Kaggle Exoplanet Datasets:**
-                  - [kaggle.com/datasets - "exoplanet"](https://www.kaggle.com/search?q=exoplanet+in%3Adatasets)
-                  - Datasets preprocesados para ML
-                  - Notebooks con ejemplos de análisis
-                
-                #### 🏆 Competencias y Challenges
-                
-                - **NASA Space Apps Challenge**
-                  - Hackathon anual global
-                  - Desafíos de exoplanetas y datos espaciales
-                  - [spaceappschallenge.org](https://www.spaceappschallenge.org/)
-                
-                - **Kaggle Competitions**
-                  - "Exoplanet Hunting in Deep Space"
-                  - Competencias de clasificación con premios
-                
-                #### 📱 Apps y Herramientas Interactivas
-                
-                - **Eyes on Exoplanets** (NASA)
-                  - [eyes.nasa.gov/apps/exo](https://eyes.jpl.nasa.gov/apps/exo/)
-                  - Visualización 3D de exoplanetas confirmados
-                  - "Viajar" virtualmente a sistemas planetarios
-                
-                - **Exoplanet Travel Bureau**
-                  - [exoplanets.nasa.gov/alien-worlds/exoplanet-travel-bureau](https://exoplanets.nasa.gov/alien-worlds/exoplanet-travel-bureau/)
-                  - Posters retro de exoplanetas
-                  - Información detallada de cada mundo
-                
-                #### 📖 Libros Recomendados
-                
-                - **"Exoplanets" by Sara Seager** (2010)
-                  - Libro técnico exhaustivo
-                  - Métodos de detección y caracterización
-                
-                - **"Five Billion Years of Solitude" by Lee Billings** (2013)
-                  - Historia de la búsqueda de exoplanetas
-                  - Perspectiva narrativa y humana
-                
-                - **"The Exoplanet Handbook" by Michael Perryman** (2018)
-                  - Manual completo actualizado
-                  - Desde observación hasta astrobiología
-                
-                #### 🌐 Comunidades y Foros
-                
-                - **Exoplanet Talk** (Zooniverse)
-                  - [zooniverse.org/projects/ianc2/exoplanet-explorers](https://www.zooniverse.org/)
-                  - Ciencia ciudadana colaborativa
-                
-                - **r/Exoplanets** (Reddit)
-                  - Comunidad activa
-                  - Noticias y discusiones
-                
-                - **TESS Science Community** (Google Groups)
-                  - Foro técnico para usuarios de TESS
-                  - Preguntas y respuestas de expertos
-                """)
-            
-            elif resource_page == "🔬 Entender las Curvas de Luz":
-                st.markdown("""
-                ### 🔬 Entender las Curvas de Luz
-                
-                Una **curva de luz** es un gráfico del brillo de una estrella a lo largo del tiempo. 
-                Es la herramienta fundamental para detectar exoplanetas mediante el método de tránsitos.
-                
-                #### 📈 ¿Qué es una Curva de Luz?
-                
-                **Definición:**
-                Una curva de luz registra la **intensidad de luz** (flujo) de una estrella en función del **tiempo**.
-                
-                **Ejes del gráfico:**
-                - **Eje X (horizontal):** Tiempo, usualmente en días (BJD, HJD, o tiempo relativo)
-                - **Eje Y (vertical):** Flujo de luz, normalizado (típicamente alrededor de 1.0)
-                
-                **Ejemplo típico:**
-                ```
-                Flujo
-                1.02 |     •  •     •  •     •
-                1.01 |  •           •     •     •
-                1.00 | •  •  •  •  •  •  •  •  •  •
-                0.99 |        •••               •••
-                0.98 |        •••               •••
-                     +---------------------------
-                         0   2   4   6   8   10  (días)
-                ```
-                
-                En este ejemplo, los "valles" en ~2 y ~8 días indican posibles tránsitos planetarios.
-                
-                #### 🌟 ¿Cómo se Genera una Curva de Luz?
-                
-                **1. Observación telescópica:**
-                - Telescopios espaciales (Kepler, TESS) apuntan a una estrella
-                - CCD (detector de imagen) captura fotones
-                - Mediciones repetidas cada 1-30 minutos (cadencia)
-                
-                **2. Fotometría:**
-                - Se cuenta el número de fotones recibidos en cada exposición
-                - Se convierte a "flujo" (energía por unidad de tiempo)
-                - Se registra marca de tiempo precisa (BJD: Barycentric Julian Date)
-                
-                **3. Procesamiento:**
-                - Se eliminan efectos instrumentales (ganancia del detector, píxeles malos)
-                - Se corrigen efectos de movimiento (jitter, deriva)
-                - Se normaliza por el brillo promedio de la estrella
-                
-                #### 🪐 El Método de Tránsitos
-                
-                **Principio básico:**
-                Cuando un planeta pasa frente a su estrella (desde nuestro punto de vista), 
-                bloquea una pequeña fracción de la luz → el brillo disminuye temporalmente.
-                
-                **Características de un tránsito:**
-                
-                1. **Periodicidad:** Se repite cada vez que el planeta completa una órbita
-                   - Periodo orbital = tiempo entre tránsitos
-                   - Ej: Júpiter orbita el Sol en 12 años → tránsitos cada 12 años
-                
-                2. **Profundidad del tránsito:**
-                   - Fracción de luz bloqueada
-                   - Depende del tamaño relativo planeta/estrella
-                   - Fórmula: depth ≈ (R_planeta / R_estrella)²
-                   - Ej: Tierra/Sol → (6,371 / 696,000)² ≈ 0.008% (84 ppm)
-                
-                3. **Duración del tránsito:**
-                   - Tiempo que tarda el planeta en cruzar el disco estelar
-                   - Depende de velocidad orbital y tamaño de la estrella
-                   - Típico: 1-6 horas para planetas cercanos, hasta 16 horas para lejanos
-                
-                4. **Forma del tránsito:**
-                   - Ingreso: Brillo baja gradualmente (planeta entra al disco)
-                   - Fondo plano: Brillo mínimo constante (planeta completamente frente a estrella)
-                   - Egreso: Brillo sube gradualmente (planeta sale del disco)
-                
-                #### 📊 Tipos de Señales en Curvas de Luz
-                
-                **A) Tránsito planetario** ✅
-                - Caída periódica del brillo (0.01% - 3%)
-                - Duración: horas
-                - Forma: U o V simétrica
-                - Se repite con periodo constante
-                
-                **B) Eclipse binario** ⚠️
-                - Similar a tránsito pero MÁS PROFUNDO (>5%)
-                - Dos eclipses por periodo (primario y secundario)
-                - Señal causada por dos estrellas orbitándose
-                - Falso positivo común
-                
-                **C) Variabilidad estelar** 🌟
-                - Manchas estelares rotando
-                - Pulsaciones de la estrella
-                - Cambios NO periódicos o con periodo irregular
-                - Ruido, no tránsito
-                
-                **D) Ruido instrumental** 📡
-                - Fluctuaciones aleatorias del detector
-                - Cambios de temperatura del satélite
-                - Deriva de fondo cósmico
-                - Se elimina en preprocesamiento
-                
-                #### 🔍 Parámetros Clave de las Curvas de Luz
-                
-                **1. SNR (Signal-to-Noise Ratio) - Relación Señal/Ruido:**
-                - Mide qué tan clara es la señal del tránsito vs. el ruido
-                - **Fórmula:** SNR = Profundidad / σ_ruido
-                - **Interpretación:**
-                  - SNR > 10: Detección muy confiable
-                  - SNR 7-10: Detección buena
-                  - SNR 5-7: Detección marginal
-                  - SNR < 5: Probablemente ruido, no tránsito real
-                
-                **2. Profundidad (Depth):**
-                - Fracción de luz bloqueada durante el tránsito
-                - **Unidades:** Porcentaje (%) o partes por millón (ppm)
-                - **Ejemplos:**
-                  - Júpiter/Sol: ~1% (10,000 ppm)
-                  - Tierra/Sol: 0.008% (84 ppm)
-                  - Supertiera: 0.02-0.1% (200-1000 ppm)
-                
-                **3. Periodo (Period):**
-                - Tiempo entre tránsitos sucesivos
-                - **Unidades:** Días
-                - **Rango típico:** 0.5 días (Júpiter caliente) a 300+ días (zona habitable)
-                
-                **4. Duración (Duration):**
-                - Tiempo del tránsito completo (ingreso a egreso)
-                - **Unidades:** Horas
-                - **Depende de:** Tamaño de estrella, velocidad orbital, geometría
-                
-                **5. Época (Epoch):**
-                - Momento del primer tránsito observado
-                - Usado para predecir tránsitos futuros
-                
-                #### 🧮 Física del Tránsito: Ecuaciones Clave
-                
-                **Profundidad del tránsito:**
-                ```
-                δ = (R_p / R_*)²
-                
-                Donde:
-                - δ = profundidad (fracción)
-                - R_p = radio del planeta
-                - R_* = radio de la estrella
-                ```
-                
-                **Duración del tránsito:**
-                ```
-                T_dur ≈ (P/π) × (R_*/a) × √(1 - b²)
-                
-                Donde:
-                - P = periodo orbital
-                - R_* = radio estelar
-                - a = semieje mayor de la órbita
-                - b = parámetro de impacto (0 = central, 1 = rasante)
-                ```
-                
-                **Relación periodo-distancia (3ª Ley de Kepler):**
-                ```
-                a³ / P² = G(M_* + M_p) / 4π²
-                
-                Para M_p << M_*:
-                a ≈ ∛[(G M_* P²) / (4π²)]
-                
-                Donde:
-                - a = distancia planeta-estrella
-                - P = periodo
-                - M_* = masa de la estrella
-                - G = constante gravitacional
-                ```
-                
-                #### 📐 Geometría del Tránsito
-                
-                **Probabilidad de tránsito observable:**
-                ```
-                P_tránsito ≈ R_* / a
-                
-                Para estrella tipo solar y planeta en zona habitable:
-                P_tránsito ≈ 0.5%
-                
-                ¡Solo 1 de cada 200 planetas es observable por tránsito!
-                ```
-                
-                **Parámetro de impacto (b):**
-                - b = 0: Tránsito central (máxima duración)
-                - b = 0.5: Tránsito intermedio
-                - b = 1: Tránsito rasante (mínima duración)
-                - b > 1: No hay tránsito
-                
-                #### 🔬 Técnicas de Análisis
-                
-                **1. Normalización:**
-                - Dividir todos los valores de flujo por la mediana
-                - Resultado: curva centrada en 1.0
-                - Facilita comparación entre estrellas de diferente brillo
-                
-                **2. Detrending (eliminación de tendencias):**
-                - Remover variaciones lentas (temperatura, deriva)
-                - Métodos: ajuste polinomial, mediana móvil, Gaussian Processes
-                
-                **3. Detección de outliers:**
-                - Eliminar puntos >5σ del promedio
-                - Causados por rayos cósmicos, errores de lectura
-                
-                **4. Fold (plegado por fase):**
-                - Apilar todos los tránsitos alineados por fase
-                - Mejora SNR sumando múltiples tránsitos
-                - Revela forma promedio del tránsito
-                
-                **5. Periodograma:**
-                - Buscar periodicidades en los datos
-                - Métodos: BLS (Box Least Squares), Lomb-Scargle
-                - Identifica el periodo orbital más probable
-                
-                #### 🎯 Cómo ExoHunter Procesa las Curvas
-                
-                **Pipeline de ExoHunter:**
-                
-                1. **Carga de datos:** Lee CSV/NPZ con time y flux
-                2. **Normalización:** Divide flux por mediana
-                3. **Detrending:** Elimina tendencias de largo plazo
-                4. **Detección de periodo:** BLS automático (si no se provee)
-                5. **Extracción de features:**
-                   - SNR, profundidad, duración
-                   - KOI score, características espectrales
-                6. **Clasificación AI:**
-                   - CNN: Analiza forma completa de curva
-                   - RandomForest: Valida con features numéricas
-                7. **Post-procesamiento:**
-                   - Marca ventanas de tránsito
-                   - Genera curva plegada
-                   - Calcula confianza final
-                
-                #### 📚 Términos Clave
-                
-                - **BJD (Barycentric Julian Date):** Tiempo corregido al baricentro del Sistema Solar
-                - **Cadencia:** Frecuencia de mediciones (e.g., Kepler: 30 min, TESS: 2 min)
-                - **Quarters:** Divisiones temporales de Kepler (Q0-Q17, ~3 meses cada uno)
-                - **Sectors:** Divisiones temporales de TESS (~27 días cada uno)
-                - **Aperture:** Región de píxeles sumados para medir flujo de estrella
-                - **SAP flux:** Simple Aperture Photometry - flujo sin corregir
-                - **PDCSAP flux:** Pre-search Data Conditioning SAP - flujo corregido (recomendado)
-                
-                #### 💡 Consejos para Interpretar Curvas
-                
-                **Señales de tránsito genuino:**
-                ✅ Caída periódica con periodo constante
-                ✅ Profundidad < 5% (típico de planetas)
-                ✅ Forma simétrica (U o V)
-                ✅ Múltiples tránsitos observados (≥3)
-                ✅ SNR > 7
-                
-                **Señales sospechosas (posibles falsos positivos):**
-                ⚠️ Profundidad > 10% (probablemente binaria)
-                ⚠️ Forma irregular o asimétrica
-                ⚠️ Periodo variable o no constante
-                ⚠️ Solo 1-2 eventos observados
-                ⚠️ SNR < 5
-                
-                **Próximo paso:** Lee "🎯 Interpretar Resultados de IA" para entender cómo el modelo toma decisiones.
-                """)
-            
-            elif resource_page == "🎯 Interpretar Resultados de IA":
-                st.markdown("""
-                ### 🎯 Interpretar Resultados de IA
-                
-                ExoHunter utiliza dos modelos de inteligencia artificial complementarios para clasificar exoplanetas.
-                Esta guía te ayuda a entender qué significan los resultados y cómo interpretarlos correctamente.
-                
-                #### 🤖 Arquitectura del Sistema de IA
-                
-                **Modelo 1: Red Neuronal Convolucional (CNN)**
-                - **Input:** Serie temporal completa de la curva de luz (3000 puntos)
-                - **Arquitectura:** 3 capas convolucionales + 2 capas densas
-                - **Función:** Detecta patrones visuales en la forma de la curva
-                - **Output:** Probabilidades para cada clase [confirmed, candidate, false_positive]
-                
-                **Modelo 2: Random Forest**
-                - **Input:** 6 features numéricas extraídas (KOI score, SNR, periodo, radio, profundidad, duración)
-                - **Arquitectura:** 100 árboles de decisión
-                - **Función:** Validación basada en características físicas
-                - **Output:** Predicción de clase con feature importance
-                
-                **Combinación (Ensemble):**
-                - Se promedian las probabilidades de ambos modelos
-                - La predicción final es la clase con mayor probabilidad combinada
-                - La confianza es el porcentaje de la clase predicha
-                
-                #### 📊 Entender las Predicciones
-                
-                **Clase 1: 🟢 Confirmed (Confirmado)**
-                
-                **Significado:**
-                - El modelo tiene alta confianza de que es un exoplaneta real
-                - Señal de tránsito clara y consistente con planeta
-                - Características físicas dentro de rangos esperados
-                
-                **Criterios típicos:**
-                - SNR > 10
-                - Profundidad: 0.01% - 3%
-                - Periodo: >0.5 días
-                - Múltiples tránsitos detectados
-                - KOI score > 0.7 (si disponible)
-                
-                **Interpretación por confianza:**
-                - **90-100%:** Muy alta confianza → Casi seguro que es planeta
-                - **80-90%:** Alta confianza → Muy probable que sea planeta
-                - **70-80%:** Confianza moderada-alta → Candidato fuerte
-                
-                **Acción recomendada:**
-                - ✅ Aceptar como exoplaneta candidato
-                - ✅ Recomendar para observaciones de seguimiento
-                - ✅ Incluir en publicaciones/análisis
-                
-                **Clase 2: 🟡 Candidate (Candidato)**
-                
-                **Significado:**
-                - Señal de tránsito presente pero con incertidumbres
-                - Podría ser planeta pero requiere más validación
-                - Características ambiguas o SNR moderado
-                
-                **Criterios típicos:**
-                - SNR: 5-10 (límite de detección)
-                - Señal periódica pero ruidosa
-                - Pocos tránsitos observados (2-3)
-                - KOI score: 0.4-0.7
-                
-                **Interpretación por confianza:**
-                - **70-90%:** Candidato fuerte → Prioridad para validación
-                - **50-70%:** Candidato moderado → Requiere más datos
-                - **<50%:** Candidato débil → Alto riesgo de falso positivo
-                
-                **Acción recomendada:**
-                - ⚠️ Marcar como candidato (no confirmado)
-                - ⚠️ Solicitar más datos o trimestres adicionales
-                - ⚠️ Aplicar tests de validación adicionales
-                - ⚠️ Buscar espectroscopía de velocidad radial
-                
-                **Clase 3: 🔴 False Positive (Falso Positivo)**
-                
-                **Significado:**
-                - La señal NO es causada por un exoplaneta
-                - Puede ser binaria eclipsante, ruido, o artefacto instrumental
-                
-                **Causas comunes:**
-                - **Binaria eclipsante:** Dos estrellas orbitándose (profundidad >5%)
-                - **Contaminación de fondo:** Estrella cercana contribuye señal
-                - **Variabilidad estelar:** Manchas, pulsaciones
-                - **Ruido instrumental:** Artefactos del detector
-                
-                **Criterios típicos:**
-                - Profundidad > 10% (demasiado grande para planeta)
-                - Forma irregular (no tipo U/V)
-                - Periodo variable
-                - SNR bajo con forma extraña
-                - Eclipse secundario presente (indica binaria)
-                
-                **Interpretación por confianza:**
-                - **90-100%:** Muy seguro que NO es planeta
-                - **70-90%:** Probable falso positivo
-                - **50-70%:** Posible falso positivo (revisar manualmente)
-                
-                **Acción recomendada:**
-                - ❌ Descartar como exoplaneta
-                - ❌ Investigar causa (binaria, contaminación)
-                - ❌ Eliminar de catálogos de candidatos
-                
-                #### 📈 Interpretar Métricas Clave
-                
-                **1. Confianza (Confidence):**
-                
-                La confianza indica qué tan seguro está el modelo de su predicción.
-                
-                **Fórmula:** Confidence = max(P_confirmed, P_candidate, P_false_positive)
-                
-                **Rangos:**
-                - **>90%:** Predicción muy confiable
-                - **70-90%:** Predicción confiable
-                - **50-70%:** Predicción incierta (zona gris)
-                - **<50%:** Modelo inseguro (requiere revisión humana)
-                
-                **Ejemplo:**
-                ```
-                Probabilidades:
-                - Confirmed: 0.82 (82%)
-                - Candidate: 0.12 (12%)
-                - False Positive: 0.06 (6%)
-                
-                → Predicción: Confirmed
-                → Confianza: 82%
-                ```
-                
-                **2. SNR (Signal-to-Noise Ratio):**
-                
-                Mide la calidad de la señal de tránsito vs. ruido.
-                
-                **Interpretación:**
-                - **>15:** Excelente - Detección inequívoca
-                - **10-15:** Muy buena - Alta confianza
-                - **7-10:** Buena - Detección confiable
-                - **5-7:** Marginal - Requiere validación
-                - **<5:** Mala - Probablemente ruido
-                
-                **Impacto en clasificación:**
-                - SNR alto → modelo tiende a "Confirmed"
-                - SNR bajo → modelo tiende a "Candidate" o "False Positive"
-                
-                **3. Profundidad del Tránsito (Depth):**
-                
-                Fracción de luz bloqueada por el planeta.
-                
-                **Rangos esperados:**
-                - **0.01-0.1%:** Planetas tipo Tierra/SuperTierra
-                - **0.1-1%:** Neptunos, Jupiteres
-                - **1-3%:** Jupiteres muy grandes
-                - **>5%:** Sospechoso - probablemente binaria eclipsante
-                - **>10%:** Casi seguro falso positivo (binaria)
-                
-                **Uso en clasificación:**
-                - Profundidad física → modelo valida tamaño del planeta
-                - Profundidad extrema → indicador de falso positivo
-                
-                **4. Periodo Orbital (Period):**
-                
-                Tiempo entre tránsitos sucesivos.
-                
-                **Rangos físicos:**
-                - **<0.5 días:** Muy raro - planetas ultra-calientes
-                - **0.5-10 días:** Común - Jupiteres calientes, planetas cercanos
-                - **10-100 días:** Común - Planetas templados
-                - **100-400 días:** Zona habitable (estrellas tipo solar)
-                - **>400 días:** Difícil de detectar (pocos tránsitos)
-                
-                **5. KOI Score (si disponible):**
-                
-                Score asignado por pipeline de Kepler (0-1).
-                
-                **Interpretación:**
-                - **>0.9:** Muy alta probabilidad de planeta
-                - **0.7-0.9:** Alta probabilidad
-                - **0.5-0.7:** Probabilidad moderada
-                - **<0.5:** Baja probabilidad (probablemente FP)
-                
-                #### 🔍 Feature Importance (Importancia de Características)
-                
-                ExoHunter muestra qué features influyeron más en la decisión.
-                
-                **Features principales:**
-                
-                1. **koi_score (35-40%):** Score de confianza de Kepler/TESS
-                   - Si está alto, influye fuertemente hacia "Confirmed"
-                
-                2. **koi_model_snr (20-25%):** Signal-to-Noise Ratio
-                   - SNR alto → "Confirmed", SNR bajo → "False Positive"
-                
-                3. **koi_prad (10-15%):** Radio del planeta
-                   - Valida si el tamaño es consistente con planeta
-                
-                4. **koi_period (10-15%):** Periodo orbital
-                   - Periodos raros pueden bajar confianza
-                
-                5. **koi_depth (8-10%):** Profundidad de tránsito
-                   - Profundidad extrema → "False Positive"
-                
-                6. **koi_duration (5-8%):** Duración del tránsito
-                   - Duración consistente con órbita → aumenta confianza
-                
-                **Cómo leer el gráfico:**
-                - Barras verdes (>25%): Features críticas en la decisión
-                - Barras naranjas (15-25%): Features importantes
-                - Barras rojas (<15%): Features secundarias
-                
-                #### ⚠️ Casos Límite y Ambiguos
-                
-                **Caso 1: Confianza baja (<50%)**
-                
-                **Causas:**
-                - Señal muy débil (SNR < 5)
-                - Características contradictorias
-                - Pocos tránsitos observados
-                - Datos de baja calidad
-                
-                **Acción:**
-                - Revisar curva de luz manualmente
-                - Buscar más datos (más trimestres)
-                - Aplicar análisis espectroscópico
-                - No confiar ciegamente en el modelo
-                
-                **Caso 2: "Confirmed" con SNR bajo (<7)**
-                
-                **Interpretación:**
-                - Modelo detecta patrón de tránsito
-                - Pero señal es débil (ruidosa)
-                - Mayor riesgo de falso positivo
-                
-                **Acción:**
-                - Re-clasificar como "Candidate"
-                - Solicitar observaciones adicionales
-                - Verificar con otros métodos (velocidad radial)
-                
-                **Caso 3: "False Positive" con profundidad normal (<3%)**
-                
-                **Posibles razones:**
-                - Periodo irregular (no constante)
-                - Forma de tránsito extraña
-                - Contaminación de estrella cercana
-                - Modelo detectó algo anómalo no visible a ojo
-                
-                **Acción:**
-                - Revisar visualmente la curva de luz
-                - Verificar periodo (debe ser constante)
-                - Buscar eclipse secundario (indica binaria)
-                
-                #### 🎯 Mejores Prácticas de Interpretación
-                
-                **1. No confiar solo en la etiqueta:**
-                - ✅ Revisar también la confianza
-                - ✅ Verificar métricas (SNR, profundidad, periodo)
-                - ✅ Mirar la curva de luz visualmente
-                
-                **2. Usar múltiples indicadores:**
-                - ✅ Confianza >80% + SNR >10 → muy confiable
-                - ✅ Confianza 50-80% → revisar features
-                - ✅ Profundidad >5% → sospechoso sin importar confianza
-                
-                **3. Validación cruzada:**
-                - ✅ Comparar con catálogos oficiales (si es KOI/TOI conocido)
-                - ✅ Verificar con otros modelos (Robovetter de Kepler)
-                - ✅ Buscar literatura publicada sobre el objeto
-                
-                **4. Contexto astrofísico:**
-                - ✅ Periodo en zona habitable → requiere SNR más alto
-                - ✅ Radio < 1.5 R⊕ → difícil de detectar, mayor incertidumbre
-                - ✅ Estrella pequeña (enana M) → tránsitos más profundos
-                
-                #### 🧠 Limitaciones del Modelo
-                
-                **Qué hace bien el modelo:**
-                ✅ Detectar tránsitos periódicos claros (SNR >7)
-                ✅ Distinguir planetas de binarias (>90% precisión)
-                ✅ Clasificar KOIs de Kepler (entrenado en DR25)
-                ✅ Generalizar a TESS (arquitectura similar)
-                
-                **Limitaciones conocidas:**
-                ❌ SNR <5: Tasa de falsos positivos aumenta >30%
-                ❌ Pocos tránsitos (1-2): Puede confundir con ruido
-                ❌ Datos no-Kepler/TESS: Puede tener menor precisión
-                ❌ Sistemas complejos: Tránsitos múltiples pueden confundir
-                
-                **Cuándo desconfiar del modelo:**
-                - ⚠️ Confianza <60%
-                - ⚠️ SNR <5
-                - ⚠️ Solo 1-2 tránsitos observados
-                - ⚠️ Datos de fuente desconocida
-                - ⚠️ Características físicas extremas
-                
-                #### 📝 Reporte de Resultados
-                
-                **Al reportar un exoplaneta candidato:**
-                
-                **Incluir:**
-                1. Predicción del modelo (Confirmed/Candidate/FP)
-                2. Confianza (%)
-                3. Métricas clave (SNR, periodo, profundidad)
-                4. Número de tránsitos observados
-                5. Fuente de datos (Kepler Q1-Q17, TESS Sector X)
-                6. Feature importance (qué influyó en decisión)
-                
-                **Ejemplo de reporte:**
-                ```
-                Objetivo: KOI-752.01 (Kepler-62e)
-                Predicción: CONFIRMED
-                Confianza: 94.2%
-                
-                Métricas:
-                - SNR: 12.8
-                - Periodo: 122.38 días
-                - Profundidad: 0.041%
-                - Duración: 5.2 horas
-                - Radio estimado: 1.61 R⊕
-                
-                Features importantes:
-                - koi_score: 0.969 (38% importancia)
-                - SNR: 12.8 (24% importancia)
-                
-                Observaciones: 4 tránsitos detectados en Q1-Q17
-                Conclusión: Candidato muy fuerte, consistente con
-                            súper-Tierra en zona habitable
-                ```
-                
-                #### 🚀 Siguientes Pasos Después de Clasificación
-                
-                **Si es "Confirmed" (>80% confianza):**
-                1. ✅ Comparar con catálogo oficial NASA
-                2. ✅ Buscar observaciones de velocidad radial
-                3. ✅ Calcular características físicas (masa, densidad)
-                4. ✅ Evaluar habitabilidad (si está en zona templada)
-                
-                **Si es "Candidate" (50-80% confianza):**
-                1. ⚠️ Descargar más datos (trimestres adicionales)
-                2. ⚠️ Aplicar tests estadísticos (odd-even, secondary eclipse)
-                3. ⚠️ Re-analizar con parámetros ajustados
-                4. ⚠️ Solicitar tiempo de telescopio para seguimiento
-                
-                **Si es "False Positive" (>70% confianza):**
-                1. ❌ Descartar como exoplaneta
-                2. 🔍 Investigar causa (binaria, contaminación)
-                3. 🔍 Verificar con imágenes de alta resolución
-                4. 🔍 Si era KOI conocido, reportar disposición incorrecta
-                
-                ---
-                
-                **Recursos adicionales:**
-                - Para entender la física detrás de las métricas, lee "🔬 Entender las Curvas de Luz"
-                - Para mejorar tus datos de entrada, consulta "📄 Formatos de Archivo"
-                - Para casos prácticos paso a paso, ve a "🚀 Guía de Uso Completa"
-                """)
-            
-            st.markdown("---")
-            
             # Optional inputs
             st.markdown("**Optional parameters**")
             
@@ -2489,27 +992,1512 @@ def main():
             )
             
             st.markdown("---")
+            
+            # Información del sistema
+            st.markdown("### 🔧 Estado del Sistema")
+            if api_status:
+                st.success("✅ API conectada")
+            else:
+                st.error("❌ API desconectada")
+            
+            # Useful Links Section - Enlaces Útiles
+            st.markdown("### 📚 Enlaces Útiles")
         
-        # Parámetros avanzados
-        with st.expander("Parámetros Avanzados"):
-            search_period_min = st.number_input("Periodo mínimo (días)", value=0.5, min_value=0.1, max_value=100.0)
-            search_period_max = st.number_input("Periodo máximo (días)", value=50.0, min_value=1.0, max_value=1000.0)
-            detection_threshold = st.slider("Umbral de detección", 0.1, 0.9, 0.5, 0.1)
-        
-        st.markdown("---")
-        
-        # Información del sistema
-        st.markdown("### 🔧 Estado del Sistema")
-        if api_status:
-            st.success("✅ API conectada")
-        else:
-            st.error("❌ API desconectada")
-        
-        # Enlaces útiles
-        st.markdown("### 📚 Enlaces Útiles")
-        st.markdown("- [¿Cómo interpretar?](#interpretacion)")
-        st.markdown("- [Datos de ejemplo](data/synthetic_demo/)")
-        st.markdown("- [Documentación](README.md)")
+        # Selector de página de recursos
+            resource_page = st.selectbox(
+            "Selecciona un recurso para más información:",
+            [
+                "🏠 Inicio - Información General",
+                "🔍 ¿Qué son KOI/TOI?",
+                "🌐 NASA Exoplanet Archive",
+                "📄 Formatos de Archivo",
+                "📊 Datos de Ejemplo",
+                "🚀 Guía de Uso Completa",
+                "📖 Tutoriales y Recursos Externos",
+                "🔬 Entender las Curvas de Luz",
+                "🎯 Interpretar Resultados de IA"
+            ],
+            key="resource_selector"
+            )
+            
+            # Mostrar la página seleccionada
+            st.markdown("---")
+            
+            if resource_page == "🏠 Inicio - Información General":
+            st.markdown("""
+            ### 🌌 Bienvenido a ExoHunter
+            
+            **ExoHunter** es una herramienta de inteligencia artificial diseñada para detectar exoplanetas 
+            mediante el análisis de curvas de luz estelares. Utiliza modelos de Deep Learning entrenados 
+            con datos de las misiones Kepler y TESS de la NASA.
+            
+            #### 📋 Recursos Disponibles:
+            
+            **Para empezar:**
+            - **¿Qué son KOI/TOI?** - Aprende sobre los catálogos de candidatos a exoplanetas
+            - **Guía de Uso Completa** - Tutorial paso a paso para usar ExoHunter
+            
+            **Datos y formatos:**
+            - **NASA Exoplanet Archive** - Cómo descargar datos oficiales de la NASA
+            - **Formatos de Archivo** - Requisitos para CSV y NPZ
+            - **Datos de Ejemplo** - Curvas de luz listas para probar
+            
+            **Análisis avanzado:**
+            - **Entender las Curvas de Luz** - Fundamentos de fotometría estelar
+            - **Interpretar Resultados de IA** - Cómo leer las métricas y predicciones
+            - **Tutoriales y Recursos Externos** - Enlaces a documentación científica
+            
+            #### 🎯 Inicio Rápido:
+            1. Selecciona "Datos de Ejemplo" arriba para ver curvas de luz disponibles
+            2. Descarga un archivo de ejemplo
+            3. Súbelo usando "Upload file"
+            4. Haz clic en "🚀 Classify"
+            
+            ¡Comienza tu búsqueda de exoplanetas! 🪐✨
+            """)
+            
+            elif resource_page == "🔍 ¿Qué son KOI/TOI?":
+            st.markdown("""
+            ### 🔍 Identificadores KOI y TOI
+            
+            **KOI (Kepler Objects of Interest)** y **TOI (TESS Objects of Interest)** son catálogos de candidatos 
+            a exoplanetas detectados por las misiones espaciales Kepler y TESS de la NASA.
+            
+            #### 📋 ¿Qué significan estos identificadores?
+            
+            **KOI - Kepler Objects of Interest:**
+            - Candidatos detectados por la misión Kepler (2009-2018)
+            - Formato: `K` + número de 5 dígitos + `.` + número de 2 dígitos
+            - Ejemplo: `K00752.01` corresponde al primer planeta del sistema 752
+            - Más de 10,000 KOIs catalogados
+            
+            **TOI - TESS Objects of Interest:**
+            - Candidatos detectados por la misión TESS (2018-presente)
+            - Formato: `TOI-` + número + letra opcional
+            - Ejemplo: `TOI-700 d` es el cuarto planeta del sistema 700
+            - Catálogo actualizado semanalmente
+            
+            #### ⭐ Ejemplos famosos:
+            
+            - **K00752.01 (Kepler-186f):** Primer exoplaneta del tamaño de la Tierra en zona habitable
+            - **K00755.01 (Kepler-22b):** Primer planeta confirmado de Kepler en zona habitable
+            - **TOI-700 d:** Exoplaneta del tamaño de la Tierra descubierto por TESS en 2020
+            - **K00001.01:** El primer candidato catalogado por Kepler
+            
+            #### 🔎 ¿Cómo encontrar identificadores?
+            
+            1. **Visita el NASA Exoplanet Archive:**
+               - URL: [https://exoplanetarchive.ipac.caltech.edu/](https://exoplanetarchive.ipac.caltech.edu/)
+            
+            2. **Navega a las tablas de datos:**
+               - "Confirmed Planets" para exoplanetas verificados
+               - "KOI Table" para candidatos de Kepler
+               - "TOI and CTOIs" para candidatos de TESS
+            
+            3. **Busca por características:**
+               - Nombre del planeta o estrella anfitriona
+               - Rango de tamaños, periodos o temperaturas
+               - Zona habitable, tipo espectral, etc.
+            
+            4. **Identifica el código:**
+               - Aparece en columna "KOI Name" o "TOI" 
+               - También disponible: RA/Dec, magnitud, estado de confirmación
+            
+            #### 📊 Estadísticas actuales:
+            
+            - **Kepler:** Monitoreó ~150,000 estrellas durante 9 años
+            - **TESS:** Monitorea ~200,000 estrellas, misión en curso
+            - **KOIs totales:** ~10,000 candidatos
+            - **TOIs totales:** ~7,000+ candidatos (creciendo)
+            - **Exoplanetas confirmados:** ~5,500 (de todas las misiones)
+            
+            #### 💡 Nota sobre estados de confirmación:
+            
+            - **Candidate:** Señal de tránsito detectada, pendiente de verificación
+            - **Confirmed:** Planeta confirmado por observaciones adicionales
+            - **False Positive:** Señal causada por otro fenómeno (binarias, ruido)
+            """)
+            
+            elif resource_page == "🌐 NASA Exoplanet Archive":
+            st.markdown("""
+            ### 🌐 NASA Exoplanet Archive
+            
+            El **NASA Exoplanet Archive** es la fuente oficial y centralizada de datos de exoplanetas confirmados 
+            y candidatos. Es mantenido por el Instituto de Tecnología de California (Caltech) en colaboración con la NASA.
+            
+            #### 🔗 Acceso al portal:
+            
+            **URL principal:** [https://exoplanetarchive.ipac.caltech.edu/](https://exoplanetarchive.ipac.caltech.edu/)
+            
+            #### 📥 Pasos para descargar curvas de luz:
+            
+            **1. Selecciona el tipo de misión:**
+            
+            - **Kepler:** 
+              - Misión original (2009-2013)
+              - Misión extendida K2 (2014-2018)
+              - Mejor para exoplanetas pequeños y periodos largos
+              
+            - **TESS:** 
+              - Misión actual (2018-presente)
+              - Cubre todo el cielo
+              - Ideal para planetas cercanos y brillantes
+            
+            **2. Accede a las curvas de luz:**
+            
+            **Opción A - Desde el Archive:**
+            - Ve a "Data" → "Light Curves"
+            - Busca por KOI/TOI o coordenadas celestes (RA/Dec)
+            - Filtra por calidad, cadencia temporal, trimestre
+            
+            **Opción B - MAST Archive (para Kepler/TESS):**
+            - URL: [https://mast.stsci.edu/portal/Mashup/Clients/Mast/Portal.html](https://mast.stsci.edu/portal/Mashup/Clients/Mast/Portal.html)
+            - Más opciones de descarga bulk
+            - Incluye datos calibrados y sin calibrar
+            
+            #### 📊 Formatos de descarga disponibles:
+            
+            **FITS (Flexible Image Transport System):**
+            - Formato estándar astronómico
+            - Contiene metadata completa
+            - Requiere `astropy` o similar para leer
+            - Mejor para análisis científico avanzado
+            
+            **CSV (Comma-Separated Values):**
+            - Formato tabular simple
+            - Compatible con Excel, Python pandas
+            - Ideal para ExoHunter
+            - Fácil de editar y procesar
+            
+            **ASCII (texto plano):**
+            - Columnas separadas por espacios o tabs
+            - Ligero y universal
+            - Puede requerir conversión a CSV
+            
+            #### 📚 Datasets recomendados:
+            
+            **Para principiantes:**
+            - **DR25 KOI Table:** Catálogo final de Kepler (~10,000 objetos)
+            - **TOI Catalog:** Candidatos de TESS (actualizado semanalmente)
+            - **Confirmed Planets:** Solo exoplanetas verificados (~5,500)
+            
+            **Para investigación avanzada:**
+            - **Stellar Parameters:** Propiedades de las estrellas anfitrionas
+            - **Composite Planet Data:** Parámetros combinados de múltiples fuentes
+            - **Mission Timeseries:** Series temporales completas de fotometría
+            
+            #### 🔧 Herramientas útiles del Archive:
+            
+            - **TAP Service:** Consultas SQL a la base de datos
+            - **API REST:** Acceso programático desde Python/R
+            - **ExoFOP:** Seguimiento de planetas en proceso de confirmación
+            - **Periodogram Service:** Detección automática de periodos
+            
+            #### 💡 Consejos para descargar:
+            
+            1. **Registra una cuenta** (gratis) para descargas más rápidas
+            2. **Verifica la calidad** de los datos (flags de calidad disponibles)
+            3. **Descarga metadatos** junto con las curvas de luz
+            4. **Usa filtros temporales** para reducir tamaño de archivos
+            5. **Consulta la documentación** de cada dataset antes de usar
+            
+            #### 🌟 Alternativas y recursos adicionales:
+            
+            - **Lightkurve:** Librería Python para trabajar con Kepler/TESS
+            - **ExoFOP-TESS:** Portal de seguimiento de TOIs
+            - **Exoplanet.eu:** Base de datos europea de exoplanetas
+            """)
+            
+            elif resource_page == "📄 Formatos de Archivo":
+            st.markdown("""
+            ### 📄 Formatos de Archivo Soportados
+            
+            ExoHunter acepta curvas de luz en dos formatos principales: **CSV** (recomendado) y **NPZ** (NumPy).
+            
+            #### ✅ CSV (Comma-Separated Values) - Recomendado
+            
+            **Formato requerido:**
+            ```csv
+            time,flux
+            0.0,1.0023
+            0.02,0.9987
+            0.04,1.0012
+            0.06,0.9995
+            ...
+            ```
+            
+            **Requisitos obligatorios:**
+            
+            ✔️ **Columnas:** Debe contener exactamente `time` y `flux` (nombres en minúsculas)
+            
+            ✔️ **Separador:** Coma (`,`) - no usar punto y coma (`;`) o tabuladores
+            
+            ✔️ **Encabezado:** Primera fila debe ser `time,flux`
+            
+            ✔️ **Datos numéricos:** Solo valores numéricos válidos (float o int)
+            
+            ✔️ **Sin valores nulos:** No se permiten `NaN`, `NULL`, `NA` o celdas vacías
+            
+            ✔️ **Cantidad mínima:** Al menos 10 puntos de datos (recomendado: 100+)
+            
+            ✔️ **Tamaño máximo:** 25 MB por archivo
+            
+            **Unidades recomendadas:**
+            - **Time:** Días desde inicio de observación (BJD, HJD, o relativo)
+            - **Flux:** Normalizado (mediana ≈ 1.0) o sin normalizar (lo haremos nosotros)
+            
+            **Ejemplo avanzado con comentarios:**
+            ```csv
+            # Kepler-62e light curve
+            # KOI: K00752.01
+            # Source: NASA Exoplanet Archive
+            time,flux
+            120.5,1.0012
+            120.52,0.9988
+            120.54,1.0005
+            ```
+            *Nota: Las líneas que comienzan con `#` son ignoradas automáticamente*
+            
+            #### 📦 NPZ (NumPy Archive)
+            
+            **Formato binario comprimido de NumPy, ideal para datasets grandes.**
+            
+            **Cómo crear un archivo NPZ:**
+            ```python
+            import numpy as np
+            
+            # Tus datos
+            time = np.array([0.0, 0.02, 0.04, ...])
+            flux = np.array([1.002, 0.998, 1.001, ...])
+            
+            # Guardar en NPZ
+            np.savez('mi_curva_luz.npz', 
+                     time=time, 
+                     flux=flux)
+            ```
+            
+            **Cómo leer un archivo NPZ:**
+            ```python
+            import numpy as np
+            
+            # Cargar
+            data = np.load('mi_curva_luz.npz')
+            time = data['time']
+            flux = data['flux']
+            
+            print(f"Puntos: {len(time)}")
+            print(f"Rango tiempo: {time[0]:.2f} - {time[-1]:.2f} días")
+            ```
+            
+            **Requisitos NPZ:**
+            
+            ✔️ **Arrays requeridos:** `time` y `flux` (nombres exactos)
+            
+            ✔️ **Tipos de datos:** `float32` o `float64` (no enteros)
+            
+            ✔️ **Dimensiones:** Arrays 1D (vectores)
+            
+            ✔️ **Longitud:** Mínimo 10 elementos por array
+            
+            ✔️ **Coherencia:** `time` y `flux` deben tener la misma longitud
+            
+            #### 🔧 Consejos de formato y calidad:
+            
+            **Preparación de datos:**
+            
+            1. **Tiempo continuo:** Asegúrate que el tiempo sea monotónicamente creciente
+            2. **Sin duplicados:** Elimina puntos con el mismo timestamp
+            3. **Limpieza de outliers:** Remueve valores extremos >5σ (opcional, lo hacemos nosotros)
+            4. **Normalización:** Si el flujo promedio no está cerca de 1.0, normalízalo dividiendo por la mediana
+            
+            **Detección de problemas comunes:**
+            
+            ❌ **Error: "CSV must have time and flux columns"**
+            - Revisa que los nombres sean exactamente `time` y `flux`
+            - Verifica que no haya espacios extra: `time,flux` (no `time , flux`)
+            
+            ❌ **Error: "File too large"**
+            - Reduce la cadencia temporal (e.g., 1 punto cada 30 min en vez de 1 min)
+            - Divide en múltiples archivos si es muy largo
+            
+            ❌ **Error: "Invalid numeric values"**
+            - Busca y elimina filas con texto o celdas vacías
+            - Reemplaza NaN con interpolación o elimina esas filas
+            
+            #### 📐 Ejemplo de preprocesamiento en Python:
+            
+            ```python
+            import pandas as pd
+            import numpy as np
+            
+            # Leer datos crudos
+            df = pd.read_csv('raw_data.csv')
+            
+            # Renombrar columnas si es necesario
+            df.columns = ['time', 'flux']
+            
+            # Eliminar NaN
+            df = df.dropna()
+            
+            # Normalizar por mediana
+            df['flux'] = df['flux'] / df['flux'].median()
+            
+            # Eliminar outliers (>5 sigma)
+            sigma = df['flux'].std()
+            mean = df['flux'].mean()
+            df = df[np.abs(df['flux'] - mean) < 5*sigma]
+            
+            # Guardar limpio
+            df.to_csv('clean_lightcurve.csv', index=False)
+            ```
+            
+            #### ✨ Formato ideal para ExoHunter:
+            
+            - **Cadencia:** 30 minutos (Kepler long cadence) o similar
+            - **Duración:** Al menos 10-30 días de observación
+            - **Cobertura:** Mínimo 3-5 tránsitos completos para detección confiable
+            - **SNR:** Signal-to-Noise Ratio > 5 (preferible > 10)
+            """)
+            
+            elif resource_page == "📊 Datos de Ejemplo":
+            st.markdown("""
+            ### 📊 Datos de Ejemplo Disponibles
+            
+            ExoHunter incluye datasets de demostración listos para usar. Estos archivos te permiten probar 
+            la aplicación sin necesidad de descargar datos de la NASA.
+            
+            #### 🧪 1. Curvas Sintéticas (`data/synthetic_demo/`)
+            
+            **Con tránsitos planetarios:**
+            
+            - **Archivos:** `transit_000.csv` a `transit_014.csv` (15 archivos)
+            - **Descripción:** Señales artificiales generadas con tránsitos planetarios simulados
+            - **Características:**
+              - Profundidades de tránsito: 0.5% a 3.0% (típico de exoplanetas)
+              - Periodos orbitales: 1 a 30 días
+              - SNR (Signal-to-Noise Ratio): 5 a 20
+              - Ruido instrumental realista añadido
+            
+            **Casos de uso:**
+            - `transit_005.csv` - Tránsito fuerte (SNR alto, fácil detección)
+            - `transit_012.csv` - Tránsito débil (señal sutil, caso difícil)
+            - `transit_001.csv` - Periodo corto (planeta cercano a estrella)
+            
+            **Sin tránsitos (controles negativos):**
+            
+            - **Archivos:** `no_transit_010.csv` a `no_transit_029.csv` (20 archivos)
+            - **Descripción:** Curvas de luz estelares sin planetas detectables
+            - **Contienen:**
+              - Solo ruido instrumental
+              - Variabilidad estelar natural
+              - Útiles para validar tasa de falsos positivos del modelo
+            
+            #### 🛰️ 2. Curvas Reales de Kepler (`data/kepler_lightcurves/`)
+            
+            **Exoplanetas confirmados:**
+            
+            - **K00752.01 (Kepler-62e):**
+              - Supertiera en zona habitable
+              - Periodo: 122.4 días
+              - Radio: 1.61 R⊕
+              - Ideal para demostrar detección en zona habitable
+            
+            - **K00755.01 (Kepler-22b):**
+              - Primer planeta de Kepler en zona habitable
+              - Periodo: 289.9 días
+              - Radio: 2.4 R⊕
+              - Ejemplo de mini-Neptuno templado
+            
+            - **K00752.02 (Kepler-62f):**
+              - Segundo planeta en zona habitable del sistema
+              - Periodo: 267.3 días
+              - Candidato a mundo oceánico
+            
+            **Casos especiales:**
+            
+            - **K00114.01 (Falso positivo):**
+              - Binaria eclipsante confundida con planeta
+              - Ejemplo de señal que el modelo debe rechazar
+              - Profundidad de eclipse: ~30% (demasiado grande para planeta)
+            
+            - **K00753.01 (Candidato sin confirmar):**
+              - KOI con señal de tránsito pero sin confirmación
+              - SNR marginal
+              - Útil para evaluar límites de detección
+            
+            - **K00777.01, K00780.02 (Otros candidatos):**
+              - Varios estados de confirmación
+              - Diferentes características orbitales
+            
+            #### 📋 3. Catálogos NASA (`data/nasa_kepler/`)
+            
+            **Tablas de KOIs:**
+            
+            - **`kepler_kois_labeled.csv`:**
+              - Más de 10,000 KOIs con etiquetas de clasificación
+              - Columnas: koi_id, koi_disposition, koi_score, koi_period, etc.
+              - Ideal para entrenamiento de modelos propios
+            
+            - **`kepler_kois_processed.csv`:**
+              - Datos preprocesados y normalizados
+              - Features extraídas listas para ML
+              - Incluye: SNR, profundidad, duración de tránsito
+            
+            - **`kepler_kois_compact.csv`:**
+              - Versión reducida con solo features esenciales
+              - Más rápido para cargar y explorar
+            
+            #### 📥 Cómo usar los datos de ejemplo:
+            
+            **Método 1 - Descarga directa:**
+            1. Navega a la carpeta correspondiente en el repositorio
+            2. Haz clic en el archivo `.csv` deseado
+            3. Click en "Raw" o "Download"
+            4. Guarda el archivo en tu computadora
+            5. Súbelo usando el botón "Upload file" en ExoHunter
+            6. Click en "🚀 Classify" para analizar
+            
+            **Método 2 - Desde terminal (si tienes acceso al repo):**
+            ```bash
+            # Copiar archivo de ejemplo
+            cp data/synthetic_demo/transit_005.csv ~/Downloads/
+            
+            # O usar directamente en Python
+            import pandas as pd
+            df = pd.read_csv('data/synthetic_demo/transit_005.csv')
+            ```
+            
+            #### 🎯 Casos de prueba recomendados:
+            
+            **Para principiantes:**
+            1. **Tránsito obvio:** `transit_005.csv` → Debería detectar "Confirmed" con alta confianza
+            2. **Sin tránsito:** `no_transit_015.csv` → Debería detectar "False Positive" o "No Transit"
+            3. **Planeta real:** `K00752.01_confirmed.csv` → "Confirmed" (Kepler-62e)
+            
+            **Para casos intermedios:**
+            1. **Tránsito débil:** `transit_012.csv` → Desafío para el modelo
+            2. **Binaria:** `K00114.01_false_positive.csv` → Debe rechazar
+            3. **Candidato dudoso:** `K00753.01_candidate.csv` → "Candidate" con confianza media
+            
+            **Para validación avanzada:**
+            1. Compare predicciones de ExoHunter con etiquetas reales en `kepler_kois_labeled.csv`
+            2. Pruebe archivos con diferentes SNRs para encontrar límite de detección
+            3. Analice curvas de múltiples planetas en un mismo sistema (K00752.01, K00752.02)
+            
+            #### 📊 Estadísticas de los datasets:
+            
+            - **Curvas sintéticas:** 35 archivos (15 con tránsito, 20 sin tránsito)
+            - **Curvas reales:** 8 archivos de Kepler (4 confirmados, 4 candidatos/FP)
+            - **Catálogos:** 10,000+ KOIs con metadatos completos
+            - **Tamaño total:** ~50 MB (fácil de descargar)
+            
+            #### 💡 Tip: Interpretación esperada
+            
+            Si el modelo funciona correctamente:
+            - ✅ Archivos `transit_*.csv` → "Confirmed" o "Candidate" (>70% confianza)
+            - ✅ Archivos `no_transit_*.csv` → "False Positive" (>70% confianza)
+            - ✅ `K00752.01` (Kepler-62e) → "Confirmed" (>85% confianza)
+            - ✅ `K00114.01` (binaria) → "False Positive" (>80% confianza)
+            """)
+            
+            elif resource_page == "🚀 Guía de Uso Completa":
+            st.markdown("""
+            ### 🚀 Guía de Uso Completa de ExoHunter
+            
+            Esta guía te lleva paso a paso desde la obtención de datos hasta la interpretación de resultados.
+            
+            #### 📋 Paso 1: Preparar Datos
+            
+            **Opción A - Usar datos de ejemplo:**
+            - Navega a la sección "📊 Datos de Ejemplo" arriba
+            - Descarga un archivo de prueba (e.g., `transit_005.csv`)
+            - Guárdalo en tu computadora
+            
+            **Opción B - Obtener datos de la NASA:**
+            1. Ve al [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/)
+            2. Busca un KOI/TOI de interés
+            3. Descarga la curva de luz en formato CSV
+            4. Verifica que tenga columnas `time` y `flux`
+            
+            **Opción C - Usar tus propios datos:**
+            - Asegúrate de tener formato CSV con `time,flux`
+            - Normaliza el flujo (mediana ≈ 1.0)
+            - Verifica que no haya valores NaN o nulos
+            
+            #### 📁 Paso 2: Cargar Datos en ExoHunter
+            
+            1. **Selecciona método de entrada:**
+               - "Upload file" → Para archivos CSV/NPZ
+               - "KOI/TOI identifier" → *Próximamente disponible*
+            
+            2. **Sube tu archivo:**
+               - Click en "Browse files"
+               - Selecciona tu archivo `.csv` o `.npz`
+               - Espera mensaje "✅ CSV loaded successfully"
+            
+            3. **Verifica la vista previa:**
+               - Revisa el gráfico en panel derecho
+               - Asegúrate que los datos se vean correctos
+               - Si hay problemas, revisa el formato del archivo
+            
+            #### ⚙️ Paso 3: Configurar Parámetros (Opcional)
+            
+            **Parámetros básicos:**
+            
+            - **Periodo orbital (días):**
+              - Si conoces el periodo, ingrésalo aquí
+              - Mejora la precisión de detección
+              - Deja en 0 para estimación automática
+            
+            - **Auto-estimate:**
+              - ✅ Marcado: El modelo estima el periodo automáticamente
+              - ❌ Desmarcado: Usa el periodo que ingresaste
+            
+            **Características físicas avanzadas** (expandir "⚙️ Physical features"):
+            
+            - **Transit duration (horas):** Duración del tránsito si se conoce
+            - **Transit depth (ppm):** Profundidad del tránsito en partes por millón
+            - **Planet radius (R⊕):** Radio del planeta en radios terrestres
+            
+            *Nota: Estos parámetros son opcionales. El modelo funciona bien sin ellos.*
+            
+            #### 🚀 Paso 4: Ejecutar Clasificación
+            
+            1. **Click en botón "🚀 Classify"**
+            2. **Espera el análisis** (10-30 segundos):
+               - Preprocesamiento de datos
+               - Extracción de features
+               - Predicción con modelo CNN
+               - Validación con RandomForest
+               - Cálculo de métricas
+            
+            3. **Observa la barra de progreso:**
+               - "🔬 Analyzing with AI models..."
+               - Indicador de procesamiento
+            
+            #### 📊 Paso 5: Interpretar Resultados
+            
+            **Panel de resultados muestra:**
+            
+            **A) Predicción principal:**
+            - 🟢 **Confirmed:** Exoplaneta confirmado (alta confianza)
+            - 🟡 **Candidate:** Candidato a exoplaneta (confianza media)
+            - 🔴 **False Positive:** Señal espuria, no es planeta
+            
+            **B) Confianza del modelo:**
+            - 90-100%: Muy alta confianza
+            - 70-90%: Alta confianza
+            - 50-70%: Confianza moderada
+            - <50%: Baja confianza (resultado incierto)
+            
+            **C) Métricas de detección:**
+            - **SNR (Signal-to-Noise Ratio):** Relación señal/ruido
+              - >10: Excelente detección
+              - 7-10: Buena detección
+              - <7: Detección marginal
+            
+            - **Period (días):** Periodo orbital estimado
+            - **Depth (%):** Profundidad del tránsito
+            - **Duration (horas):** Duración del tránsito
+            
+            **D) Visualizaciones:**
+            - **Curva de luz:** Con tránsitos marcados en rojo
+            - **Curva plegada:** Datos apilados por fase orbital
+            - **Importancia de features:** Qué características influyeron más
+            
+            #### ✅ Paso 6: Validar y Exportar
+            
+            **Validación de resultados:**
+            1. Revisa si los tránsitos marcados son reales
+            2. Verifica que el periodo sea físicamente razonable (>0.5 días)
+            3. Compara profundidad con tamaño esperado de planeta
+            4. Si hay duda, consulta la sección "🎯 Interpretar Resultados de IA"
+            
+            **Exportar reporte** *(próximamente)*:
+            - Click en "📄 Generate PDF Report"
+            - Descarga reporte con todos los análisis
+            - Incluye gráficos, métricas y conclusiones
+            
+            #### 🎯 Consejos Pro para Mejores Resultados
+            
+            **Optimiza tus datos:**
+            - ✅ Usa datos de alta cadencia (1-30 min entre puntos)
+            - ✅ Incluye al menos 10-30 días de observación
+            - ✅ Asegúrate de capturar 3+ tránsitos completos
+            - ✅ Normaliza por mediana antes de subir
+            
+            **Interpreta con cuidado:**
+            - ⚠️ SNR < 7: Señal débil, posible falso positivo
+            - ⚠️ Profundidad > 10%: Probablemente no es un planeta (binaria)
+            - ⚠️ Periodo < 0.5 días: Poco probable, revisa datos
+            - ⚠️ Solo 1-2 tránsitos: Insuficiente para confirmar
+            
+            **Solución de problemas:**
+            
+            ❌ **"No se detecta tránsito":**
+            1. Verifica formato del archivo (time, flux)
+            2. Revisa que los datos estén normalizados
+            3. Intenta con un archivo de ejemplo primero
+            4. Consulta sección "📄 Formatos de Archivo"
+            
+            ❌ **"Confianza muy baja (<50%)":**
+            1. Puede ser una señal ambigua
+            2. Revisa el SNR (si es <5, señal muy débil)
+            3. Compara con curvas de ejemplo
+            4. Considera descargar más datos (más días de observación)
+            
+            ❌ **"Error de conexión con API":**
+            1. Verifica que el backend esté corriendo
+            2. Inicia API con: `python api/main.py`
+            3. Espera mensaje "✅ Modelos cargados exitosamente"
+            
+            #### 🌟 Flujo de Trabajo Recomendado
+            
+            **Para principiantes:**
+            1. Usa `transit_005.csv` (tránsito claro)
+            2. No agregues parámetros opcionales
+            3. Click "🚀 Classify"
+            4. Espera resultado "Confirmed" con >80% confianza
+            
+            **Para usuarios intermedios:**
+            1. Descarga KOI real de la NASA
+            2. Ingresa periodo conocido (si lo tienes)
+            3. Analiza con ExoHunter
+            4. Compara resultado con disposición oficial del KOI
+            
+            **Para investigación avanzada:**
+            1. Usa `kepler_kois_labeled.csv` (1000+ objetos)
+            2. Itera sobre múltiples KOIs
+            3. Compara predicciones con labels reales
+            4. Calcula precisión, recall, F1-score del modelo
+            
+            #### 📚 Próximos Pasos
+            
+            Después de dominar el uso básico:
+            - Lee "🔬 Entender las Curvas de Luz" para fundamentos de fotometría
+            - Consulta "🎯 Interpretar Resultados de IA" para análisis profundo
+            - Explora "📖 Tutoriales y Recursos Externos" para literatura científica
+            """)
+            
+            elif resource_page == "📖 Tutoriales y Recursos Externos":
+            st.markdown("""
+            ### 📖 Tutoriales y Recursos Externos
+            
+            Aquí encontrarás enlaces a tutoriales, documentación científica y recursos educativos 
+            para profundizar en la detección de exoplanetas y el uso de datos astronómicos.
+            
+            #### 🎓 Tutoriales Oficiales de NASA
+            
+            **Kepler & K2:**
+            - [Kepler/K2 Data Analysis Handbook](https://archive.stsci.edu/kepler/manuals/KSCI-19081-003-Data_Processing_Handbook.pdf)
+              - Guía oficial de procesamiento de datos
+              - Explicación de pipeline de calibración
+              - Métodos de detrending y normalización
+            
+            - [Lightkurve Tutorials](https://docs.lightkurve.org/tutorials/)
+              - Librería Python para Kepler/TESS
+              - Tutoriales interactivos con Jupyter
+              - Desde básico hasta análisis avanzado
+            
+            **TESS:**
+            - [TESS Science Support Center](https://heasarc.gsfc.nasa.gov/docs/tess/)
+              - Documentación oficial de TESS
+              - Guías de uso de datos
+              - Herramientas y software recomendado
+            
+            - [TESS Data Analysis Tutorials](https://outerspace.stsci.edu/display/TESS/TESS+Archive+Manual)
+              - Cómo acceder y usar datos de TESS
+              - Procesamiento de curvas de luz
+              - Detección de tránsitos
+            
+            #### 📚 Documentación Científica
+            
+            **Artículos fundamentales:**
+            
+            - [Borucki et al. 2010 - Kepler Mission Design](https://ui.adsabs.harvard.edu/abs/2010Sci...327..977B)
+              - Paper original de la misión Kepler
+              - Fundamentos del método de tránsitos
+            
+            - [Ricker et al. 2015 - TESS Mission](https://ui.adsabs.harvard.edu/abs/2015JATIS...1a4003R)
+              - Diseño y objetivos de TESS
+              - Estrategia de observación all-sky
+            
+            - [Burke et al. 2014 - Kepler Planet Detection](https://ui.adsabs.harvard.edu/abs/2014ApJS..210...19B)
+              - Métodos de detección de planetas
+              - Pipeline de procesamiento
+              - Validación de candidatos
+            
+            **Catálogos y bases de datos:**
+            
+            - [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/)
+              - Repositorio oficial de exoplanetas
+              - KOI y TOI tables
+              - Curvas de luz y parámetros estelares
+            
+            - [Exoplanet.eu](http://exoplanet.eu/)
+              - Base de datos europea
+              - Catálogo interactivo
+              - Herramientas de visualización
+            
+            - [Open Exoplanet Catalogue](http://www.openexoplanetcatalogue.com/)
+              - Repositorio open source
+              - Formato XML descargable
+              - Actualizado por la comunidad
+            
+            #### 🔬 Herramientas y Software
+            
+            **Librerías Python:**
+            
+            - **Lightkurve** ([lightkurve.org](https://docs.lightkurve.org/))
+              ```python
+              pip install lightkurve
+              # Descargar curva de luz:
+              import lightkurve as lk
+              lc = lk.search_lightcurve('Kepler-10').download()
+              ```
+            
+            - **Astropy** ([astropy.org](https://www.astropy.org/))
+              - Operaciones astronómicas fundamentales
+              - Manejo de formatos FITS
+              - Coordenadas, tiempos, unidades
+            
+            - **PyTransit** ([github.com/hpparvi/PyTransit](https://github.com/hpparvi/PyTransit))
+              - Modelado de tránsitos planetarios
+              - Ajuste de parámetros orbitales
+              - Rápido y optimizado
+            
+            - **ExoTEP** ([github.com/pearsonkyle/Exo-TES](https://github.com/pearsonkyle/Exo-TES))
+              - Transit and Eclipse Plotter
+              - Visualización interactiva
+              - Simulación de tránsitos
+            
+            **Plataformas de análisis:**
+            
+            - **Exoplanet Watch** ([exoplanets.nasa.gov/exoplanet-watch](https://exoplanets.nasa.gov/exoplanet-watch/))
+              - Ciencia ciudadana
+              - Análisis colaborativo de tránsitos
+              - Herramientas web para principiantes
+            
+            - **EXOTIC** (EXOplanet Transit Interpretation Code)
+              - [github.com/rzellem/EXOTIC](https://github.com/rzellem/EXOTIC)
+              - Análisis de tránsitos desde telescopios terrestres
+              - Pipeline completo y fácil de usar
+            
+            #### 🎥 Videos y Cursos
+            
+            **Cursos online:**
+            
+            - [Coursera: Exoplanets](https://www.coursera.org/learn/exoplanets)
+              - Curso completo de exoplanetas
+              - Métodos de detección
+              - Caracterización de atmósferas
+            
+            - [edX: Astro 101 - Black Holes, Exoplanets, Galaxies](https://www.edx.org/)
+              - Introducción a astrofísica moderna
+              - Sección dedicada a exoplanetas
+            
+            **Canales de YouTube:**
+            
+            - [NASA Goddard](https://www.youtube.com/user/NASAexplorer)
+              - Videos oficiales de misiones
+              - Explicaciones de descubrimientos
+            
+            - [Cool Worlds Lab](https://www.youtube.com/c/CoolWorldsLab)
+              - Profesor David Kipping (Columbia)
+              - Explicaciones profundas de detección de exoplanetas
+            
+            #### 📊 Datasets Públicos
+            
+            **Para Machine Learning:**
+            
+            - **Kepler DR25 (Data Release 25):**
+              - ~10,000 KOIs etiquetados
+              - [exoplanetarchive.ipac.caltech.edu](https://exoplanetarchive.ipac.caltech.edu/cgi-bin/TblView/nph-tblView?app=ExoTbls&config=q1_q17_dr25_koi)
+              - CSV descargable
+            
+            - **TESS TOI Catalog:**
+              - Actualizado semanalmente
+              - ~7,000+ candidatos
+              - [tess.mit.edu/toi-releases](https://tess.mit.edu/toi-releases/)
+            
+            - **Kaggle Exoplanet Datasets:**
+              - [kaggle.com/datasets - "exoplanet"](https://www.kaggle.com/search?q=exoplanet+in%3Adatasets)
+              - Datasets preprocesados para ML
+              - Notebooks con ejemplos de análisis
+            
+            #### 🏆 Competencias y Challenges
+            
+            - **NASA Space Apps Challenge**
+              - Hackathon anual global
+              - Desafíos de exoplanetas y datos espaciales
+              - [spaceappschallenge.org](https://www.spaceappschallenge.org/)
+            
+            - **Kaggle Competitions**
+              - "Exoplanet Hunting in Deep Space"
+              - Competencias de clasificación con premios
+            
+            #### 📱 Apps y Herramientas Interactivas
+            
+            - **Eyes on Exoplanets** (NASA)
+              - [eyes.nasa.gov/apps/exo](https://eyes.jpl.nasa.gov/apps/exo/)
+              - Visualización 3D de exoplanetas confirmados
+              - "Viajar" virtualmente a sistemas planetarios
+            
+            - **Exoplanet Travel Bureau**
+              - [exoplanets.nasa.gov/alien-worlds/exoplanet-travel-bureau](https://exoplanets.nasa.gov/alien-worlds/exoplanet-travel-bureau/)
+              - Posters retro de exoplanetas
+              - Información detallada de cada mundo
+            
+            #### 📖 Libros Recomendados
+            
+            - **"Exoplanets" by Sara Seager** (2010)
+              - Libro técnico exhaustivo
+              - Métodos de detección y caracterización
+            
+            - **"Five Billion Years of Solitude" by Lee Billings** (2013)
+              - Historia de la búsqueda de exoplanetas
+              - Perspectiva narrativa y humana
+            
+            - **"The Exoplanet Handbook" by Michael Perryman** (2018)
+              - Manual completo actualizado
+              - Desde observación hasta astrobiología
+            
+            #### 🌐 Comunidades y Foros
+            
+            - **Exoplanet Talk** (Zooniverse)
+              - [zooniverse.org/projects/ianc2/exoplanet-explorers](https://www.zooniverse.org/)
+              - Ciencia ciudadana colaborativa
+            
+            - **r/Exoplanets** (Reddit)
+              - Comunidad activa
+              - Noticias y discusiones
+            
+            - **TESS Science Community** (Google Groups)
+              - Foro técnico para usuarios de TESS
+              - Preguntas y respuestas de expertos
+            """)
+            
+            elif resource_page == "🔬 Entender las Curvas de Luz":
+            st.markdown("""
+            ### 🔬 Entender las Curvas de Luz
+            
+            Una **curva de luz** es un gráfico del brillo de una estrella a lo largo del tiempo. 
+            Es la herramienta fundamental para detectar exoplanetas mediante el método de tránsitos.
+            
+            #### 📈 ¿Qué es una Curva de Luz?
+            
+            **Definición:**
+            Una curva de luz registra la **intensidad de luz** (flujo) de una estrella en función del **tiempo**.
+            
+            **Ejes del gráfico:**
+            - **Eje X (horizontal):** Tiempo, usualmente en días (BJD, HJD, o tiempo relativo)
+            - **Eje Y (vertical):** Flujo de luz, normalizado (típicamente alrededor de 1.0)
+            
+            **Ejemplo típico:**
+            ```
+            Flujo
+            1.02 |     •  •     •  •     •
+            1.01 |  •           •     •     •
+            1.00 | •  •  •  •  •  •  •  •  •  •
+            0.99 |        •••               •••
+            0.98 |        •••               •••
+                 +---------------------------
+                     0   2   4   6   8   10  (días)
+            ```
+            
+            En este ejemplo, los "valles" en ~2 y ~8 días indican posibles tránsitos planetarios.
+            
+            #### 🌟 ¿Cómo se Genera una Curva de Luz?
+            
+            **1. Observación telescópica:**
+            - Telescopios espaciales (Kepler, TESS) apuntan a una estrella
+            - CCD (detector de imagen) captura fotones
+            - Mediciones repetidas cada 1-30 minutos (cadencia)
+            
+            **2. Fotometría:**
+            - Se cuenta el número de fotones recibidos en cada exposición
+            - Se convierte a "flujo" (energía por unidad de tiempo)
+            - Se registra marca de tiempo precisa (BJD: Barycentric Julian Date)
+            
+            **3. Procesamiento:**
+            - Se eliminan efectos instrumentales (ganancia del detector, píxeles malos)
+            - Se corrigen efectos de movimiento (jitter, deriva)
+            - Se normaliza por el brillo promedio de la estrella
+            
+            #### 🪐 El Método de Tránsitos
+            
+            **Principio básico:**
+            Cuando un planeta pasa frente a su estrella (desde nuestro punto de vista), 
+            bloquea una pequeña fracción de la luz → el brillo disminuye temporalmente.
+            
+            **Características de un tránsito:**
+            
+            1. **Periodicidad:** Se repite cada vez que el planeta completa una órbita
+               - Periodo orbital = tiempo entre tránsitos
+               - Ej: Júpiter orbita el Sol en 12 años → tránsitos cada 12 años
+            
+            2. **Profundidad del tránsito:**
+               - Fracción de luz bloqueada
+               - Depende del tamaño relativo planeta/estrella
+               - Fórmula: depth ≈ (R_planeta / R_estrella)²
+               - Ej: Tierra/Sol → (6,371 / 696,000)² ≈ 0.008% (84 ppm)
+            
+            3. **Duración del tránsito:**
+               - Tiempo que tarda el planeta en cruzar el disco estelar
+               - Depende de velocidad orbital y tamaño de la estrella
+               - Típico: 1-6 horas para planetas cercanos, hasta 16 horas para lejanos
+            
+            4. **Forma del tránsito:**
+               - Ingreso: Brillo baja gradualmente (planeta entra al disco)
+               - Fondo plano: Brillo mínimo constante (planeta completamente frente a estrella)
+               - Egreso: Brillo sube gradualmente (planeta sale del disco)
+            
+            #### 📊 Tipos de Señales en Curvas de Luz
+            
+            **A) Tránsito planetario** ✅
+            - Caída periódica del brillo (0.01% - 3%)
+            - Duración: horas
+            - Forma: U o V simétrica
+            - Se repite con periodo constante
+            
+            **B) Eclipse binario** ⚠️
+            - Similar a tránsito pero MÁS PROFUNDO (>5%)
+            - Dos eclipses por periodo (primario y secundario)
+            - Señal causada por dos estrellas orbitándose
+            - Falso positivo común
+            
+            **C) Variabilidad estelar** 🌟
+            - Manchas estelares rotando
+            - Pulsaciones de la estrella
+            - Cambios NO periódicos o con periodo irregular
+            - Ruido, no tránsito
+            
+            **D) Ruido instrumental** 📡
+            - Fluctuaciones aleatorias del detector
+            - Cambios de temperatura del satélite
+            - Deriva de fondo cósmico
+            - Se elimina en preprocesamiento
+            
+            #### 🔍 Parámetros Clave de las Curvas de Luz
+            
+            **1. SNR (Signal-to-Noise Ratio) - Relación Señal/Ruido:**
+            - Mide qué tan clara es la señal del tránsito vs. el ruido
+            - **Fórmula:** SNR = Profundidad / σ_ruido
+            - **Interpretación:**
+              - SNR > 10: Detección muy confiable
+              - SNR 7-10: Detección buena
+              - SNR 5-7: Detección marginal
+              - SNR < 5: Probablemente ruido, no tránsito real
+            
+            **2. Profundidad (Depth):**
+            - Fracción de luz bloqueada durante el tránsito
+            - **Unidades:** Porcentaje (%) o partes por millón (ppm)
+            - **Ejemplos:**
+              - Júpiter/Sol: ~1% (10,000 ppm)
+              - Tierra/Sol: 0.008% (84 ppm)
+              - Supertiera: 0.02-0.1% (200-1000 ppm)
+            
+            **3. Periodo (Period):**
+            - Tiempo entre tránsitos sucesivos
+            - **Unidades:** Días
+            - **Rango típico:** 0.5 días (Júpiter caliente) a 300+ días (zona habitable)
+            
+            **4. Duración (Duration):**
+            - Tiempo del tránsito completo (ingreso a egreso)
+            - **Unidades:** Horas
+            - **Depende de:** Tamaño de estrella, velocidad orbital, geometría
+            
+            **5. Época (Epoch):**
+            - Momento del primer tránsito observado
+            - Usado para predecir tránsitos futuros
+            
+            #### 🧮 Física del Tránsito: Ecuaciones Clave
+            
+            **Profundidad del tránsito:**
+            ```
+            δ = (R_p / R_*)²
+            
+            Donde:
+            - δ = profundidad (fracción)
+            - R_p = radio del planeta
+            - R_* = radio de la estrella
+            ```
+            
+            **Duración del tránsito:**
+            ```
+            T_dur ≈ (P/π) × (R_*/a) × √(1 - b²)
+            
+            Donde:
+            - P = periodo orbital
+            - R_* = radio estelar
+            - a = semieje mayor de la órbita
+            - b = parámetro de impacto (0 = central, 1 = rasante)
+            ```
+            
+            **Relación periodo-distancia (3ª Ley de Kepler):**
+            ```
+            a³ / P² = G(M_* + M_p) / 4π²
+            
+            Para M_p << M_*:
+            a ≈ ∛[(G M_* P²) / (4π²)]
+            
+            Donde:
+            - a = distancia planeta-estrella
+            - P = periodo
+            - M_* = masa de la estrella
+            - G = constante gravitacional
+            ```
+            
+            #### 📐 Geometría del Tránsito
+            
+            **Probabilidad de tránsito observable:**
+            ```
+            P_tránsito ≈ R_* / a
+            
+            Para estrella tipo solar y planeta en zona habitable:
+            P_tránsito ≈ 0.5%
+            
+            ¡Solo 1 de cada 200 planetas es observable por tránsito!
+            ```
+            
+            **Parámetro de impacto (b):**
+            - b = 0: Tránsito central (máxima duración)
+            - b = 0.5: Tránsito intermedio
+            - b = 1: Tránsito rasante (mínima duración)
+            - b > 1: No hay tránsito
+            
+            #### 🔬 Técnicas de Análisis
+            
+            **1. Normalización:**
+            - Dividir todos los valores de flujo por la mediana
+            - Resultado: curva centrada en 1.0
+            - Facilita comparación entre estrellas de diferente brillo
+            
+            **2. Detrending (eliminación de tendencias):**
+            - Remover variaciones lentas (temperatura, deriva)
+            - Métodos: ajuste polinomial, mediana móvil, Gaussian Processes
+            
+            **3. Detección de outliers:**
+            - Eliminar puntos >5σ del promedio
+            - Causados por rayos cósmicos, errores de lectura
+            
+            **4. Fold (plegado por fase):**
+            - Apilar todos los tránsitos alineados por fase
+            - Mejora SNR sumando múltiples tránsitos
+            - Revela forma promedio del tránsito
+            
+            **5. Periodograma:**
+            - Buscar periodicidades en los datos
+            - Métodos: BLS (Box Least Squares), Lomb-Scargle
+            - Identifica el periodo orbital más probable
+            
+            #### 🎯 Cómo ExoHunter Procesa las Curvas
+            
+            **Pipeline de ExoHunter:**
+            
+            1. **Carga de datos:** Lee CSV/NPZ con time y flux
+            2. **Normalización:** Divide flux por mediana
+            3. **Detrending:** Elimina tendencias de largo plazo
+            4. **Detección de periodo:** BLS automático (si no se provee)
+            5. **Extracción de features:**
+               - SNR, profundidad, duración
+               - KOI score, características espectrales
+            6. **Clasificación AI:**
+               - CNN: Analiza forma completa de curva
+               - RandomForest: Valida con features numéricas
+            7. **Post-procesamiento:**
+               - Marca ventanas de tránsito
+               - Genera curva plegada
+               - Calcula confianza final
+            
+            #### 📚 Términos Clave
+            
+            - **BJD (Barycentric Julian Date):** Tiempo corregido al baricentro del Sistema Solar
+            - **Cadencia:** Frecuencia de mediciones (e.g., Kepler: 30 min, TESS: 2 min)
+            - **Quarters:** Divisiones temporales de Kepler (Q0-Q17, ~3 meses cada uno)
+            - **Sectors:** Divisiones temporales de TESS (~27 días cada uno)
+            - **Aperture:** Región de píxeles sumados para medir flujo de estrella
+            - **SAP flux:** Simple Aperture Photometry - flujo sin corregir
+            - **PDCSAP flux:** Pre-search Data Conditioning SAP - flujo corregido (recomendado)
+            
+            #### 💡 Consejos para Interpretar Curvas
+            
+            **Señales de tránsito genuino:**
+            ✅ Caída periódica con periodo constante
+            ✅ Profundidad < 5% (típico de planetas)
+            ✅ Forma simétrica (U o V)
+            ✅ Múltiples tránsitos observados (≥3)
+            ✅ SNR > 7
+            
+            **Señales sospechosas (posibles falsos positivos):**
+            ⚠️ Profundidad > 10% (probablemente binaria)
+            ⚠️ Forma irregular o asimétrica
+            ⚠️ Periodo variable o no constante
+            ⚠️ Solo 1-2 eventos observados
+            ⚠️ SNR < 5
+            
+            **Próximo paso:** Lee "🎯 Interpretar Resultados de IA" para entender cómo el modelo toma decisiones.
+            """)
+            
+            elif resource_page == "🎯 Interpretar Resultados de IA":
+            st.markdown("""
+            ### 🎯 Interpretar Resultados de IA
+            
+            ExoHunter utiliza dos modelos de inteligencia artificial complementarios para clasificar exoplanetas.
+            Esta guía te ayuda a entender qué significan los resultados y cómo interpretarlos correctamente.
+            
+            #### 🤖 Arquitectura del Sistema de IA
+            
+            **Modelo 1: Red Neuronal Convolucional (CNN)**
+            - **Input:** Serie temporal completa de la curva de luz (3000 puntos)
+            - **Arquitectura:** 3 capas convolucionales + 2 capas densas
+            - **Función:** Detecta patrones visuales en la forma de la curva
+            - **Output:** Probabilidades para cada clase [confirmed, candidate, false_positive]
+            
+            **Modelo 2: Random Forest**
+            - **Input:** 6 features numéricas extraídas (KOI score, SNR, periodo, radio, profundidad, duración)
+            - **Arquitectura:** 100 árboles de decisión
+            - **Función:** Validación basada en características físicas
+            - **Output:** Predicción de clase con feature importance
+            
+            **Combinación (Ensemble):**
+            - Se promedian las probabilidades de ambos modelos
+            - La predicción final es la clase con mayor probabilidad combinada
+            - La confianza es el porcentaje de la clase predicha
+            
+            #### 📊 Entender las Predicciones
+            
+            **Clase 1: 🟢 Confirmed (Confirmado)**
+            
+            **Significado:**
+            - El modelo tiene alta confianza de que es un exoplaneta real
+            - Señal de tránsito clara y consistente con planeta
+            - Características físicas dentro de rangos esperados
+            
+            **Criterios típicos:**
+            - SNR > 10
+            - Profundidad: 0.01% - 3%
+            - Periodo: >0.5 días
+            - Múltiples tránsitos detectados
+            - KOI score > 0.7 (si disponible)
+            
+            **Interpretación por confianza:**
+            - **90-100%:** Muy alta confianza → Casi seguro que es planeta
+            - **80-90%:** Alta confianza → Muy probable que sea planeta
+            - **70-80%:** Confianza moderada-alta → Candidato fuerte
+            
+            **Acción recomendada:**
+            - ✅ Aceptar como exoplaneta candidato
+            - ✅ Recomendar para observaciones de seguimiento
+            - ✅ Incluir en publicaciones/análisis
+            
+            **Clase 2: 🟡 Candidate (Candidato)**
+            
+            **Significado:**
+            - Señal de tránsito presente pero con incertidumbres
+            - Podría ser planeta pero requiere más validación
+            - Características ambiguas o SNR moderado
+            
+            **Criterios típicos:**
+            - SNR: 5-10 (límite de detección)
+            - Señal periódica pero ruidosa
+            - Pocos tránsitos observados (2-3)
+            - KOI score: 0.4-0.7
+            
+            **Interpretación por confianza:**
+            - **70-90%:** Candidato fuerte → Prioridad para validación
+            - **50-70%:** Candidato moderado → Requiere más datos
+            - **<50%:** Candidato débil → Alto riesgo de falso positivo
+            
+            **Acción recomendada:**
+            - ⚠️ Marcar como candidato (no confirmado)
+            - ⚠️ Solicitar más datos o trimestres adicionales
+            - ⚠️ Aplicar tests de validación adicionales
+            - ⚠️ Buscar espectroscopía de velocidad radial
+            
+            **Clase 3: 🔴 False Positive (Falso Positivo)**
+            
+            **Significado:**
+            - La señal NO es causada por un exoplaneta
+            - Puede ser binaria eclipsante, ruido, o artefacto instrumental
+            
+            **Causas comunes:**
+            - **Binaria eclipsante:** Dos estrellas orbitándose (profundidad >5%)
+            - **Contaminación de fondo:** Estrella cercana contribuye señal
+            - **Variabilidad estelar:** Manchas, pulsaciones
+            - **Ruido instrumental:** Artefactos del detector
+            
+            **Criterios típicos:**
+            - Profundidad > 10% (demasiado grande para planeta)
+            - Forma irregular (no tipo U/V)
+            - Periodo variable
+            - SNR bajo con forma extraña
+            - Eclipse secundario presente (indica binaria)
+            
+            **Interpretación por confianza:**
+            - **90-100%:** Muy seguro que NO es planeta
+            - **70-90%:** Probable falso positivo
+            - **50-70%:** Posible falso positivo (revisar manualmente)
+            
+            **Acción recomendada:**
+            - ❌ Descartar como exoplaneta
+            - ❌ Investigar causa (binaria, contaminación)
+            - ❌ Eliminar de catálogos de candidatos
+            
+            #### 📈 Interpretar Métricas Clave
+            
+            **1. Confianza (Confidence):**
+            
+            La confianza indica qué tan seguro está el modelo de su predicción.
+            
+            **Fórmula:** Confidence = max(P_confirmed, P_candidate, P_false_positive)
+            
+            **Rangos:**
+            - **>90%:** Predicción muy confiable
+            - **70-90%:** Predicción confiable
+            - **50-70%:** Predicción incierta (zona gris)
+            - **<50%:** Modelo inseguro (requiere revisión humana)
+            
+            **Ejemplo:**
+            ```
+            Probabilidades:
+            - Confirmed: 0.82 (82%)
+            - Candidate: 0.12 (12%)
+            - False Positive: 0.06 (6%)
+            
+            → Predicción: Confirmed
+            → Confianza: 82%
+            ```
+            
+            **2. SNR (Signal-to-Noise Ratio):**
+            
+            Mide la calidad de la señal de tránsito vs. ruido.
+            
+            **Interpretación:**
+            - **>15:** Excelente - Detección inequívoca
+            - **10-15:** Muy buena - Alta confianza
+            - **7-10:** Buena - Detección confiable
+            - **5-7:** Marginal - Requiere validación
+            - **<5:** Mala - Probablemente ruido
+            
+            **Impacto en clasificación:**
+            - SNR alto → modelo tiende a "Confirmed"
+            - SNR bajo → modelo tiende a "Candidate" o "False Positive"
+            
+            **3. Profundidad del Tránsito (Depth):**
+            
+            Fracción de luz bloqueada por el planeta.
+            
+            **Rangos esperados:**
+            - **0.01-0.1%:** Planetas tipo Tierra/SuperTierra
+            - **0.1-1%:** Neptunos, Jupiteres
+            - **1-3%:** Jupiteres muy grandes
+            - **>5%:** Sospechoso - probablemente binaria eclipsante
+            - **>10%:** Casi seguro falso positivo (binaria)
+            
+            **Uso en clasificación:**
+            - Profundidad física → modelo valida tamaño del planeta
+            - Profundidad extrema → indicador de falso positivo
+            
+            **4. Periodo Orbital (Period):**
+            
+            Tiempo entre tránsitos sucesivos.
+            
+            **Rangos físicos:**
+            - **<0.5 días:** Muy raro - planetas ultra-calientes
+            - **0.5-10 días:** Común - Jupiteres calientes, planetas cercanos
+            - **10-100 días:** Común - Planetas templados
+            - **100-400 días:** Zona habitable (estrellas tipo solar)
+            - **>400 días:** Difícil de detectar (pocos tránsitos)
+            
+            **5. KOI Score (si disponible):**
+            
+            Score asignado por pipeline de Kepler (0-1).
+            
+            **Interpretación:**
+            - **>0.9:** Muy alta probabilidad de planeta
+            - **0.7-0.9:** Alta probabilidad
+            - **0.5-0.7:** Probabilidad moderada
+            - **<0.5:** Baja probabilidad (probablemente FP)
+            
+            #### 🔍 Feature Importance (Importancia de Características)
+            
+            ExoHunter muestra qué features influyeron más en la decisión.
+            
+            **Features principales:**
+            
+            1. **koi_score (35-40%):** Score de confianza de Kepler/TESS
+               - Si está alto, influye fuertemente hacia "Confirmed"
+            
+            2. **koi_model_snr (20-25%):** Signal-to-Noise Ratio
+               - SNR alto → "Confirmed", SNR bajo → "False Positive"
+            
+            3. **koi_prad (10-15%):** Radio del planeta
+               - Valida si el tamaño es consistente con planeta
+            
+            4. **koi_period (10-15%):** Periodo orbital
+               - Periodos raros pueden bajar confianza
+            
+            5. **koi_depth (8-10%):** Profundidad de tránsito
+               - Profundidad extrema → "False Positive"
+            
+            6. **koi_duration (5-8%):** Duración del tránsito
+               - Duración consistente con órbita → aumenta confianza
+            
+            **Cómo leer el gráfico:**
+            - Barras verdes (>25%): Features críticas en la decisión
+            - Barras naranjas (15-25%): Features importantes
+            - Barras rojas (<15%): Features secundarias
+            
+            #### ⚠️ Casos Límite y Ambiguos
+            
+            **Caso 1: Confianza baja (<50%)**
+            
+            **Causas:**
+            - Señal muy débil (SNR < 5)
+            - Características contradictorias
+            - Pocos tránsitos observados
+            - Datos de baja calidad
+            
+            **Acción:**
+            - Revisar curva de luz manualmente
+            - Buscar más datos (más trimestres)
+            - Aplicar análisis espectroscópico
+            - No confiar ciegamente en el modelo
+            
+            **Caso 2: "Confirmed" con SNR bajo (<7)**
+            
+            **Interpretación:**
+            - Modelo detecta patrón de tránsito
+            - Pero señal es débil (ruidosa)
+            - Mayor riesgo de falso positivo
+            
+            **Acción:**
+            - Re-clasificar como "Candidate"
+            - Solicitar observaciones adicionales
+            - Verificar con otros métodos (velocidad radial)
+            
+            **Caso 3: "False Positive" con profundidad normal (<3%)**
+            
+            **Posibles razones:**
+            - Periodo irregular (no constante)
+            - Forma de tránsito extraña
+            - Contaminación de estrella cercana
+            - Modelo detectó algo anómalo no visible a ojo
+            
+            **Acción:**
+            - Revisar visualmente la curva de luz
+            - Verificar periodo (debe ser constante)
+            - Buscar eclipse secundario (indica binaria)
+            
+            #### 🎯 Mejores Prácticas de Interpretación
+            
+            **1. No confiar solo en la etiqueta:**
+            - ✅ Revisar también la confianza
+            - ✅ Verificar métricas (SNR, profundidad, periodo)
+            - ✅ Mirar la curva de luz visualmente
+            
+            **2. Usar múltiples indicadores:**
+            - ✅ Confianza >80% + SNR >10 → muy confiable
+            - ✅ Confianza 50-80% → revisar features
+            - ✅ Profundidad >5% → sospechoso sin importar confianza
+            
+            **3. Validación cruzada:**
+            - ✅ Comparar con catálogos oficiales (si es KOI/TOI conocido)
+            - ✅ Verificar con otros modelos (Robovetter de Kepler)
+            - ✅ Buscar literatura publicada sobre el objeto
+            
+            **4. Contexto astrofísico:**
+            - ✅ Periodo en zona habitable → requiere SNR más alto
+            - ✅ Radio < 1.5 R⊕ → difícil de detectar, mayor incertidumbre
+            - ✅ Estrella pequeña (enana M) → tránsitos más profundos
+            
+            #### 🧠 Limitaciones del Modelo
+            
+            **Qué hace bien el modelo:**
+            ✅ Detectar tránsitos periódicos claros (SNR >7)
+            ✅ Distinguir planetas de binarias (>90% precisión)
+            ✅ Clasificar KOIs de Kepler (entrenado en DR25)
+            ✅ Generalizar a TESS (arquitectura similar)
+            
+            **Limitaciones conocidas:**
+            ❌ SNR <5: Tasa de falsos positivos aumenta >30%
+            ❌ Pocos tránsitos (1-2): Puede confundir con ruido
+            ❌ Datos no-Kepler/TESS: Puede tener menor precisión
+            ❌ Sistemas complejos: Tránsitos múltiples pueden confundir
+            
+            **Cuándo desconfiar del modelo:**
+            - ⚠️ Confianza <60%
+            - ⚠️ SNR <5
+            - ⚠️ Solo 1-2 tránsitos observados
+            - ⚠️ Datos de fuente desconocida
+            - ⚠️ Características físicas extremas
+            
+            #### 📝 Reporte de Resultados
+            
+            **Al reportar un exoplaneta candidato:**
+            
+            **Incluir:**
+            1. Predicción del modelo (Confirmed/Candidate/FP)
+            2. Confianza (%)
+            3. Métricas clave (SNR, periodo, profundidad)
+            4. Número de tránsitos observados
+            5. Fuente de datos (Kepler Q1-Q17, TESS Sector X)
+            6. Feature importance (qué influyó en decisión)
+            
+            **Ejemplo de reporte:**
+            ```
+            Objetivo: KOI-752.01 (Kepler-62e)
+            Predicción: CONFIRMED
+            Confianza: 94.2%
+            
+            Métricas:
+            - SNR: 12.8
+            - Periodo: 122.38 días
+            - Profundidad: 0.041%
+            - Duración: 5.2 horas
+            - Radio estimado: 1.61 R⊕
+            
+            Features importantes:
+            - koi_score: 0.969 (38% importancia)
+            - SNR: 12.8 (24% importancia)
+            
+            Observaciones: 4 tránsitos detectados en Q1-Q17
+            Conclusión: Candidato muy fuerte, consistente con
+                        súper-Tierra en zona habitable
+            ```
+            
+            #### 🚀 Siguientes Pasos Después de Clasificación
+            
+            **Si es "Confirmed" (>80% confianza):**
+            1. ✅ Comparar con catálogo oficial NASA
+            2. ✅ Buscar observaciones de velocidad radial
+            3. ✅ Calcular características físicas (masa, densidad)
+            4. ✅ Evaluar habitabilidad (si está en zona templada)
+            
+            **Si es "Candidate" (50-80% confianza):**
+            1. ⚠️ Descargar más datos (trimestres adicionales)
+            2. ⚠️ Aplicar tests estadísticos (odd-even, secondary eclipse)
+            3. ⚠️ Re-analizar con parámetros ajustados
+            4. ⚠️ Solicitar tiempo de telescopio para seguimiento
+            
+            **Si es "False Positive" (>70% confianza):**
+            1. ❌ Descartar como exoplaneta
+            2. 🔍 Investigar causa (binaria, contaminación)
+            3. 🔍 Verificar con imágenes de alta resolución
+            4. 🔍 Si era KOI conocido, reportar disposición incorrecta
+            
+            ---
+            
+            **Recursos adicionales:**
+            - Para entender la física detrás de las métricas, lee "🔬 Entender las Curvas de Luz"
+            - Para mejorar tus datos de entrada, consulta "📄 Formatos de Archivo"
+            - Para casos prácticos paso a paso, ve a "🚀 Guía de Uso Completa"
+            """)
+            
+            st.markdown("---")
+
+            st.markdown("- [Documentación](README.md)")
     
     # Contenido principal
     time_data = None
