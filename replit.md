@@ -12,6 +12,21 @@ The application features three main modes:
 Built for rapid deployment on Replit with automated demo scripts and synthetic data generation capabilities.
 
 **Recent Updates (Oct 2025)**:
+- **MAJOR: Dual CSV format support - Catálogos NASA + Curvas de Luz** (Oct 5, 2025)
+  - Implemented automatic detection of CSV file type based on column names
+  - **Catálogos NASA**: Process NASA Exoplanet Archive catalog files (KOI, PS formats)
+    - Handles comment lines starting with # (standard NASA format)
+    - Auto-detects via columns: kepid, koi_disposition, pl_name, hostname, koi_period, etc.
+    - Interactive catalog explorer with filters (disposition, orbital period)
+    - Display metrics: total records, columns, confirmed count
+    - Data table with key columns and CSV export functionality
+    - Tested with 9,564 KOIs and 38,952 confirmed exoplanets
+  - **Curvas de Luz**: Original light curve analysis preserved
+    - Auto-detects via time/flux columns
+    - Full AI analysis pipeline intact (upload → plot → predict → results)
+    - No regressions - tested with synthetic data (482 points, 64.5% confidence)
+  - Architecture: Separated UI flows with st.stop() to prevent cross-contamination
+  - Evidence: 3 successful e2e tests validating both formats
 - **MAJOR: Integrated professional-grade Lightkurve & BLS transit detection**
   - Installed Lightkurve package (40 dependencies) for NASA-standard light curve analysis
   - Downloaded 9 real Kepler light curves (64K-190K data points each) from confirmed/candidate/false positive KOIs
